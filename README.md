@@ -81,3 +81,7 @@ PS4 now has a global clickable contact dashboard (unread direct messages, unread
 
 ### 39.4 — Remote Microphone Control
 Open the PS4 call banner during a hosted call and choose Microphone input, then Apply microphone. The list contains audio inputs the Chromebook browser exposes; the host uses the existing audio-track replacement routine and preserves the old track's mute state. Input and output are independent. Device keys are opaque and validated against the host's advertised list, with account/session and active-call authorization. System default and USB/Bluetooth/built-in inputs are available where supported by the browser. Database rollback and mock dispatch tests passed, but actual PS4, Bluetooth and WebRTC hardware switching have not been verified. Refresh both devices after deployment.
+
+
+### 40.0 — Pack Reach Notifications
+Added optional Gmail Apps Script relay (outbound only, no custom domain), Telegram alerts via one-time private pairing, additional generic email categories, quiet hours/snooze, tests and delivery history. Existing Resend direct email/reply integration, ntfy and web push retained. One-time provider credentials/authorization required; actual delivery remains unverified. No native SMS, no paid broadcasts or auto-enrollment. See FREE-NOTIFICATIONS.md.
