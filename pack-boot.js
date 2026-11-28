@@ -1,5 +1,5 @@
 /* The Pack release information and startup screen. No device telemetry is sent. */
-const PACK_RELEASE=Object.freeze({version:'40.0.0',name:'Pack Reach Notifications'});
+const PACK_RELEASE=Object.freeze({version:'40.1.0',name:'Background Audio Recovery'});
 let bootGeneration=0,bootNamedAt=0,bootTimer=null;
 const bootEl=id=>document.getElementById(id);
 function packDeviceInfo(){
