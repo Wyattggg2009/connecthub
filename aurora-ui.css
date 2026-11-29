@@ -1,4 +1,4 @@
-/* Aurora 1.41 — progressive visual layer; existing feature IDs and logic retained. */
+/* Aurora 1.51 — progressive visual layer; existing feature IDs and logic retained. */
 html[data-aurora]{color-scheme:light;--au-bg:#f0f2f6;--au-panel:#fff;--au-raised:#e8ecf3;--au-text:#222c3d;--au-muted:#5d6b80;--au-line:#d5dce8;--au-accent:#5865a8;--au-accent-text:#fff;--au-radius:16px;--au-scale:1;--accent:var(--au-accent);--border:var(--au-line);--ng-bg:var(--au-bg);--ng-panel:var(--au-panel);--ng-raised:var(--au-raised);--ng-line:var(--au-line);--ng-muted:var(--au-muted);--ng-accent:var(--au-accent);--ng-radius:var(--au-radius);background:var(--au-bg);color:var(--au-text);font-family:system-ui,Arial,sans-serif}
 html[data-aurora][data-aurora-tone=dark]{color-scheme:dark;--au-bg:#151c29;--au-panel:#202a3a;--au-raised:#2a3648;--au-text:#ecf0f7;--au-muted:#b5c2d7;--au-line:#3c4a60}
 html[data-aurora] body{background:var(--au-bg);color:var(--au-text)}
