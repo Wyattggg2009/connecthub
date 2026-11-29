@@ -138,3 +138,6 @@ Wyatt's existing administrator account is the default contact for all active acc
 
 ### 1.51 — Maintenance notices and Chromebook tools
 The maintenance center now lets the owner select active member accounts for browser-push outage and reopening alerts. Selection is saved server-side and snapshotted on lock; reopening alerts the same still-active accounts. No recipients selected by default, no retroactive alert for the current reopening. The signed push dispatcher can process only maintenance-down jobs while locked; stale cycle alerts are suppressed. Registered browser devices and provider delivery are required. The Chromebook Tools and My account & tools shortcuts now open a wider categorized/searchable launcher rather than cramped nested rail content. Existing feature IDs and account controls are retained. Physical Chromebook and push delivery testing remain necessary.
+
+### 1.51 — Targeted announcements
+Admin announcements support selected active accounts or all active accounts at publication, inbox notices and optional browser push. The recipient snapshot is private; database policy prevents non-recipients reading new notices. Historical notices are unchanged. Push respects rich preview and busy preferences, requires registered devices and is not guaranteed.
