@@ -13,7 +13,7 @@ The original repository and hosting URL remain unchanged to preserve existing in
 
 [Open The Pack](https://wyattggg2009.github.io/connecthub/) · [Administrator maintenance center](https://wyattggg2009.github.io/connecthub/admin.html#auroraAdminControl)
 
-Maintenance remains enabled until the administrator explicitly reopens access. Existing accounts and conversations are preserved. Aurora includes the light dashboard, searchable launcher, per-device theme controls, mobile navigation, console tiles and initial group/call/private-area styling. Further redesign and physical-device testing remain outstanding.
+Maintenance remains enabled until the administrator explicitly reopens access. Existing accounts and conversations are preserved. Aurora includes the coordinated graphite-and-emerald dashboard with an optional neutral light theme, searchable launcher, per-device theme controls, mobile navigation, console tiles and initial group/call/private-area styling. Further redesign and physical-device testing remain outstanding.
 
 **1.51 — Project Aurora (administrator preview; maintenance locked).** The release string is centralized in `pack-boot.js`. Startup shows the verified display name, best-effort device/browser information, and installed-web-app status. Device detection stays local; no telemetry is sent.
 
@@ -34,6 +34,9 @@ Fixing Bella: notification preparation separates browser permission from subscri
 Optional verified email notifications and reply-by-email for direct messages. See EMAIL-SETUP.md for provider credentials, domain and webhook setup. No email delivery until configured and opted in.
 
 Steady Connection adds caller-led ICE restart signaling, bounded recovery attempts, independent call event polling, adaptive video bitrate, device replacement guards and a manual reconnect button. Both devices need this release for recovery. Calls still use STUN only; restrictive networks may need TURN. Physical device tests remain necessary.
+
+### 1.51 — Appearance repair and Chromebook ambient mode
+A shared surface stylesheet unifies the application pages; original game-board colors and special private-room styling are retained. The default is graphite and emerald, with neutral light available through Theme studio. Account-specific saved preferences remain device-local. The administrator on ChromeOS gets optional ambient mode after ten minutes of inactivity (or Dim screen now), using the Screen Wake Lock API where supported. The app does not intentionally stop calls or messaging while dimmed. OS sleep, lid closure, browser suspension, battery policies and network loss can still interrupt them. This is not a security lock screen. No database changes in this patch. Browser and actual hardware tests remain necessary.
 
 ## Historical release notes
 
