@@ -22,6 +22,6 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){lock
 window.addEventListener('pagehide',function(){lock(false)});
 document.addEventListener('keydown',function(e){if(lease&&(e.key==='Escape'||e.keyCode===27))lock(true)});
 window.packLion403={setAdapter:function(a){lock(false);adapter=a;uid=null;allowed=false;checking=false;checkAt=0;state()},reset:function(){lock(true);uid=null;allowed=false;checking=false;checkAt=0;$('lionEntrance').hidden=true}};
-if(typeof db!=='undefined'){window.packLion403.setAdapter({uid:function(){return typeof user!=='undefined'&&user&&profile&& !$('app').hidden?user.id:null},rpc:function(d,cb){db.rpc('pack_lion403',d).then(function(r){cb(r.error,r.data)},function(e){cb(e)})}})}
+if(typeof packBootName==='function'){window.packLion403.setAdapter({uid:function(){return typeof user!=='undefined'&&user&&profile&& !$('app').hidden?user.id:null},rpc:function(d,cb){if(!db)return cb(Error('Sign in first'));db.rpc('pack_lion403',d).then(function(r){cb(r.error,r.data)},function(e){cb(e)})}})}
 setInterval(state,1000);
 })();
