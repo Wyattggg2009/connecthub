@@ -4,7 +4,18 @@ Wolf-themed private messaging, voice and video calling, groups and push notifica
 The original repository and hosting URL remain unchanged to preserve existing installations.
 
 ## Current release
-**38.0.0 — Console Edition.** The release string is centralized in `pack-boot.js`. Startup shows the verified display name, best-effort device/browser information, and installed-web-app status. Device detection stays local; no telemetry is sent.
+
+| Release | Status |
+| --- | --- |
+| 1.51 — Project Aurora | Current administrator preview |
+| 1.50 — Friends & Accounts | Previous generation-one release |
+| 2.0 | Planned major generation |
+
+[Open The Pack](https://wyattggg2009.github.io/connecthub/) · [Administrator maintenance center](https://wyattggg2009.github.io/connecthub/admin.html#auroraAdminControl)
+
+Maintenance remains enabled until the administrator explicitly reopens access. Existing accounts and conversations are preserved. Aurora includes the light dashboard, searchable launcher, per-device theme controls, mobile navigation, console tiles and initial group/call/private-area styling. Further redesign and physical-device testing remain outstanding.
+
+**1.51 — Project Aurora (administrator preview; maintenance locked).** The release string is centralized in `pack-boot.js`. Startup shows the verified display name, best-effort device/browser information, and installed-web-app status. Device detection stays local; no telemetry is sent.
 
 Notification worker column grants, notification routing and diagnostics, unique answer guard, call device selection and connection metrics are included in this release. WebRTC still uses STUN without a TURN relay.
 
@@ -24,7 +35,11 @@ Optional verified email notifications and reply-by-email for direct messages. Se
 
 Steady Connection adds caller-led ICE restart signaling, bounded recovery attempts, independent call event polling, adaptive video bitrate, device replacement guards and a manual reconnect button. Both devices need this release for recovery. Calls still use STUN only; restrictive networks may need TURN. Physical device tests remain necessary.
 
-## Version 33
+## Historical release notes
+
+Older release numbers below are historical labels, not the current version. The former Version 50 is now 1.50; Aurora is 1.51. Version 2.0 is reserved for the next major generation.
+
+## Version 1.33
 New responsive chat UI, inbox filters, pins, nicknames, local drafts, folder names, recent previews, online strip, unified direct-message search, accent and accessibility settings, call readiness and picture-in-picture fallback, grouped notification center, admin metrics and announcements, feedback, My Pack Studio with shared events/media timeline and AES-GCM local journal. Existing modules and database data retained. Group calls, TURN relay infrastructure, E2EE chat, alternative push provider, advanced 3D/game redesigns are not implemented. Browser and two-device testing remains required. Vault, preferences and drafts are local; vault is encrypted, drafts/preferences are not. Do not lose your vault passphrase.
 
 Silent send: ordinary direct-message composer may suppress web push, email enqueue and the updated client's in-app audio/toast. Both clients need 33; unread counts still update. Voice commands, scheduled messages and media room invitations remain normal sends.
@@ -102,18 +117,18 @@ The existing `connecthub-push` Edge Function now reports expired/rate-limited/re
 Native Android WebRTC call engine with user-initiated foreground microphone service and visible notification; secure call handoff; richer PS4 controller mappings, themes and voice-to-text; Lion's Den private shared features; scheduled/offline messages, interactive messaging, shared drawing/music and verified E2EE; richer voice assistant; advanced multiplayer and 3D improvements. These are not marked implemented by 41.0. Do not ship a WebView wrapper as a claimed locked-screen microphone fix. Real device acceptance tests are required before changing live calling architecture.
 
 
-### 49 — Experimental group voice/video calls
+### 1.49 — Experimental group voice/video calls
 Open Group messages, select an existing group, then Group voice or Group video. Members see Join group call in the selected group. Up to four active group members, explicit media permission and confirmation, mute/camera/leave controls, peer-to-peer WebRTC with existing STUN configuration. Member-only room/participant/signaling RPC, session-bound join ID, private tables and automatic stale cleanup. Existing administrator-hidden pairs cannot join the same call. Call state appears on the open group page; background incoming group-call notifications, PS4 group media hosting, native Android group calling, call transfer and real-device connectivity are not implemented/tested. Some network pairs require TURN; no paid TURN or conferencing service was added. Rollback tests passed for join, offer delivery and leave, and JS syntax checked.
 
-### 50 — Friends & Accounts
+### 1.50 — Friends & Accounts
 Home page Create your own account: username (3–24 letters/digits/underscores), display name, password (12–72 UTF-8 bytes), confirmation. No email address required; the signup service creates only inactive member accounts, with a global 12-attempt/24-hour registration cap. Administrator approves using Admin account management → Restore. This is deliberately approval-gated and has no CAPTCHA or self-service password recovery. Existing accounts stay unchanged. New accounts are not added to Our Den.
 Friends & requests on standard and console sites: exact username request; recipient accepts/declines; remove/cancel. Direct profile visibility, calls, messages and existing pair-dependent features require accepted friendship; administrator account directory lists all accounts, but admin direct chat also requires accepted friendship. Eleven pre-existing contact pairs from prior messages/calls and the private bond membership were retained (unless administrator-blocked); no all-to-all backfill. History is not deleted when a friendship is removed, but becomes inaccessible until reconnected. Existing groups remain membership-scoped, so group members may see shared group activity and joined call names without becoming direct contacts. Some older group notification/ancillary features depend on friendship and may not alert non-friend group members. Admin block removal no longer creates a friendship.
-Database rollback tests passed for request, accept, removal, unrelated-profile RLS with authenticated role, administrator-only directory and group-call signaling. New signup function deployed but no real test user created. GitHub Pages propagation and actual PS4/phone calls are not verified. Existing 41.0 and prior features retained; the remaining 41.1–48 roadmap is not completed simply by setting the release number to 50. No new paid service.
+Database rollback tests passed for request, accept, removal, unrelated-profile RLS with authenticated role, administrator-only directory and group-call signaling. New signup function deployed but no real test user created. GitHub Pages propagation and actual PS4/phone calls are not verified. Earlier features retained; the remaining roadmap is not completed simply by renumbering the release. No new paid service.
 
 
-### 1.50 — 2.0 community consultation and contact hotfix
+### 1.50 maintenance — 2.0 community consultation and contact hotfix
 Admin > Community survey opens survey-admin.html. Choose active accounts or all active accounts and confirm; no invitations are sent automatically. Members see an in-app banner on standard and PS4 editions, plus best-effort browser push for registered devices. The survey has five required questions (topic, conditional detail, device, priority, satisfaction) and one optional suggestion; one response per invited account, named responses visible only to admins. Admin dashboard shows invitation/response status, counts and JSON export. Existing friends/messages preserved. Fixed ambiguous PL/pgSQL friend50 row variable and contact dashboard favorite alias. Rollback database tests and mock branching test passed; no real invitations, phone delivery or Pages publication verified. This is planning for 2.0, not the major release.
 
 
-### 1.40.3 — Default administrator contact
+### 1.50 maintenance — Default administrator contact
 Wyatt's existing administrator account is the default contact for all active accounts. Existing missing links were backfilled; new approved accounts receive an accepted contact automatically. Explicit removed/declined relationships and administrator blocks are respected. Other member friendships still require mutual acceptance. This does not alter message access or existing media/location consent controls.
