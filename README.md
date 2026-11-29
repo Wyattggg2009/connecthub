@@ -135,3 +135,6 @@ Admin > Community survey opens survey-admin.html. Choose active accounts or all 
 
 ### 1.50 maintenance — Default administrator contact
 Wyatt's existing administrator account is the default contact for all active accounts. Existing missing links were backfilled; new approved accounts receive an accepted contact automatically. Explicit removed/declined relationships and administrator blocks are respected. Other member friendships still require mutual acceptance. This does not alter message access or existing media/location consent controls.
+
+### 1.51 — Maintenance notices and Chromebook tools
+The maintenance center now lets the owner select active member accounts for browser-push outage and reopening alerts. Selection is saved server-side and snapshotted on lock; reopening alerts the same still-active accounts. No recipients selected by default, no retroactive alert for the current reopening. The signed push dispatcher can process only maintenance-down jobs while locked; stale cycle alerts are suppressed. Registered browser devices and provider delivery are required. The Chromebook Tools and My account & tools shortcuts now open a wider categorized/searchable launcher rather than cramped nested rail content. Existing feature IDs and account controls are retained. Physical Chromebook and push delivery testing remain necessary.
