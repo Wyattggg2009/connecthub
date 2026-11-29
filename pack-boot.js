@@ -1,5 +1,5 @@
 /* The Pack release information and startup screen. No device telemetry is sent. */
-const PACK_RELEASE=Object.freeze({version:'40.3.0',name:'Anniversary Lion'});
+const PACK_RELEASE=Object.freeze({version:'41.0.0',name:'Reliability & Notifications'});
 let bootGeneration=0,bootNamedAt=0,bootTimer=null;
 const bootEl=id=>document.getElementById(id);
 function packDeviceInfo(){
