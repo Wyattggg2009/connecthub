@@ -141,3 +141,6 @@ The maintenance center now lets the owner select active member accounts for brow
 
 ### 1.51 — Targeted announcements
 Admin announcements support selected active accounts or all active accounts at publication, inbox notices and optional browser push. The recipient snapshot is private; database policy prevents non-recipients reading new notices. Historical notices are unchanged. Push respects rich preview and busy preferences, requires registered devices and is not guaranteed.
+
+### 1.51 — Isolated Phone Lab
+Phone Lab opens the signed-out responsive app in an independent temporary auth store with account switching using normal credentials. The administrator's main session stays separate. Device push setup, camera, microphone and location are unavailable in the preview. Preview actions use real account data. Reloading the lab discards the temporary login. Physical browser testing is still needed.
