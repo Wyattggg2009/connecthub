@@ -113,3 +113,7 @@ Database rollback tests passed for request, accept, removal, unrelated-profile R
 
 ### 1.50 — 2.0 community consultation and contact hotfix
 Admin > Community survey opens survey-admin.html. Choose active accounts or all active accounts and confirm; no invitations are sent automatically. Members see an in-app banner on standard and PS4 editions, plus best-effort browser push for registered devices. The survey has five required questions (topic, conditional detail, device, priority, satisfaction) and one optional suggestion; one response per invited account, named responses visible only to admins. Admin dashboard shows invitation/response status, counts and JSON export. Existing friends/messages preserved. Fixed ambiguous PL/pgSQL friend50 row variable and contact dashboard favorite alias. Rollback database tests and mock branching test passed; no real invitations, phone delivery or Pages publication verified. This is planning for 2.0, not the major release.
+
+
+### 1.40.3 — Default administrator contact
+Wyatt's existing administrator account is the default contact for all active accounts. Existing missing links were backfilled; new approved accounts receive an accepted contact automatically. Explicit removed/declined relationships and administrator blocks are respected. Other member friendships still require mutual acceptance. This does not alter message access or existing media/location consent controls.
