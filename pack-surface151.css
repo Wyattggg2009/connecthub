@@ -1,0 +1,80 @@
+/* Aurora 1.51 — coordinated surfaces and readable controls, loaded last. */
+html[data-pack-skin]{color-scheme:dark;--ps-bg:#101312;--ps-panel:#181c1a;--ps-raised:#232925;--ps-hover:#2e3731;--ps-line:#39443d;--ps-text:#f1f5f2;--ps-muted:#acb9b0;--ps-green:#77d9a7;--ps-on:#10251a;--ps-danger:#ffb4b4;--ps-danger-bg:#542b30;--ps-good-bg:#234636;--ps-radius:14px;--au-bg:var(--ps-bg);--au-panel:var(--ps-panel);--au-raised:var(--ps-raised);--au-text:var(--ps-text);--au-muted:var(--ps-muted);--au-line:var(--ps-line);--au-accent:var(--ps-green);--au-accent-text:var(--ps-on);--accent:var(--ps-green);--border:var(--ps-line);--ng-bg:var(--ps-bg);--ng-panel:var(--ps-panel);--ng-raised:var(--ps-raised);--ng-line:var(--ps-line);--ng-muted:var(--ps-muted);--ng-accent:var(--ps-green);--e-accent:var(--ps-green);background:var(--ps-bg);color:var(--ps-text)}
+html[data-pack-skin][data-pack-tone=light]{color-scheme:light;--ps-bg:#f2f3f1;--ps-panel:#fff;--ps-raised:#e7ebe7;--ps-hover:#dbe4de;--ps-line:#cbd3cd;--ps-text:#1d2922;--ps-muted:#4b6254;--ps-green:#216c49;--ps-on:#fff;--ps-danger:#8b252e;--ps-danger-bg:#f9e1e1;--ps-good-bg:#dceee2}
+html[data-pack-skin] body{background:var(--ps-bg)!important;color:var(--ps-text)!important}
+html[data-pack-skin][data-pack-skin] body :is(h1,h2,h3,h4,strong,label,legend,summary){color:inherit}
+html[data-pack-skin][data-pack-skin] body :is(p,small,.muted,.note,.stamp,.sectionTitle,.desktopSectionLabel,.desktopRelease,.studioHint,.worldHint,.alertMuted,.foot,.consoleEyebrow,.ngLoginKicker,.ngWelcomeSubtitle){color:var(--ps-muted)!important}
+html[data-pack-skin][data-pack-skin] body :is(a){color:var(--ps-green)}
+html[data-pack-skin][data-pack-skin] body :is(button,input,select,textarea){font:inherit;box-sizing:border-box}
+html[data-pack-skin][data-pack-skin] body :is(button:not([data-color]):not([data-disc]):not([style*='background']),input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background:var(--ps-raised)!important;color:var(--ps-text)!important;border:1px solid var(--ps-line)!important;border-radius:10px}
+html[data-pack-skin][data-pack-skin] body :is(input,textarea)::placeholder{color:var(--ps-muted);opacity:1}
+html[data-pack-skin][data-pack-skin] body :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--ps-green)}
+html[data-pack-skin][data-pack-skin] body :is(button:not(:disabled):not([data-color]):not([data-disc]):not([style*='background']):hover,a.button:hover){background:var(--ps-hover)!important}
+html[data-pack-skin][data-pack-skin] body :is(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible){outline:3px solid var(--ps-green)!important;outline-offset:3px}
+html[data-pack-skin][data-pack-skin] body :is(button:disabled){opacity:.52;cursor:not-allowed}
+html[data-pack-skin][data-pack-skin] body :is(.primary,button[type=submit],#messageForm button[type=submit],#groupSend button[type=submit]){background:var(--au-accent,var(--ps-green))!important;color:var(--au-accent-text,var(--ps-on))!important;border-color:transparent!important;font-weight:650}
+html[data-pack-skin][data-pack-skin] body :is(.danger,#hangup,#decline){background:var(--ps-danger-bg)!important;color:var(--ps-danger)!important;border-color:var(--ps-danger)!important}
+html[data-pack-skin][data-pack-skin] body :is(.good,#accept){background:var(--ps-good-bg)!important;color:var(--ps-green)!important;border-color:var(--ps-green)!important}
+html[data-pack-skin][data-pack-skin] body :is(.error,#authError,#adminError,#loginError){color:var(--ps-danger)!important}
+html[data-pack-skin][data-pack-skin] body :is(.center,#auth.center,#profileSetup.center,.packBoot){background:var(--ps-bg)!important;color:var(--ps-text)!important}
+html[data-pack-skin][data-pack-skin] body :is(.panel,.adminCard,.ngAdminHero,.denCard,.denHero,.denProfile,.denBar,.studioCard,.studioHero,.studioInset,.worldCard,.worldTools,.worldHero,.arenaHero,.arenaGameCard,.arenaMatch,.arenaPlayer,.mailCard,.reachCard,.surveyCard,.contactDashboard,.consoleHero,.hostBanner,.labFrame,.demoRow,.demoHeader,.demoCompose,.demoNav,.ngWelcomeStats>div,.ngAdminMetrics>div,.arenaMetrics span,.bondStats>div,.eclipseStats>div,.ngQuickLinks a,.ngQuickLinks button,.funCards a,.ngSearchResult,.musicCard,.ngAnnouncement,.packBootInfo){background:var(--ps-panel)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important;box-shadow:none!important}
+html[data-pack-skin][data-pack-skin] body :is(.panel,.adminCard,.denCard,.studioCard,.worldCard,.mailCard,.reachCard,.surveyCard){border-radius:var(--ps-radius)}
+html[data-pack-skin][data-pack-skin] body :is(header,aside,.studioHeader,.worldHeader,.denMain header,.desktopRail,.desktopContacts,.packMobileNav,.groupTools,#groupSend,#messageForm,.chatTools,.navLink,.studioNav a,.denNav nav a,.denNav nav button,.funNav button,.arenaHero nav a,.adminLink,.auroraAdminNav a,.ngTabs button,.contactFilters button,.dashTiles button,.hostBanner,.locBanner,.composeBar,#pinnedBar,#groupReply,#announcementBar,.ngDraftNotice,#radioPanel,#watchPanel,#packWorkspace){background:var(--ps-panel)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(.contact,.groupItem,.contactCard,.ngActiveStrip button,.arenaPill,.groupDate,.ngDate){background:var(--ps-raised)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(.contact.selected,.groupItem.active,.auroraSelected,.highlight,[aria-pressed=true],[aria-current=page],.denNav nav button.active){background:var(--ps-good-bg)!important;color:var(--ps-green)!important;border-color:var(--ps-green)!important}
+html[data-pack-skin][data-pack-skin] body :is(.avatar,.groupAvatar,.unread,.groupBadge,.hubCount,.badge,.auroraIcon){background:var(--ps-good-bg)!important;color:var(--ps-green)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(dialog,.hubDialog,.callWindow,.callDevices,#auroraLauncher,#auroraTheme,#friend50Panel>div,#survey20Panel>div,#gc49Panel,.gc49Card){background:var(--ps-panel)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(dialog)::backdrop{background:#000b}
+html[data-pack-skin][data-pack-skin] body :is(#friend50Panel,#survey20Panel){background:var(--ps-bg)!important;color:var(--ps-text)!important}
+html[data-pack-skin][data-pack-skin] body :is(#friend50List section,#survey20Panel label,.auroraPinRow){border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(#survey20Entrance,#survey20Bar,.packBootTrack i){background:var(--ps-green)!important;color:var(--ps-on)!important}
+html[data-pack-skin][data-pack-skin] body :is(#messages:not([data-wallpaper]),#messages[data-wallpaper=default],#groupMessages:not([data-wallpaper]),#groupMessages[data-wallpaper=default],.messages,#groupWelcome,#welcome){background:var(--ps-bg)!important;color:var(--ps-text)!important}
+html[data-pack-skin][data-pack-skin] body :is(#messages:not([data-wallpaper]) .bubble,#messages[data-wallpaper=default] .bubble,#groupMessages:not([data-wallpaper]) .bubble,#groupMessages[data-wallpaper=default] .bubble,.messages .bubble,.demoMsg .bubble){background:var(--ps-raised)!important;color:var(--ps-text)!important;border:1px solid var(--ps-line)!important;border-radius:var(--au-radius,16px)}
+html[data-pack-skin][data-pack-skin] body :is(#messages:not([data-wallpaper]) .mine .bubble,#messages[data-wallpaper=default] .mine .bubble,#groupMessages:not([data-wallpaper]) .mine .bubble,#groupMessages[data-wallpaper=default] .mine .bubble,.messages .mine,.demoMsg .mine .bubble){background:var(--au-accent,var(--ps-green))!important;color:var(--au-accent-text,var(--ps-on))!important;border-color:transparent!important}
+html[data-pack-skin][data-pack-skin] body :is(.bubble a){color:inherit;text-decoration:underline}
+html[data-pack-skin][data-pack-skin] body :is(.mine .bubble small,.mine .bubble p,.mine .bubble .stamp){color:inherit!important}
+html[data-pack-skin][data-pack-skin] body :is(#callPanel .stage,.mirrorStage,#gc49Local,.gc49Card video){background:#080c0a!important;color:#f1f5f2!important;border-radius:18px}
+html[data-pack-skin][data-pack-skin] body :is(#callPanel .callWindow){padding:clamp(14px,3vw,28px);border-radius:22px}
+html[data-pack-skin][data-pack-skin] body :is(.callTop,.callMetrics,.controls,.callDevices){gap:10px}
+html[data-pack-skin][data-pack-skin] body :is(#lionRoom,.bondPage){--ps-panel:#1a2c22;--ps-raised:#243c2c;--ps-bg:#102017;--ps-text:#f7f0df;--ps-muted:#c6d6c6;--ps-line:#526b54;--ps-green:#e2c786;--ps-on:#20281a;color:var(--ps-text)!important;background:var(--ps-bg)!important}
+html[data-pack-skin][data-pack-skin] body :is(#lionRoom .lionWindow,#lionMessages,.lionBubble,.bondHero,.bondPage .studioCard){background:var(--ps-panel)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(#lionRoom h2,.bondHero h1){color:#e2c786!important}
+html[data-pack-skin][data-pack-skin] body :is(#auroraMaintenance){background:var(--ps-bg)!important;color:var(--ps-text)!important}
+html[data-pack-skin][data-pack-skin] body :is(#auroraMaintenance .auroraGateCard,#auroraMaintenance .auroraGateNote){background:var(--ps-panel)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(#auroraMaintenance h1){color:var(--ps-text)!important}
+html[data-pack-skin][data-pack-skin] body :is(#auroraMaintenanceLogin){background:var(--ps-green)!important;color:var(--ps-on)!important}
+/* Restore game-piece colors and preserve authored game boards and media. */
+html[data-pack-skin] body .arenaBoard button[data-color="1"]{background:#bc5252!important;color:#fff!important}
+html[data-pack-skin] body .arenaBoard button[data-color="2"]{background:#4b77c2!important;color:#fff!important}
+html[data-pack-skin] body .arenaBoard button[data-color="3"]{background:#c7a649!important;color:#161b16!important}
+html[data-pack-skin] body .arenaBoard button[data-color="4"]{background:#458c61!important;color:#fff!important}
+html[data-pack-skin] body .arenaBoard .lightSquare{background:#d6c7ab!important;color:#191c19!important}
+html[data-pack-skin] body .fourBoard button[data-disc="1"]{background:#e4b849!important;color:#171a17!important}
+html[data-pack-skin] body .fourBoard button[data-disc="2"]{background:#cf5f63!important;color:#fff!important}
+html[data-pack-skin][data-pack-skin] body :is(.worldScene,.worldScene canvas,.arenaBoard,.fourBoard,.mancalaBoard,.dotsBoard,.worldDrawing,.fsCard,.wallpaperPreview){isolation:isolate}
+html[data-pack-skin] body .auroraDashGrid button,html[data-pack-skin] body .auroraAppGrid button{background:var(--ps-panel)!important;color:var(--ps-text)!important;border:1px solid var(--ps-line)!important;min-height:108px;box-shadow:none}
+html[data-pack-skin] body .auroraDashGrid button:hover,html[data-pack-skin] body .auroraAppGrid button:hover{border-color:var(--ps-green)!important;background:var(--ps-hover)!important}
+html[data-pack-skin] body #auroraHeader{padding:0 0 14px;border-bottom:1px solid var(--ps-line)}
+html[data-pack-skin] body #auroraHeader h1{font-weight:720;letter-spacing:-.04em}
+html[data-pack-skin] body #auroraRail button{background:transparent!important;text-align:left}
+html[data-pack-skin] body #auroraRail button:hover{background:var(--ps-hover)!important}
+html[data-pack-skin] body #app .desktopRail{background:var(--ps-bg)!important}
+html[data-pack-skin] body #app .desktopContacts{background:var(--ps-panel)!important}
+html[data-pack-skin] body #app .ngWelcomeStats>div{background:var(--ps-panel)!important;color:var(--ps-text)!important;border-color:var(--ps-line)!important}
+html[data-pack-skin][data-pack-skin] body :is(.nav button,.dashTiles button){min-height:48px}
+html[data-pack-skin] body .nav button[data-page]:before{color:var(--ps-green)}
+html[data-pack-skin] body .dashTiles strong,html[data-pack-skin] body .dashTitle strong{color:var(--ps-green)!important}
+html[data-pack-skin][data-pack-skin] body :is(.adminShell,.studioMain,.mailMain,.arenaMain){max-width:1180px;margin-inline:auto}
+html[data-pack-skin][data-pack-skin] body :is(.adminCard,.studioCard,.mailCard,.reachCard,.surveyCard){overflow-wrap:anywhere}
+#packIdle[hidden],#packIdleSettings[hidden]{display:none!important}
+#packIdle{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0!important;padding:0;background:#070a08!important;color:#6f8274!important;z-index:2147482900;display:grid;place-items:center;text-align:center;box-sizing:border-box}
+#packIdle::backdrop{background:#070a08}
+#packIdle .idleContent{max-width:420px;padding:30px}
+#packIdle .idleClock{font-size:clamp(44px,8vw,90px);font-weight:300;letter-spacing:-.05em;color:#819588}
+#packIdle h2{font-size:18px;font-weight:500;color:#91a497;margin:8px}
+#packIdle p,#packIdle small{color:#718779!important}
+#packIdle button{background:#122018!important;color:#9eb4a4!important;border:1px solid #304838!important;padding:12px 22px;margin-top:16px}
+#packIdleSettings{padding:12px;border:1px solid var(--ps-line);border-radius:12px;margin-top:12px}
+#packIdleSettings label{display:flex;gap:8px;align-items:center}
+@media(max-width:720px){html[data-pack-skin][data-pack-skin] body :is(.studioHeader,.worldHeader){flex-wrap:wrap;padding:12px}html[data-pack-skin][data-pack-skin] body :is(.studioMain,.arenaMain,.mailMain){padding:12px}html[data-pack-skin] body #app #messageForm{gap:5px}html[data-pack-skin] body #app #messageForm button{min-height:40px;padding:6px 8px}html[data-pack-skin] body #app #messageForm textarea{min-width:100px;flex:1 1 100px}html[data-pack-skin] body .auroraDashGrid,html[data-pack-skin] body .auroraAppGrid{gap:10px}}
+@media(prefers-reduced-motion:reduce){html[data-pack-skin] body *{animation-duration:.001ms!important;transition-duration:.001ms!important}}
