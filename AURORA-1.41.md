@@ -1,8 +1,8 @@
-# Project Aurora — 1.41 development checkpoint
+# Project Aurora — 1.51 administrator preview checkpoint
 
 ## Branches and access
-- main retains the 1.40.3 application with the maintenance gate and administration control only.
-- aurora-1.41 contains the redesigned development frontend. No merge to main and no member reopening.
+- main is the intended 1.51 administrator preview deployment after the approved merge.
+- aurora-1.41 is the historical development branch name; the release is 1.51. Member reopening remains a separate explicit administrator action.
 - The Supabase maintenance flag is locked. Account approval status and existing records were not changed.
 - The existing administrator account is the only admitted application account. A public status endpoint is available without authentication.
 - Administrative recovery: sign in on the homepage, visit admin.html, Maintenance center. Reopening requires deliberately typing REOPEN PACK and enables the version actually deployed. Do not reopen until the release is reviewed and published.
