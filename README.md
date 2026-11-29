@@ -144,3 +144,6 @@ Admin announcements support selected active accounts or all active accounts at p
 
 ### 1.51 — Isolated Phone Lab
 Phone Lab opens the signed-out responsive app in an independent temporary auth store with account switching using normal credentials. The administrator's main session stays separate. Device push setup, camera, microphone and location are unavailable in the preview. Preview actions use real account data. Reloading the lab discards the temporary login. Physical browser testing is still needed.
+
+### 1.51 — Moon Wolf branding
+Approved blue howling wolf and crescent emblem is used for the common SVG logo and 180/192/512 PNG icons. Shared UI defaults to midnight blue, electric blue and ice silver; existing custom accents are preserved except prior default emerald/indigo values. Existing PWA identity, scope, notifications and account data are unchanged. Private Den/game-specific art and meaningful call/status colors are retained. Installed icon refresh is browser/OS-dependent.
