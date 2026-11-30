@@ -147,3 +147,6 @@ Phone Lab opens the signed-out responsive app in an independent temporary auth s
 
 ### 1.51 — Moon Wolf branding
 Approved blue howling wolf and crescent emblem is used for the common SVG logo and 180/192/512 PNG icons. Shared UI defaults to midnight blue, electric blue and ice silver; existing custom accents are preserved except prior default emerald/indigo values. Existing PWA identity, scope, notifications and account data are unchanged. Private Den/game-specific art and meaningful call/status colors are retained. Installed icon refresh is browser/OS-dependent.
+
+### 1.51 — Calling reliability and theme studio (development preview)
+Faster bounded ICE gathering after a viable candidate, conservative adaptive video and optional receiver buffer hints, clearer playback recovery, default-device microphone fallback, and mobile-friendly call effects. A separate opt-in synthesized soundboard avoids the normal notification suppression during calls. Theme studio has nine general presets and one presentation-only private Den member preset. Preferences stay account-local on the device. No database records or maintenance settings changed. STUN-only connectivity and phone background capture remain browser/network-dependent. Physical-device testing required before release.
