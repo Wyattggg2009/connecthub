@@ -103,7 +103,7 @@ html[data-pack-skin][data-pack-preset=cozy]{--ps-bg:#f8f0e2;--ps-panel:#fffaf0;-
 html[data-pack-skin][data-pack-preset=private]{--ps-bg:#101d17;--ps-panel:#1b3328;--ps-raised:#294a39;--ps-hover:#365f49;--ps-line:#587c60;--ps-text:#f7ffeb;--ps-muted:#c8dfc1;--ps-green:#bcecb4;--ps-on:#213b25;--ps-good-bg:#345940}
 html[data-pack-skin][data-pack-preset]:not([data-pack-preset=custom]) body #app .desktopRail{background:var(--ps-raised)!important}
 html[data-pack-skin][data-pack-preset=private] #app .auroraHome,html[data-pack-skin][data-pack-preset=private] #app.auroraHome{background-image:radial-gradient(ellipse at 95% 0%,#bcecb41b,transparent 45%),radial-gradient(ellipse at 0% 90%,#e9c47d17,transparent 38%)!important}
-#auroraPrivateTheme:not([hidden]){padding:14px;border:1px solid var(--ps-line);border-radius:14px;background:var(--ps-raised);color:var(--ps-text)}
+#auroraPrivateHero[hidden]{display:none!important}#auroraPrivateHero:not([hidden]){display:grid;gap:8px;margin:12px 0;padding:18px;border-radius:18px;border:1px solid var(--ps-line);background:linear-gradient(125deg,#294a39,#1b3328);color:#f7ffeb}#auroraPrivateHero span{font-size:1.4rem}#auroraPrivateTheme:not([hidden]){padding:14px;border:1px solid var(--ps-line);border-radius:14px;background:var(--ps-raised);color:var(--ps-text)}
 #auroraPrivateTheme[hidden],#callPlaybackResume[hidden],#callEffects[hidden]{display:none!important}
 #callPlaybackResume:not([hidden]){display:block;margin:8px auto;min-height:44px}
 #callEffects:not([hidden]){display:grid;min-width:0}
