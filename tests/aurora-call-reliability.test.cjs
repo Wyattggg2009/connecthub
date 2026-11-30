@@ -28,3 +28,5 @@ test('ring sounds are call-scoped and soundboard remains opt-in',()=>{
 });
 
 test('login checks account identity and maintenance before loading workspace',()=>{assert.ok(app.includes("if(!u?.id)"));assert.ok(app.includes("typeof gate.locked!=='boolean'"));assert.ok(app.includes("packLoginStage+': '+detail"));assert.ok(app.includes("packOptionalStartup('Notifications and audio'"));assert.ok(audio.includes("window.speechSynthesis?.cancel?.()"));});
+
+test('profile and maintenance controls are integrated',()=>{for(const id of ['packProfilePage','myProfileOpen','peerProfileOpen','profileBannerImage','profileVisibility','maintenanceTargetLabel'])assert.equal(html.split('id="'+id+'"').length-1,1,id);const sql=read('PROFILE-MAINTENANCE-SETUP.sql');assert.ok(sql.includes('enable row level security'));assert.ok(sql.includes('ch_internal.can_see(user_id)'));assert.ok(sql.includes('user_id=auth.uid()'));assert.ok(read('aurora-admin.js').includes("db.rpc('pack_maintenance_target'"));assert.ok(read('pack-friend50.js').includes('owner_only_contacts'));});
