@@ -22,7 +22,7 @@ function packDeviceInfo(){
  else if(/Chrome\/|CriOS\//.test(ua))browser='Chrome';
  else if(/Safari\//.test(ua))browser='Safari';
  else if(ios)browser='WebKit';
- const installed=!!navigator.standalone||['standalone','minimal-ui','window-controls-overlay'].some(mode=>window.matchMedia?.('(display-mode: '+mode+')').matches);
+ const installed=!!navigator.standalone||['standalone','minimal-ui','window-controls-overlay'].some(mode=>window.matchMedia?.('(display-mode: '+mode+')')?.matches);
  return {os,device,browser,mode:installed?'Installed web app':'Browser',installed};
 }
 function packBootStage(text){const e=bootEl('packBootStage');if(e)e.textContent=text}
