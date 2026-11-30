@@ -1,0 +1,16 @@
+name: Aurora call reliability checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: JavaScript syntax
+        run: |
+          for file in app.js pack-call-stability.js pack-call-controls.js pack-background-audio.js pack-call-fun.js pack-audio.js aurora-ui.js; do node --check "$file" || exit 1; done
+      - name: Integration checks
+        run: node --test tests/aurora-call-reliability.test.cjs
