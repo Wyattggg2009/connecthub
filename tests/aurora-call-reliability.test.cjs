@@ -26,3 +26,5 @@ test('ring sounds are call-scoped and soundboard remains opt-in',()=>{
   assert.ok(effects.includes('packCallMinimize(false)'));
   assert.ok(effects.includes('scrollIntoView'));
 });
+
+test('login checks account identity and maintenance before loading workspace',()=>{assert.ok(app.includes("if(!u?.id)"));assert.ok(app.includes("typeof gate.locked!=='boolean'"));assert.ok(app.includes("packLoginStage+': '+detail"));assert.ok(app.includes("packOptionalStartup('Notifications and audio'"));assert.ok(audio.includes("window.speechSynthesis?.cancel?.()"));});
