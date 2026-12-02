@@ -1,0 +1,97 @@
+name: Isolated Pack capacity benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      workload:
+        description: Synthetic workload to benchmark
+        type: choice
+        options: [all, read, write, mixed]
+        default: all
+      duration:
+        description: Seconds per concurrency level
+        type: choice
+        options: ['5', '10', '20']
+        default: '10'
+  push:
+    branches: [main]
+    paths:
+      - 'benchmarks/**'
+      - '.github/workflows/pack-capacity-benchmark.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pack-isolated-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: pack_bench
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pack_bench"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run isolated PostgreSQL benchmarks
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+          WORKLOAD: ${{ inputs.workload || 'all' }}
+          SECONDS_PER_LEVEL: ${{ inputs.duration || '5' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$WORKLOAD" in all|read|write|mixed) ;; *) exit 1;; esac
+          case "$SECONDS_PER_LEVEL" in 5|10|20) ;; *) exit 1;; esac
+          mkdir -p benchmark-results
+          docker exec "$DB_CONTAINER" pgbench --version | tee benchmark-results/environment.txt
+          echo "Runner CPUs: $(nproc)" | tee -a benchmark-results/environment.txt
+          free -m | tee -a benchmark-results/environment.txt
+          git rev-parse HEAD | tee -a benchmark-results/environment.txt
+          for mode in read write mixed; do
+            if [ "$WORKLOAD" != all ] && [ "$WORKLOAD" != "$mode" ]; then continue; fi
+            for clients in 1 5 10 20; do
+              echo "Benchmark: $mode, $clients concurrent clients"
+              docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS pack_bench WITH (FORCE);'
+              docker exec -i "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE pack_bench;'
+              docker exec -i "$DB_CONTAINER" psql -U postgres -d pack_bench -v ON_ERROR_STOP=1 < benchmarks/schema.sql
+              docker cp "benchmarks/$mode.pgbench" "$DB_CONTAINER:/tmp/workload.pgbench"
+              docker exec "$DB_CONTAINER" pgbench -U postgres -d pack_bench -n -c "$clients" -j "$(( clients < 4 ? clients : 4 ))" -T "$SECONDS_PER_LEVEL" -P 5 -r -f /tmp/workload.pgbench | tee "benchmark-results/$mode-$clients.txt"
+            done
+          done
+      - name: Summarize benchmark measurements
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib,re,json,os
+          rows=[]
+          for p in pathlib.Path('benchmark-results').glob('*-*.txt'):
+              mode,clients=p.stem.rsplit('-',1)
+              s=p.read_text()
+              def get(pattern):
+                  m=re.search(pattern,s,re.M)
+                  return float(m.group(1)) if m else None
+              rows.append(dict(workload=mode,clients=int(clients),transactions_per_second=get(r'^tps = ([\d.]+)'),average_latency_ms=get(r'^latency average = ([\d.]+)'),latency_stddev_ms=get(r'^latency stddev = ([\d.]+)'),failed_transactions=get(r'^number of failed transactions: (\d+)')))
+          rows.sort(key=lambda x:(x['workload'],x['clients']))
+          if not rows or any(x['transactions_per_second'] is None or x['average_latency_ms'] is None for x in rows): raise SystemExit('Missing benchmark measurements')
+          pathlib.Path('benchmark-results/results.json').write_text(json.dumps({'environment':'isolated GitHub Actions PostgreSQL container; synthetic schema, not production capacity','results':rows},indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Isolated synthetic database benchmark\n\nNot a measurement of hosted Supabase or actual Pack API capacity.\n\n| Workload | Clients | Transactions/sec | Mean latency (ms) | Failed transactions |\n|---|---:|---:|---:|---:|\n')
+              for x in rows:
+                  f.write('| {workload} | {clients} | {transactions_per_second:.2f} | {average_latency_ms:.2f} | {failed_transactions} |\n'.format(**x))
+          PY
+      - name: Save benchmark report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pack-capacity-results
+          path: benchmark-results/
+          retention-days: 7
