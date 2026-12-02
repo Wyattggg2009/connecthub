@@ -1,0 +1,13 @@
+\set member random(1,1000)
+\set peer random(1,1000)
+\set grp random(1,100)
+BEGIN;
+SELECT id FROM bench_members WHERE id=:member;
+SELECT id,body FROM bench_messages WHERE recipient=:member ORDER BY created_at DESC LIMIT 20;
+INSERT INTO bench_messages(sender,recipient,body) VALUES(:member,:peer,repeat('x',128));
+SELECT id,body FROM bench_groups WHERE group_id=:grp ORDER BY created_at DESC LIMIT 20;
+INSERT INTO bench_groups(group_id,sender,body) VALUES(:grp,:member,repeat('g',128));
+INSERT INTO bench_calls(caller,recipient,video) VALUES(:member,:peer,false);
+INSERT INTO bench_jobs(recipient) VALUES(:peer);
+INSERT INTO bench_objects(owner,bytes) VALUES(:member,1024);
+COMMIT;

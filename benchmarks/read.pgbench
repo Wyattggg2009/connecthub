@@ -1,0 +1,2 @@
+\set member random(1,1000)
+SELECT id,body FROM bench_messages WHERE recipient=:member ORDER BY created_at DESC LIMIT 20;
