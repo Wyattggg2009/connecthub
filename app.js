@@ -45,7 +45,8 @@ function packCloseChat(fromHistory=false){
 }
 packForgetChatHistory();
 window.addEventListener('popstate',()=>{
- packBackPending=false;
+ const requestedBack=packBackPending;packBackPending=false;
+ if(requestedBack&&$('app').classList.contains('chatOpen')){packEnterChatHistory();return}
  if(!history.state?.[packChatHistoryKey]&&$('app').classList.contains('chatOpen')&&packPhoneView())packCloseChat(true);
  else if(history.state?.[packChatHistoryKey]&&!$('app').classList.contains('chatOpen'))packForgetChatHistory();
 });
