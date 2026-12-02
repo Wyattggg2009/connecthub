@@ -47,7 +47,7 @@ async function stop(){
 }
 async function step(gen){
  if(!joined||gen!==generation||!eligible()){pause('Local test finished or shared run expired.');return}
- controller=new AbortController();const signal=controller.signal,timeout=setTimeout(()=>controller.abort(),8000),begin=performance.now();let apiMs=null,assetMs=null,kind=run.mode;
+ const localController=new AbortController();controller=localController;const signal=localController.signal,timeout=setTimeout(()=>localController.abort(),8000),begin=performance.now();let apiMs=null,assetMs=null,kind=run.mode;
  try{
   const d=await rpc('probe',{p_run:run.id,p_site:site},signal);apiMs=Math.round(performance.now()-begin);if(gen!==generation)return;
   if(!d?.ok){pause(d?.reason||'Probe rejected');await load();return}
@@ -58,7 +58,7 @@ async function step(gen){
   if(!ok){pause('Asset check failed or was slow. Local runner stopped.');return}
   report('Accepted '+counts[site]+' / 12 probes for '+site+'.');
  }catch(e){if(gen===generation){add({kind,apiMs,assetMs,ok:false,reason:signal.aborted?'Timeout or cancelled':e.message});pause('Local runner stopped after a failed request.');}return}
- finally{clearTimeout(timeout);controller=null}
+ finally{clearTimeout(timeout);if(controller===localController)controller=null}
  if(gen===generation&&joined){if(eligible())timer=setTimeout(()=>step(gen),5500);else pause('Local test completed. Refresh shared status to see the other site.')}
 }
 function join(){if(!auth||busy||joined||!eligible())return;joined=true;const gen=++generation;sync();report('Running on '+site+' website…');step(gen)}
