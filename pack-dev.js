@@ -49,7 +49,20 @@ async function refresh(){
  finally{busy=false;$('refresh').disabled=false}
 }
 async function marker(base){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(base+'pack-source-commit.txt?t='+Date.now(),{cache:'no-store',signal:controller.signal});const text=r.ok?(await r.text()).trim():'';return /^[a-f0-9]{40}$/i.test(text)?{revision:text}:{error:'Revision marker unavailable ('+r.status+')'};}catch(e){return {error:'Not reachable from this browser (network/CORS)'}}finally{clearTimeout(timer)}}
-async function checkDeploy(){if(!authorized||deployBusy)return;deployBusy=true;$('checkDeploy').disabled=true;const box=clear('deployment');box.append(node('p','Checking revision markers…','muted'));try{const bases=['https://wyattggg2009.github.io/connecthub/','https://thepack-app.github.io/'];const results=await Promise.all(bases.map(marker));if(!authorized)return;box.replaceChildren();results.forEach((r,i)=>detail(box,i?'Public site':'Legacy site',r.revision?r.revision.slice(0,12):r.error,r.revision?'good':'warn'));const both=results.every(x=>x.revision);detail(box,'Revision comparison',both?(results[0].revision===results[1].revision?'Matched':'Different revisions'):'Not verifiable',both&&results[0].revision===results[1].revision?'good':'warn');$('deployment').dataset.checked='yes'}finally{deployBusy=false;$('checkDeploy').disabled=false}}
+async function readPublic(url){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(url,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.text()}finally{clearTimeout(timeout)}}
+async function checkDeploy(){
+ if(!authorized||deployBusy)return;deployBusy=true;$('checkDeploy').disabled=true;const box=clear('deployment');box.append(node('p','Checking sites and source revision…','muted'));
+ try{
+ const bases=['https://wyattggg2009.github.io/connecthub/','https://thepack-app.github.io/'];
+ const checks=await Promise.allSettled([readPublic(bases[0]+'pack-dev.js'),readPublic(bases[1]+'pack-dev.js'),marker(bases[1]),readPublic('https://api.github.com/repos/Wyattggg2009/connecthub/commits/main')]);
+ if(!authorized)return;box.replaceChildren();const a=checks[0],b=checks[1],m=checks[2],g=checks[3];const ok=x=>x.status==='fulfilled'&&x.value.includes('pack_dev_snapshot151');
+ detail(box,'Legacy dashboard asset',ok(a)?'Reachable':'Not verified',ok(a)?'good':'warn');detail(box,'Public dashboard asset',ok(b)?'Reachable':'Not verified',ok(b)?'good':'warn');
+ detail(box,'Dashboard file comparison',ok(a)&&ok(b)?(a.value===b.value?'Identical':'Different'):'Not verifiable',ok(a)&&ok(b)&&a.value===b.value?'good':'warn');
+ const published=m.status==='fulfilled'?m.value.revision:null;let master=null;try{if(g.status==='fulfilled')master=JSON.parse(g.value).sha}catch(e){}
+ detail(box,'Public source revision',published?published.slice(0,12):'Unavailable');detail(box,'Master branch revision',master?master.slice(0,12):'Unavailable');
+ detail(box,'Public sync against master',published&&master?(published===master?'Matched':'Update pending'):'Not verifiable',published&&master&&published===master?'good':'warn');$('deployment').dataset.checked='yes';
+ }finally{deployBusy=false;$('checkDeploy').disabled=false}
+}
 function exportData(){if(!authorized||!last)return;const d={...last.snapshot};delete d.members;const b=new Blob([JSON.stringify({snapshot:d,roundTripMs:last.roundTripMs,localSamples:history},null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=node('a');a.href=url;a.download='pack-dev-diagnostics-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('refresh').onclick=refresh;$('retry').onclick=refresh;$('export').onclick=exportData;$('checkDeploy').onclick=checkDeploy;
 timer=setInterval(()=>{if(authorized&&$('auto').checked&&!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized&&$('auto').checked)refresh()});window.addEventListener('pagehide',()=>clearInterval(timer));refresh();
