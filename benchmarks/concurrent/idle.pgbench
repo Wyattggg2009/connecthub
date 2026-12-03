@@ -1,0 +1,5 @@
+\set member random(1,1000)
+BEGIN;
+UPDATE bench_presence SET seen_at=now() WHERE member=:member;
+SELECT id,body FROM bench_messages WHERE recipient=:member ORDER BY created_at DESC LIMIT 20;
+COMMIT;
