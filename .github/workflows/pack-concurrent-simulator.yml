@@ -1,0 +1,62 @@
+name: Pack concurrent user simulator
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Synthetic activity mix
+        type: choice
+        options: [balanced, heavy, idle, messages, groups, voice, video, media, notifications]
+        default: balanced
+      maximum:
+        description: Maximum virtual-user equivalents
+        type: choice
+        options: ['10','25','50','100','250','500','1000']
+        default: '1000'
+      seconds:
+        description: Seconds per stage
+        type: choice
+        options: ['20','30','60']
+        default: '30'
+  push:
+    branches: [main]
+    paths:
+      - 'benchmarks/concurrent/**'
+      - '.github/workflows/pack-concurrent-simulator.yml'
+permissions:
+  contents: read
+concurrency:
+  group: pack-concurrent-isolated
+  cancel-in-progress: false
+jobs:
+  simulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: synthetic-only
+          POSTGRES_DB: pack_bench
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pack_bench"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run isolated capacity model
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+          PROFILE: ${{ inputs.profile || 'balanced' }}
+          MAXIMUM: ${{ inputs.maximum || '25' }}
+          DURATION: ${{ inputs.seconds || '10' }}
+        run: python3 benchmarks/concurrent/run.py --profile "$PROFILE" --maximum "$MAXIMUM" --seconds "$DURATION"
+      - name: Save results and raw stage logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pack-concurrent-results
+          path: concurrent-results/
+          retention-days: 7
