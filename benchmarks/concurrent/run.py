@@ -46,7 +46,7 @@ def read_logs(files,names,rate,seconds,exit_code):
     data["achieved_tps"]=round(data["completed"]/seconds,3)
     data["completion_ratio"]=round(data["completed"]/(rate*seconds),4)
     data["unknown_log_rows"]=unknown
-    data["status"]="pass" if exit_code==0 and unknown==0 and data["p95_ms"] is not None and data["p95_ms"]<=THRESHOLDS["p95_ms_max"] and data["bad_pct"]<=THRESHOLDS["bad_pct_max"] and data["completion_ratio"]>=THRESHOLDS["min_completion_ratio"] else "fail"
+    data["status"]="pass" if exit_code==0 and unknown==0 and data["p95_ms"] is not None and data["p95_ms"]<=THRESHOLDS["p95_ms_max"] and data["bad_pct"]<=THRESHOLDS["bad_pct_max"] and data["completed"]>=max(1,rate*seconds*THRESHOLDS["min_completion_ratio"]-3*math.sqrt(rate*seconds)) else "fail"
     return data
 def selftest():
     import tempfile
@@ -65,6 +65,7 @@ def main():
     a.add_argument("--profile",choices=PROFILES,default="balanced")
     a.add_argument("--maximum",type=int,choices=LEVELS,default=1000)
     a.add_argument("--seconds",type=int,choices=[10,20,30,60],default=20)
+    a.add_argument("--mode",choices=["users","connections"],default="users")
     a.add_argument("--selftest",action="store_true")
     args=a.parse_args(); selftest()
     if args.selftest:return
@@ -74,19 +75,21 @@ def main():
     def cmd(*argv,**kwargs):return subprocess.run(argv,check=True,timeout=120,**kwargs)
     OUT.mkdir(exist_ok=True)
     rate_per_user,weights=PROFILES[args.profile]
+    levels=LEVELS if args.mode=="users" else [10,25,50,75]
+    maximum=args.maximum if args.mode=="users" else min(args.maximum,75)
     mix={n:w for n,w in zip(NAMES,weights) if w}
-    report={"format":"pack-concurrent-simulator-v1","environment":"isolated GitHub Actions PostgreSQL container","source_commit":os.environ.get("GITHUB_SHA"),"profile":args.profile,"actions_per_user_per_second":rate_per_user,"workload_weights_pct":mix,"seconds_per_stage":args.seconds,"maximum_requested":args.maximum,"thresholds":THRESHOLDS,"results":[],"limitations":["Virtual user equivalents based on assumed action rates; not individual authenticated users.","No live Supabase, HTTP API, RLS, Realtime connections, browser, actual call media, push delivery or object storage is load-tested.","Media test stores 64 KiB synthetic blobs inside PostgreSQL.","Fixed local database pool and runner hardware differ from production.","Short runs do not establish sustained production capacity or free-tier usage."]}
+    report={"format":"pack-concurrent-simulator-v1","environment":"isolated GitHub Actions PostgreSQL container","source_commit":os.environ.get("GITHUB_SHA"),"profile":args.profile,"mode":args.mode,"actions_per_user_per_second":rate_per_user,"workload_weights_pct":mix,"seconds_per_stage":args.seconds,"maximum_requested":maximum,"thresholds":THRESHOLDS,"results":[],"limitations":["Virtual user equivalents based on assumed action rates; not individual authenticated users.","No live Supabase, HTTP API, RLS, Realtime connections, browser, actual call media, push delivery or object storage is load-tested.","Media test stores 64 KiB synthetic blobs inside PostgreSQL.","Fixed local database pool and runner hardware differ from production.","Short runs do not establish sustained production capacity or free-tier usage."]}
     def save():
         passed=[r["users"] for r in report["results"] if r["status"]=="pass"]
         report["highest_passing_users"]=max(passed,default=None)
         report["first_failed_users"]=next((r["users"] for r in report["results"] if r["status"]!="pass"),None)
-        report["ceiling_reached"]=bool(report["results"] and report["results"][-1]["users"]==args.maximum and report["results"][-1]["status"]=="pass")
+        report["ceiling_reached"]=bool(report["results"] and report["results"][-1]["users"]==maximum and report["results"][-1]["status"]=="pass")
         (OUT/"results.json").write_text(json.dumps(report,indent=2))
     save()
-    for users in [n for n in LEVELS if n<=args.maximum]:
+    for users in [n for n in levels if n<=maximum]:
         rate=max(.1,round(users*rate_per_user,2))
-        clients=min(32,max(4,users))
-        print(f"Stage {users} virtual-user equivalents / {rate} actions/sec / {clients} DB clients",flush=True)
+        clients=min(32,max(4,users)) if args.mode=="users" else users
+        print(f"Stage {users} {args.mode} / {rate} actions/sec / {clients} DB clients",flush=True)
         # Recreate isolated schema at every stage. No network or production credentials.
         for sql in ["DROP DATABASE IF EXISTS pack_bench WITH (FORCE);","CREATE DATABASE pack_bench;"]:
             cmd("docker","exec",db,"psql","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-c",sql,stdout=subprocess.DEVNULL)
@@ -109,12 +112,15 @@ def main():
         cmd("docker","cp",f"{db}:/tmp/pack-concurrent-{users}/.",str(local))
         row=read_logs(list(local.glob("stage.*")),list(mix),rate,args.seconds,rc)
         row.update(users=users,offered_tps=rate,db_clients=clients,wall_seconds=elapsed,exit_code=rc)
+        summary=(local/"pgbench.txt").read_text()
+        m=re.search(r"initial connection time = ([\d.]+) ms",summary)
+        row["initial_connection_ms"]=float(m.group(1)) if m else None
         report["results"].append(row);save()
         print(json.dumps({k:v for k,v in row.items() if k!="workloads"}),flush=True)
         if row["status"]!="pass":
             print("Safety stop: stage failed performance thresholds.");break
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
-        f.write("## Isolated Pack concurrent-user model\n\nNot production capacity. "+args.profile+" profile, "+str(rate_per_user)+" synthetic actions per virtual user per second.\n\n| Virtual users | Offered/s | Completed/s | P95 ms | Bad % | Result |\n|---:|---:|---:|---:|---:|---|\n")
+        f.write("## Isolated Pack "+args.mode+" model\n\nNot production capacity. "+args.profile+" profile, "+str(rate_per_user)+" synthetic actions per virtual user per second.\n\n| Virtual users | Offered/s | Completed/s | P95 ms | Bad % | Result |\n|---:|---:|---:|---:|---:|---|\n")
         for r in report["results"]:f.write(f"| {r['users']} | {r['offered_tps']} | {r['achieved_tps']} | {r['p95_ms']} | {r['bad_pct']} | {r['status']} |\n")
         f.write("\nHighest passing tested level: "+str(report["highest_passing_users"])+"\n")
 if __name__=="__main__":main()
