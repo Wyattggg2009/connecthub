@@ -18,7 +18,7 @@ on:
         options: ['10','25','50','100','250','500','1000','2000','4000','8000','16000','32000']
         default: '1000'
       seconds:
-        description: Seconds per stage (saturation: 20 or 30 only)
+        description: 'Seconds per stage (saturation: 20 or 30 only)'
         type: choice
         options: ['20','30','60']
         default: '30'
