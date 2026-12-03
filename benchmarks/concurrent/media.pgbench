@@ -1,0 +1,5 @@
+\set member random(1,1000)
+BEGIN;
+INSERT INTO bench_storage(owner,data) VALUES(:member,decode(repeat(md5(random()::text),4096),'hex')) RETURNING id AS object_id \gset
+SELECT data FROM bench_storage WHERE id=:object_id;
+COMMIT;
