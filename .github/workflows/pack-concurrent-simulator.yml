@@ -2,6 +2,11 @@ name: Pack concurrent user simulator
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Virtual users or real disposable DB connections (up to 75)
+        type: choice
+        options: [users, connections]
+        default: users
       profile:
         description: Synthetic activity mix
         type: choice
@@ -49,10 +54,31 @@ jobs:
       - name: Run isolated capacity model
         env:
           DB_CONTAINER: ${{ job.services.postgres.id }}
+          MODE: ${{ inputs.mode || 'users' }}
           PROFILE: ${{ inputs.profile || 'balanced' }}
           MAXIMUM: ${{ inputs.maximum || '25' }}
           DURATION: ${{ inputs.seconds || '10' }}
-        run: python3 benchmarks/concurrent/run.py --profile "$PROFILE" --maximum "$MAXIMUM" --seconds "$DURATION"
+        run: python3 benchmarks/concurrent/run.py --mode "$MODE" --profile "$PROFILE" --maximum "$MAXIMUM" --seconds "$DURATION"
+      - name: Delete disposable fake database and verify cleanup
+        if: always()
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p concurrent-results
+          docker exec "$DB_CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'DROP DATABASE IF EXISTS pack_bench WITH (FORCE);'
+          remaining="$(docker exec "$DB_CONTAINER" psql -U postgres -d postgres -At -c "SELECT count(*) FROM pg_database WHERE datname='pack_bench';")"
+          test "$remaining" = 0
+          echo 'Disposable synthetic database deleted; zero test databases remain.' | tee concurrent-results/cleanup.txt
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('concurrent-results/results.json')
+          if p.exists():
+              d=json.loads(p.read_text())
+              d['cleanup']={'verified':True,'remaining_test_databases':0}
+              p.write_text(json.dumps(d,indent=2))
+          PY
       - name: Save results and raw stage logs
         if: always()
         uses: actions/upload-artifact@v4
