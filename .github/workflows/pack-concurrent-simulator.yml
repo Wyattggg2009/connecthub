@@ -54,10 +54,10 @@ jobs:
       - name: Run isolated capacity model
         env:
           DB_CONTAINER: ${{ job.services.postgres.id }}
-          MODE: ${{ inputs.mode || 'users' }}
-          PROFILE: ${{ inputs.profile || 'balanced' }}
-          MAXIMUM: ${{ inputs.maximum || '25' }}
-          DURATION: ${{ inputs.seconds || '10' }}
+          MODE: ${{ inputs.mode || 'saturation' }}
+          PROFILE: ${{ inputs.profile || 'heavy' }}
+          MAXIMUM: ${{ inputs.maximum || '32000' }}
+          DURATION: ${{ inputs.seconds || '30' }}
         run: python3 benchmarks/concurrent/run.py --mode "$MODE" --profile "$PROFILE" --maximum "$MAXIMUM" --seconds "$DURATION"
       - name: Delete disposable fake database and verify cleanup
         if: always()
