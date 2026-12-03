@@ -1,0 +1,7 @@
+\set member random(1,1000)
+\set peer random(1,1000)
+BEGIN;
+INSERT INTO bench_calls(caller,recipient,video) VALUES(:member,:peer,true) RETURNING id AS call_id \gset
+INSERT INTO bench_signals(call_id,kind,body) VALUES(:call_id,'offer',repeat('s',3000)),(:call_id,'answer',repeat('s',3000)),(:call_id,'ice',repeat('c',800)),(:call_id,'ice',repeat('c',800));
+SELECT kind,body FROM bench_signals WHERE call_id=:call_id ORDER BY id;
+COMMIT;
