@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Virtual users or real disposable DB connections (up to 75)
+        description: Virtual users, adaptive saturation, or disposable DB connections (up to 75)
         type: choice
-        options: [users, connections]
+        options: [users, saturation, connections]
         default: users
       profile:
         description: Synthetic activity mix
@@ -13,12 +13,12 @@ on:
         options: [balanced, heavy, idle, messages, groups, voice, video, media, notifications]
         default: balanced
       maximum:
-        description: Maximum virtual-user equivalents
+        description: Maximum virtual users (saturation requires 2000–32000)
         type: choice
-        options: ['10','25','50','100','250','500','1000']
+        options: ['10','25','50','100','250','500','1000','2000','4000','8000','16000','32000']
         default: '1000'
       seconds:
-        description: Seconds per stage
+        description: Seconds per stage (saturation: 20 or 30 only)
         type: choice
         options: ['20','30','60']
         default: '30'
@@ -35,7 +35,7 @@ concurrency:
 jobs:
   simulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:17
@@ -54,10 +54,10 @@ jobs:
       - name: Run isolated capacity model
         env:
           DB_CONTAINER: ${{ job.services.postgres.id }}
-          MODE: ${{ inputs.mode || 'users' }}
-          PROFILE: ${{ inputs.profile || 'balanced' }}
-          MAXIMUM: ${{ inputs.maximum || '25' }}
-          DURATION: ${{ inputs.seconds || '10' }}
+          MODE: ${{ inputs.mode || 'saturation' }}
+          PROFILE: ${{ inputs.profile || 'heavy' }}
+          MAXIMUM: ${{ inputs.maximum || '32000' }}
+          DURATION: ${{ inputs.seconds || '30' }}
         run: python3 benchmarks/concurrent/run.py --mode "$MODE" --profile "$PROFILE" --maximum "$MAXIMUM" --seconds "$DURATION"
       - name: Delete disposable fake database and verify cleanup
         if: always()
