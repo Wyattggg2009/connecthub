@@ -1,0 +1,6 @@
+\set member random(1,1000)
+BEGIN;
+INSERT INTO bench_jobs(recipient) VALUES(:member) RETURNING id AS job_id \gset
+UPDATE bench_jobs SET state='delivered' WHERE id=:job_id;
+SELECT id,state FROM bench_jobs WHERE recipient=:member ORDER BY created_at DESC LIMIT 20;
+COMMIT;
