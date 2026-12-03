@@ -1,0 +1,7 @@
+\set member random(1,1000)
+\set peer random(1,1000)
+BEGIN;
+INSERT INTO bench_messages(sender,recipient,body) VALUES(:member,:peer,repeat('x',128));
+SELECT id,body FROM bench_messages WHERE recipient=:member ORDER BY created_at DESC LIMIT 20;
+INSERT INTO bench_jobs(recipient) VALUES(:peer);
+COMMIT;
