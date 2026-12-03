@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
    await page.setViewportSize({width,height});
    for(const state of variants){
     // Reload fixtures to reset every DOM mutation. Never submit or reveal real data.
-    await page.goto(base+'/'+name,{waitUntil:'domcontentloaded'});
+    await page.goto(base+'/'+name,{waitUntil:'load'});
     const row=await page.evaluate(({state,name,width,height})=>{
      const $=id=>document.getElementById(id);
      for(const id of ['packBoot','auroraMaintenance'])if($(id))$(id).hidden=true;
@@ -40,8 +40,14 @@ const server=http.createServer((req,res)=>{
        for(const id of ['auth','profileSetup','gate','arenaGate','worldGate','studioGate','bondGate','funGate','labGate','benchGate','login','consoleAuth']){const e=$(id);if(e&&e!==target&&!e.contains(target))e.hidden=true}
        for(let e=target;e&&e!==document.body;e=e.parentElement)e.hidden=false;
        if(state==='chat'){$('app')?.classList.add('chatOpen');$('welcome').hidden=true}
-       if(state==='groupChat'){const app=$('groupApp');if(app)app.classList.add('chatOpen')}
+       if(state==='groupChat'){const app=$('groupApp');if(app)app.classList.add('open')}
        if(state==='app'&&name==='index.html')target.classList.add('auroraHome');
+       if(state==='chat'){if($('peerName'))$('peerName').textContent='Example contact with a long display name';if($('peerPresence'))$('peerPresence').textContent='Online · private conversation'}
+       if(state==='groupChat'&&$('groupName'))$('groupName').textContent='Example group with a long display name';
+       if(state==='callPanel'){for(const id of ['activeControls','callDevices','packBackgroundControls'])if($(id))$(id).hidden=false;if($('callName'))$('callName').textContent='Example contact';if($('callStatus'))$('callStatus').textContent='Connected (layout fixture)'}
+       if(state==='gc49Panel'){if($('gc49Title'))$('gc49Title').textContent='Example group call'}
+       if(state==='signup50Dialog'){$('auth').hidden=false}
+
       }
      }
      const visible=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=='none'&&c.visibility!=='hidden'&&r.width>0&&r.height>0};
@@ -56,16 +62,26 @@ const server=http.createServer((req,res)=>{
       for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const c=getComputedStyle(p);if(['auto','scroll','hidden','clip'].includes(c.overflowX)&&p.scrollWidth>p.clientWidth+2)return false}
       return true;
      }).slice(0,8).map(e=>({el:e.id||e.className?.toString().slice(0,70)||e.tagName,w:Math.round(e.getBoundingClientRect().width),right:Math.round(e.getBoundingClientRect().right)}));
-     return {name,state,width,height,overflow,targetOverflow,outside,children};
+     const checks=[];
+     function control(id,minWidth){const e=$(id);if(!e||!visible(e))return;const r=e.getBoundingClientRect();if(r.width<minWidth||r.right>width+2||r.left< -2)checks.push({id,w:Math.round(r.width),right:Math.round(r.right),minWidth})}
+     if(state==='chat'){control('message',width<=720?120:80);control('back',width<=720?32:0);for(const id of ['voice','video','ngContactOpen','attachBtn','emojiBtn'])control(id,30)}
+     if(state==='groupChat'){control('groupText',width<=720?120:80);control('groupSendBtn',35)}
+     if(state==='signup50Dialog'){for(const id of ['signup50Username','signup50Name','signup50Password','signup50Confirm'])control(id,160);control('signup50Submit',160)}
+     if(state==='callPanel'){for(const id of ['mute','hangup','callMore'])control(id,50)}
+     return {name,state,width,height,overflow,targetOverflow,outside,children,checks};
     },{state,name,width,height});
     if(row)rows.push(row);
+    if(row&&!row.skipped&&[390,768,1366].includes(width)&&(state==='initial'||(states[name]||[]).includes(state))){
+      const dir=path.join(root,'audit-output','screenshots');fs.mkdirSync(dir,{recursive:true});
+      await page.screenshot({path:path.join(dir,name.replace('.html','')+'-'+state+'-'+width+'.png'),animations:'disabled',timeout:10000});
+    }
    }
   }
  }
  await ctx.close();
- const issues=rows.filter(r=>!r.skipped&&(r.overflow>3||r.outside||(r.children||[]).length));
+ const issues=rows.filter(r=>!r.skipped&&(r.overflow>3||r.outside||(r.children||[]).length||(r.checks||[]).length));
  fs.mkdirSync(path.join(root,'audit-output'),{recursive:true});fs.writeFileSync(path.join(root,'audit-output','responsive.json'),JSON.stringify({pages,viewports,rows,issues},null,2));
  console.log('AUDIT SUMMARY '+JSON.stringify({pages:pages.length,views:rows.length,skipped:rows.filter(r=>r.skipped).length,issues:issues.length}));
- const groups={};for(const r of issues){const k=r.name+' / '+r.state;const a=groups[k]||(groups[k]={widths:[],maxOverflow:0,examples:[]});a.widths.push(r.width);a.maxOverflow=Math.max(a.maxOverflow,r.overflow,r.targetOverflow);if(a.examples.length<2)a.examples.push(r.children)}
+ const groups={};for(const r of issues){const k=r.name+' / '+r.state;const a=groups[k]||(groups[k]={widths:[],maxOverflow:0,examples:[]});a.widths.push(r.width);a.maxOverflow=Math.max(a.maxOverflow,r.overflow,r.targetOverflow);if(a.examples.length<2)a.examples.push({children:r.children,checks:r.checks})}
  for(const [k,v] of Object.entries(groups))console.log('ISSUE '+k+' '+JSON.stringify(v));
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}})().catch(e=>{console.error(e);process.exitCode=1});
