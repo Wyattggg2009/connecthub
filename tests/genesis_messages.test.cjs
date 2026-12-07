@@ -265,3 +265,30 @@ test('a stale or unavailable reply target is never opened', async () => {
     else await assert.rejects(opening, /original message is no longer available/);
   }
 });
+
+
+test('owner repeat composer respects the single-message bound',()=>{
+  const f={};vm.createContext(f);vm.runInContext(fn('app.js','packOwnerFunText'),f);
+  assert.equal(f.packOwnerFunText('Yayu',3),'Yayu\nYayu\nYayu');
+  for(const count of [0,21,1000,1.5])assert.throws(()=>f.packOwnerFunText('Yayu',count));
+  assert.throws(()=>f.packOwnerFunText('x'.repeat(1000),5),/4,000/);
+});
+test('Yayu only matches fresh, exact partner messages',()=>{
+  const f={};vm.createContext(f);vm.runInContext(fn('app.js','packOwnerFunMatch'),f);
+  const now=1700000000000,m={id:'1',sender:'bella',recipient:'owner',body:' Nuhu. ',created_at:new Date(now).toISOString()};
+  const match=x=>f.packOwnerFunMatch(x,'owner','bella',now,now-1000);
+  for(const body of ['Nuhu','nuhu','NUHU!',' nuhu. '])assert.equal(match({...m,body}),true);
+  for(const x of [{body:'Yayu'},{body:'I said nuhu'},{sender:'other'},{recipient:'other'},{removed:true},{attachment_path:'file'},{expires_at:new Date(now+1000).toISOString()},{created_at:new Date(now-2000).toISOString()}])assert.equal(match({...m,...x}),false);
+});
+test('Yayu ignores duplicate deliveries, inactive switches and other chats',async()=>{
+  const now=Date.now(),m={id:'one',sender:'bella',recipient:'owner',body:'Nuhu',created_at:new Date(now).toISOString()};
+  const sends=[];
+  const q={select(){return q},eq(){return q},limit:async()=>({data:[]}),insert(fields){sends.push(fields);return q},single:async()=>({data:{id:'reply'}})};
+  const f={packOwnerFun:{owner:'owner',partner:'bella',enabled:true,run:1,started:now-1000,last:0,seen:new Set()},user:{id:'owner'},peer:{id:'bella'},contacts:[{id:'bella'}],messageHistory:{before:null},hubVisible:()=>true,db:{from:()=>q},check:r=>r.data,onMessage(){},navigator:{}};
+  vm.createContext(f);vm.runInContext(['packOwnerFunMatch','packOwnerFunIncoming'].map(n=>fn('app.js',n)).join('\n'),f);
+  await f.packOwnerFunIncoming(m);await f.packOwnerFunIncoming(m);
+  assert.equal(sends.length,1);assert.equal(sends[0].body,'Yayu');assert.equal(sends[0].reply_to,'one');assert.equal(sends[0].silent,true);
+  f.packOwnerFun.last=0;f.packOwnerFun.enabled=false;await f.packOwnerFunIncoming({...m,id:'two'});
+  f.packOwnerFun.enabled=true;f.peer={id:'other'};await f.packOwnerFunIncoming({...m,id:'three'});
+  assert.equal(sends.length,1);
+});
