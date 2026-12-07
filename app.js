@@ -247,9 +247,9 @@ function genesisUpdateJump(){const box=$('messages'),button=$('genesisJumpLatest
 let packOwnerFun = {owner:null,partner:null,enabled:false,started:0,last:0,seen:new Set(),run:0};
 function packOwnerFunText(text,count){
   const value=String(text).trim();
-  if(!value||!Number.isInteger(count)||count<1||count>20)throw Error('Choose text and a repeat count from 1 to 20.');
+  if(!value||!Number.isSafeInteger(count)||count<1)throw Error('Choose text and a positive whole-number repeat count.');
+  if(count>Math.floor(4001/(value.length+1)))throw Error('Repeated text exceeds the 4,000-character message limit.');
   const output=Array(count).fill(value).join('\n');
-  if(output.length>4000)throw Error('Repeated text exceeds the 4,000-character message limit.');
   return output;
 }
 function packOwnerFunMatch(message,owner,partner,now,started){
@@ -291,7 +291,9 @@ function packOwnerFunRepeat(){
   const current=$('message').value;
   const value=prompt('Text to repeat in one message:',current);
   if(value===null)return;
-  const count=prompt('Repeat count (1–20):','5');
+  if(!value.trim())throw Error('Enter text to repeat.');
+  const max=Math.floor(4001/(value.trim().length+1));
+  const count=prompt('Repeat count (up to '+max+' in one message):','5');
   if(count===null)return;
   const output=packOwnerFunText(value,Number(count));
   if(current&&current!==output&&!confirm('Replace your current draft with the repeated text?'))return;
