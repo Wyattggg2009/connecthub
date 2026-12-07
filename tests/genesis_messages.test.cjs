@@ -270,7 +270,9 @@ test('a stale or unavailable reply target is never opened', async () => {
 test('owner repeat composer respects the single-message bound',()=>{
   const f={};vm.createContext(f);vm.runInContext(fn('app.js','packOwnerFunText'),f);
   assert.equal(f.packOwnerFunText('Yayu',3),'Yayu\nYayu\nYayu');
-  for(const count of [0,21,1000,1.5])assert.throws(()=>f.packOwnerFunText('Yayu',count));
+  assert.equal(f.packOwnerFunText('Yayu',800).length,3999);
+  assert.equal(f.packOwnerFunText('x',2000).length,3999);
+  for(const count of [0,801,1000,1.5,Number.MAX_SAFE_INTEGER])assert.throws(()=>f.packOwnerFunText('Yayu',count));
   assert.throws(()=>f.packOwnerFunText('x'.repeat(1000),5),/4,000/);
 });
 test('Yayu only matches fresh, exact partner messages',()=>{
