@@ -262,7 +262,7 @@ function packOwnerFunMatch(message,owner,partner,now,started){
 function packOwnerFunPaint(){
   const allowed=!!user&&packOwnerFun.owner===user.id&&!!peer&&contacts.some(c=>c.id===peer.id);
   const partner=allowed&&peer.id===packOwnerFun.partner;
-  if(!partner){packOwnerFun.enabled=false;packOwnerFun.run++;}
+  if(!partner&&packOwnerFun.enabled){packOwnerFun.enabled=false;packOwnerFun.run++;}
   $('packRepeatText').hidden=!allowed;
   $('packYayuToggle').hidden=!partner;
   $('packYayuToggle').textContent='Yayu auto-reply: '+(packOwnerFun.enabled?'ON':'OFF');
