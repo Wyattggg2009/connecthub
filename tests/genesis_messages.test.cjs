@@ -282,15 +282,11 @@ test('Yayu only matches fresh, exact partner messages',()=>{
   for(const body of ['Nuhu','nuhu','NUHU!',' nuhu. '])assert.equal(match({...m,body}),true);
   for(const x of [{body:'Yayu'},{body:'I said nuhu'},{sender:'other'},{recipient:'other'},{removed:true},{attachment_path:'file'},{expires_at:new Date(now+1000).toISOString()},{created_at:new Date(now-2000).toISOString()}])assert.equal(match({...m,...x}),false);
 });
-test('Yayu ignores duplicate deliveries, inactive switches and other chats',async()=>{
-  const now=Date.now(),m={id:'one',sender:'bella',recipient:'owner',body:'Nuhu',created_at:new Date(now).toISOString()};
-  const sends=[];
-  const q={select(){return q},eq(){return q},limit:async()=>({data:[]}),insert(fields){sends.push(fields);return q},single:async()=>({data:{id:'reply'}})};
-  const f={packOwnerFun:{owner:'owner',partner:'bella',enabled:true,run:1,started:now-1000,last:0,seen:new Set()},user:{id:'owner'},peer:{id:'bella'},contacts:[{id:'bella'}],messageHistory:{before:null},hubVisible:()=>true,db:{from:()=>q},check:r=>r.data,onMessage(){},navigator:{}};
-  vm.createContext(f);vm.runInContext(['packOwnerFunMatch','packOwnerFunIncoming'].map(n=>fn('app.js',n)).join('\n'),f);
-  await f.packOwnerFunIncoming(m);await f.packOwnerFunIncoming(m);
-  assert.equal(sends.length,1);assert.equal(sends[0].body,'Yayu');assert.equal(sends[0].reply_to,'one');assert.equal(sends[0].silent,true);
-  f.packOwnerFun.last=0;f.packOwnerFun.enabled=false;await f.packOwnerFunIncoming({...m,id:'two'});
-  f.packOwnerFun.enabled=true;f.peer={id:'other'};await f.packOwnerFunIncoming({...m,id:'three'});
-  assert.equal(sends.length,1);
+test('Yayu switch uses the server setting instead of a browser message sender',()=>{
+  const toggle=fn('app.js','packOwnerFunToggle');
+  assert.match(toggle,/pack_yayu_settings/);
+  assert.doesNotMatch(toggle,/ch_messages|hubVisible|messageHistory/);
+  const paint=fn('app.js','packOwnerFunPaint');
+  assert.doesNotMatch(paint,/enabled\s*=\s*false/);
+  assert.match(paint,/Always on/);
 });
