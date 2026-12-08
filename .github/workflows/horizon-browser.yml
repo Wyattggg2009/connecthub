@@ -22,3 +22,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run isolated browser smoke test
         run: node tests/horizon_browser.cjs
+      - name: Run PS4 Console Edition smoke test
+        run: node tests/console_browser.cjs
