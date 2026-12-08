@@ -1,0 +1,19 @@
+name: Project Velocity checks
+on:
+  push:
+    branches: [project-velocity]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in *.js; do node --check "$f"; done
+          node --test tests/velocity.test.cjs tests/genesis_messages.test.cjs tests/horizon_performance.test.cjs tests/genesis_notifications.test.cjs
+          python3 tests/horizon_static.py

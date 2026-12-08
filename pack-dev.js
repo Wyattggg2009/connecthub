@@ -22,7 +22,7 @@ function render(d,latency){
  metric(box,'Messages · 24h',fmt(Number(t.direct_day)+Number(t.group_day)),'Direct + group');
  metric(box,'Calls started · 24h',fmt(t.calls_day),fmt(t.video_day)+' video calls');
  metric(box,'Database connections',fmt(s.connections)+' / '+fmt(max),pct.toFixed(1)+'% of configured max',pct>=75?'warn':'good');
- metric(box,'Snapshot round trip',fmt(latency)+' ms','Browser + network + query');
+ metric(box,'Snapshot round trip',fmt(latency)+' ms','Browser + network + query',latency>500?'warn':'good');const nav=performance.getEntriesByType?.('navigation')?.[0];if(nav){metric(box,'Page response',fmt(Math.round(nav.responseStart-nav.startTime))+' ms','This device · navigation response');metric(box,'DOM ready',fmt(Math.round(nav.domContentLoadedEventEnd||nav.domInteractive))+' ms','This device · page initialization')}metric(box,'Network connection',navigator.onLine?'Online':'Offline','Browser-reported status',navigator.onLine?'good':'warn');
  metric(box,'Failed push jobs',fmt(fail),'Last 24 hours',fail?'warn':'good');
  metric(box,'New accounts',fmt(a.new24h),'Last 24 hours');
  const v=clear('database');detail(v,'Connection capacity',pct.toFixed(1)+'%',pct>=75?'warn':'good');const meter=node('progress',undefined,'meter');meter.max=max||1;meter.value=Number(s.connections)||0;meter.setAttribute('aria-label','PostgreSQL connection usage');v.append(meter);
