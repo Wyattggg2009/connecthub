@@ -69,3 +69,7 @@ test('the latest group notification wins over a delayed older lookup', async () 
   await old;
   assert.deepEqual(actions, ['newer', 'groupText']);
 });
+
+test('granted browser permission automatically connects once',async()=>{const f=fixture();let n=0;const sub={endpoint:'fixture',toJSON:()=>({keys:{p256dh:'abc',auth:'def'}})};f.reg.pushManager.subscribe=async()=>{n++;return sub};await f.run("chPushInit('a')");assert.equal(n,1);assert.equal(f.run('chPushActive'),true);assert.equal(f.localStorage.getItem('ch-push-owner'),'a');assert.deepEqual(f.calls.map(x=>x.action),['key','register']);await f.run("chPushInit('a')");assert.equal(n,1)});
+test('automatic connection respects explicit opt out',async()=>{const f=fixture();let n=0;f.reg.pushManager.subscribe=async()=>{n++;throw Error('must not subscribe')};f.localStorage.setItem('pack-push-off:a','yes');await f.run("chPushInit('a')");assert.equal(n,0);assert.equal(f.run('chPushActive'),false)});
+test('failed automatic connection is not repeated on every focus',async()=>{const f=fixture();let n=0;f.reg.pushManager.subscribe=async()=>{n++;throw Error('browser refused')};await f.run("chPushInit('a')");await f.run("chPushInit('a')");assert.equal(n,1);assert.match(f.run('chPushError'),/browser refused/)});
