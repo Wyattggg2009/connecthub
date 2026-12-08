@@ -409,7 +409,63 @@ button('editName',async()=>{const display_name=prompt('Change your display name'
 
 function packCallMinimize(min){const panel=$('callPanel');panel.classList.toggle('callMini',!!min);$('callMinimize').textContent=min?'↗ Expand':'− Minimize';panel.querySelector('.callWindow').setAttribute('aria-modal',min?'false':'true');document.body.classList.toggle('packCallDocked',!!min&&!!call)}
 function packWorkspaceClose(){const f=$('packWorkspaceFrame');$('packWorkspace').hidden=true;f.removeAttribute('src')}
-function packWorkspaceOpen(path){prStop();if(!['groups.html','den.html'].includes(path))return;if(call&&call.phase!=='ringing')packCallMinimize(true);$('packWorkspaceTitle').textContent=path==='groups.html'?'Group chats':'The Den';$('packWorkspace').hidden=false;$('packWorkspaceFrame').src=path+'?embedded=1'}
-function packCallWire(){pcWire();funCallWire();stableWire();packBgWire();$('callMinimize').onclick=()=>{if(call&&call.phase!=='ringing')packCallMinimize(!$('callPanel').classList.contains('callMini'))};$('callWatch').onclick=()=>{prStop();packCallMinimize(true);wpOpen().catch(e=>notice(e.message))};$('packWorkspaceClose').onclick=packWorkspaceClose;document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!call||call.phase==='ringing'||e.ctrlKey||e.metaKey)return;const u=new URL(a.href,location.href),name=u.pathname.split('/').pop();if(u.origin!==location.origin)return;if(['groups.html','den.html'].includes(name)){e.preventDefault();wpClose();packWorkspaceOpen(name)}else if(name==='admin.html'){e.preventDefault();notice('End the call before opening administration.')}});window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('packWorkspaceFrame').contentWindow)return;if(e.data?.type==='pack-workspace-close')packWorkspaceClose();if(e.data?.type==='pack-workspace-watch'){packWorkspaceClose();wpOpen().catch(err=>notice(err.message))}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&call?.pc)packBgResume('app-visible')})}
+function packWorkspaceOpen(path) {
+  const url = new URL(path, location.href);
+  const name = url.pathname.split('/').pop();
+  if (!['groups.html', 'den.html'].includes(name)) return false;
+  const expected = new URL(name, location.href);
+  if (url.origin !== expected.origin || url.pathname !== expected.pathname) return false;
+  prStop();
+  wpClose();
+  if (call && call.phase !== 'ringing') packCallMinimize(true);
+  const full = $('genesisWorkspaceFull');
+  url.searchParams.delete('embedded');
+  full.href = url.href;
+  full.hidden = false;
+  $('packWorkspaceTitle').textContent = name === 'groups.html' ? 'Group chats' : 'The Den';
+  url.searchParams.set('embedded', '1');
+  $('packWorkspaceFrame').src = url.href;
+  $('packWorkspace').hidden = false;
+  return true;
+}
+function packCallWire() {
+  pcWire();
+  funCallWire();
+  stableWire();
+  packBgWire();
+  $('callMinimize').onclick = () => {
+    if (call && call.phase !== 'ringing') packCallMinimize(!$('callPanel').classList.contains('callMini'));
+  };
+  $('callWatch').onclick = () => {
+    prStop();
+    packCallMinimize(true);
+    wpOpen().catch(report);
+  };
+  $('packWorkspaceClose').onclick = packWorkspaceClose;
+  document.addEventListener('click', event => {
+    if (!call || call.phase === 'ringing' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    if ((!link.target || link.target === '_self') && packWorkspaceOpen(url)) {
+      event.preventDefault();
+    } else if (url.pathname === new URL('admin.html', location.href).pathname) {
+      event.preventDefault();
+      notice('End the call before opening administration.');
+    }
+  });
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== $('packWorkspaceFrame').contentWindow) return;
+    if (event.data?.type === 'pack-workspace-close') packWorkspaceClose();
+    if (event.data?.type === 'pack-workspace-watch') {
+      packWorkspaceClose();
+      wpOpen().catch(report);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && call?.pc) packBgResume('app-visible');
+  });
+}
 
 function packWorldInvite(body){const m=typeof body==='string'&&body.match(/^\[WORLD:([0-9a-f-]{36})\]$/i);if(!m||!packUUID(m[1]))return null;const c=document.createElement('div');c.className='musicCard';const t=document.createElement('strong');t.textContent='🏡 Private 3D hangout invitation';const a=document.createElement('a');a.href='world.html?room='+m[1];a.textContent='Enter Pack World ↗';a.target='_blank';a.rel='noopener noreferrer';c.append(t,a);return c}

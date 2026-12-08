@@ -6,11 +6,13 @@ from urllib.parse import urlsplit, unquote
 root=Path(__file__).resolve().parents[1]
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__(); self.ids=set(); self.refs=[]
+        super().__init__(); self.ids=set(); self.duplicate_ids=set(); self.refs=[]
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
-        if a.get("id"): self.ids.add(a["id"])
-        if tag in {"script","link","img","a"}:
+        if a.get("id"):
+            if a["id"] in self.ids: self.duplicate_ids.add(a["id"])
+            self.ids.add(a["id"])
+        if tag in {"script","link","img","a","iframe"}:
             ref=a.get("src") or a.get("href")
             if ref: self.refs.append(ref)
 pages={}
@@ -24,15 +26,17 @@ for id,kind,target in catalog:
     if f'"{id}":' not in ui: errors.append("Missing icon: "+id)
     if kind=="button" and target not in pages["index.html"].ids: errors.append("Missing button: "+target)
     if kind in {"url","admin","bond"} and not (root/urlsplit(target).path).is_file(): errors.append("Missing page: "+target)
-for p in ["index.html","console.html"]:
-    for ref in pages[p].refs:
+for p,page in pages.items():
+    for duplicate in sorted(page.duplicate_ids):
+        errors.append(f"{p}: duplicate id {duplicate}")
+    for ref in page.refs:
         u=urlsplit(ref)
         if u.scheme or u.netloc or not u.path or u.path.startswith("/"): continue
         if not (root/unquote(u.path)).exists(): errors.append(f"{p}: missing {u.path}")
 for id in ["horizonPerformance","horizonPerformanceStatus","auroraAppSearch","auroraLauncher"]:
     if id not in pages["index.html"].ids: errors.append("Missing control "+id)
 assert not errors, "\n".join(errors)
-print(f"Checked {len(catalog)} launcher entries and main/console local assets. Static checks only.")
+print(f"Checked {len(catalog)} launcher entries and local assets on {len(pages)} pages. Static checks only.")
 
 # Decode all candidate PNGs, not just file signatures, and preserve PWA identity.
 import struct, zlib, json
