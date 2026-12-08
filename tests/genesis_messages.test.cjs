@@ -19,6 +19,35 @@ test('failed send retains text and does not automatically retry',async()=>{const
 test('switching chats preserves a newer saved draft in the old chat',async()=>{const f=fixture(),d=deferred();sendDB(f,d);const p=f.extraSend();f.ngPrefs.drafts.a='changed before switching';f.peer={id:'b'};f.ngDraftPeer='b';f.el.message.value='other chat';d.resolve({data:{id:'sent'}});await p;assert.equal(f.ngPrefs.drafts.a,'changed before switching');assert.equal(f.el.message.value,'other chat')});
 test('a response from an old login generation cannot change the current account draft',async()=>{const f=fixture(),d=deferred();sendDB(f,d);const p=f.extraSend();f.ngRecentGeneration++;f.el.message.value='new session';f.ngPrefs.drafts.a='new session';d.resolve({data:{id:'sent'}});await p;assert.equal(f.el.message.value,'new session');assert.equal(f.delivered.length,0)});
 test('offline send leaves text intact without touching database',async()=>{const f=fixture();f.navigator.onLine=false;await assert.rejects(f.extraSend(),/offline/);assert.equal(f.el.message.value,'first');assert.equal(f.ngPrefs.drafts.a,'first')});
+test('direct attachment cleanup only runs after a confirmed insert rejection', async () => {
+  for (const status of [403, 408, 503]) {
+    const f = fixture(), response = deferred(), removed = [];
+    sendDB(f, response);
+    f.extraFile = {type: 'image/png', name: 'photo.png'};
+    f.db.storage = {from: () => ({
+      upload: async () => ({data: {}}),
+      remove: async paths => { removed.push(...paths); }
+    })};
+    const pending = f.extraSend();
+    response.resolve({status, error: {code: 'fixture', message: 'Did not confirm send'}});
+    await assert.rejects(pending, /Did not confirm send/);
+    assert.equal(f.fields.attachment_path, 'me/a/fixture');
+    assert.deepEqual(removed, status === 403 ? ['me/a/fixture'] : []);
+    assert.equal(f.extraFile.name, 'photo.png');
+    assert.equal(f.el.message.value, 'first');
+  }
+});
+test('a whitespace edit made during a send survives after switching chats', async () => {
+  const f = fixture(), response = deferred();
+  sendDB(f, response);
+  const pending = f.extraSend();
+  f.ngPrefs.drafts.a = 'first ';
+  f.peer = {id: 'b'};
+  f.ngDraftPeer = 'b';
+  response.resolve({data: {id: 'sent'}});
+  await pending;
+  assert.equal(f.ngPrefs.drafts.a, 'first ');
+});
 function historyFixture() {
   const d = deferred();
   const f = {

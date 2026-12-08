@@ -29,6 +29,8 @@ const fixture = fs.readFileSync(path.join(root,'index.html'),'utf8')
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/'){res.writeHead(200,{'Content-Type':type['.html']});return res.end(fixture)}
+  if(url.pathname==='/config.js'){res.writeHead(200,{'Content-Type':type['.js']});return res.end('window.CONNECTHUB={url:location.origin,key:"fixture",iceServers:[]};')}
+  if(url.pathname==='/rest/v1/rpc/pack_aurora_status'){res.writeHead(200,{'Content-Type':'application/json'});return res.end('{"locked":false}');}
   if(url.searchParams.get('embedded')==='1'&&['/groups.html','/den.html','/arena.html'].includes(url.pathname)){res.writeHead(200,{'Content-Type':'text/html'});return res.end('<!doctype html><title>Isolated workspace fixture</title><main>Workspace fixture</main>')}
   const file=path.resolve(root,'.'+url.pathname);
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end()}
@@ -42,6 +44,75 @@ const server=http.createServer((req,res)=>{
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'});
   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  await context.route('**/@supabase/supabase-js@*/dist/umd/supabase.js',route=>route.fulfill({
+    contentType:type['.js'],
+    body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}})}})};'
+  }));
+  const actual = await context.newPage();
+  const startupErrors = [];
+  actual.on('pageerror', error => startupErrors.push(error.message));
+  await actual.addInitScript(() => localStorage.setItem('pack-install-guide-v1', 'yes'));
+  await actual.goto(origin + '/index.html');
+  await actual.locator('#email').waitFor();
+  await actual.evaluate(() => {
+    user = {id:'fixture-user'};
+    contacts = [{id:'fixture-recipient', display_name:'Fixture Contact'}];
+    onMessage = message => { window.forwardedMessage = message; };
+    db = {from: () => ({insert: fields => ({select: () => ({single: async () => ({data: fields})})})})};
+    packForward({body:'Cancel this'});
+  });
+  await actual.locator('#forwardCancel').click();
+  await actual.locator('#forwardDialog').waitFor({state:'hidden'});
+  await actual.evaluate(() => packForward({body:'An earlier message'}));
+  await actual.locator('#forwardForm button[type=submit]').click();
+  await actual.locator('#forwardDialog').waitFor({state:'hidden'});
+  assert.deepEqual(await actual.evaluate(() => window.forwardedMessage), {
+    recipient:'fixture-recipient', body:'Forwarded message:\nAn earlier message'
+  });
+  await actual.evaluate(() => {
+    call = {phase:'connected'};
+    const link = document.createElement('a');
+    link.href = 'den.html?notification=feed#post';
+    link.textContent = 'Open the feed during a call';
+    document.getElementById('auth').append(link);
+  });
+  await actual.getByRole('link',{name:'Open the feed during a call'}).click();
+  assert.equal(await actual.locator('#packWorkspaceFrame').getAttribute('src'), origin + '/den.html?notification=feed&embedded=1#post');
+  assert.equal(await actual.locator('#genesisWorkspaceFull').getAttribute('href'), origin + '/den.html?notification=feed#post');
+  assert.equal(await actual.locator('#callPanel').evaluate(panel => panel.classList.contains('callMini')), true);
+  assert.deepEqual(startupErrors, []);
+  await actual.evaluate(() => { call = null; });
+  await actual.close();
+  const tracker = await context.newPage();
+  await tracker.route('**/@supabase/supabase-js@*/dist/umd/supabase.js',route=>route.fulfill({
+    contentType:type['.js'],
+    body:`
+      const assignment = {id:1,owner_id:'student',section:'Course Orientation',assignment:'Office Skills Assessment Exam',status:'working',earned:1,possible:2,note:'',extra_credit:false};
+      window.supabase = {createClient: () => ({
+        auth: {getUser:async () => ({data:{user:{id:'student'}}}), onAuthStateChange() {}},
+        from: table => ({
+          select: () => table === 'pack_cit105_tracker'
+            ? {order: async () => ({data:[{...assignment}]})}
+            : {eq: () => ({maybeSingle:async () => ({data:null})})},
+          update: fields => ({eq: () => ({select: () => ({single: () => new Promise(resolve => {
+            window.finishSave = () => {
+              Object.assign(assignment, fields);
+              resolve({data:{...assignment}});
+            };
+          })})})})
+        })
+      })};
+    `
+  }));
+  await tracker.goto(origin + '/assignments.html');
+  await tracker.getByLabel('Notes', {exact:true}).fill('First edit');
+  await tracker.getByRole('button', {name:'Save update'}).click();
+  await tracker.waitForFunction(() => !!window.finishSave);
+  await tracker.getByLabel('Notes', {exact:true}).fill('New edit during save');
+  await tracker.evaluate(() => window.finishSave());
+  await tracker.getByText('Saved. You still have unsaved changes.', {exact:true}).waitFor();
+  assert.equal(await tracker.getByLabel('Notes', {exact:true}).inputValue(), 'New edit during save');
+  await tracker.close();
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/');
