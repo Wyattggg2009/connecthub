@@ -7,7 +7,35 @@ function detail(parent,label,value,cls){const d=node('div',undefined,'detail');d
 function metric(parent,label,val,sub,cls){const d=node('div',undefined,'metric');d.append(node('small',label),node('strong',val,cls),node('small',sub));parent.append(d)}
 function clear(id){const e=$(id);e.replaceChildren();return e}
 function badge(text,cls){$('connectionStatus').textContent=text;$('connectionStatus').className='pill '+cls}
-function gate(message){authorized=false;last=null;history=[];$('workspace').hidden=true;$('gate').hidden=false;$('gateText').textContent=message;badge('Access unavailable','warn')}
+function gate(message){authorized=false;$('velocityRateRules').replaceChildren();last=null;history=[];$('workspace').hidden=true;$('gate').hidden=false;$('gateText').textContent=message;badge('Access unavailable','warn')}
+let velocityRateBusy=false;
+const velocityRateCaps={messages:60,calls:10,friend_requests:15,profile_changes:30,typing:60,auto_reply:12};
+async function velocityRateLoad(params={}){
+ if(!authorized||velocityRateBusy)return;
+ velocityRateBusy=true;const status=$('velocityRateStatus'),mount=$('velocityRateRules'),refresh=$('velocityRateRefresh');refresh.disabled=true;for(const e of mount.querySelectorAll('input,button'))e.disabled=true;
+ status.textContent='Loading server rules…';
+ try{
+  const r=await db.rpc('pack_velocity_rate_admin',params);
+  if(r.error)throw Error(r.error.message);
+  if(!authorized)return;
+  if(!Array.isArray(r.data))throw Error('Invalid settings response');
+  mount.replaceChildren();
+  for(const rule of r.data){
+   const cap=velocityRateCaps[rule.feature];if(!cap)continue;
+   const form=node('form',undefined,'detail'),label=node('strong',rule.feature.replace(/_/g,' ')),accepted=node('small',String(rule.accepted_this_minute)+' accepted this minute');
+   const minute=node('input'),second=node('input'),ml=node('label','Per minute '),sl=node('label','Per second '),save=node('button','Save');
+   for(const [input,max,value] of [[minute,cap,rule.per_minute],[second,5,rule.per_second]]){input.type='number';input.min='1';input.max=String(max);input.step='1';input.required=true;input.value=String(value)}
+   ml.append(minute);sl.append(second);save.type='submit';
+   form.append(label,accepted,ml,sl,save);
+   form.onsubmit=e=>{e.preventDefault();if(!authorized||velocityRateBusy)return;if(Number(second.value)>Number(minute.value)){status.textContent='Per-second limit must not exceed the minute limit.';return}velocityRateLoad({p_feature:rule.feature,p_minute:Number(minute.value),p_second:Number(second.value)})};
+   mount.append(form);
+  }
+  status.textContent=params.p_feature?'Saved and confirmed by server.':'Rules loaded from database.';
+ }catch(e){status.textContent='Rate protection settings unavailable: '+e.message}
+ finally{velocityRateBusy=false;refresh.disabled=false;for(const e of mount.querySelectorAll('input,button'))e.disabled=false}
+}
+$('velocityRateRefresh').onclick=()=>velocityRateLoad();
+
 function render(d,latency){
  const a=d.accounts,p=d.presence,s=d.database,t=d.traffic,n=d.notifications,k=d.security,st=d.storage;
  const max=Number(s.max_connections),pct=max>0?100*Number(s.connections)/max:0,fail=Number(n.push.failed||0),alerts=clear('alerts');
@@ -43,7 +71,7 @@ async function refresh(){
  const start=performance.now(),r=await db.rpc('pack_dev_snapshot151'),latency=Math.round(performance.now()-start);
  if(r.error){if(r.error.code==='42501'||r.error.code==='PGRST301'){gate('Developer owner access required. Ordinary members cannot view this page.');return}throw Error(r.error.message)}
  const d=r.data;if(!d?.database||!d?.accounts||!Array.isArray(d.hourly))throw Error('Incomplete monitoring response.');
- authorized=true;last={snapshot:d,roundTripMs:latency};render(d,latency);$('workspace').hidden=false;$('gate').hidden=true;badge('Live snapshot','good');$('updated').textContent='Updated '+new Date(d.at).toLocaleTimeString()+' · shared database';
+ const firstAuthorization=!authorized;authorized=true;last={snapshot:d,roundTripMs:latency};if(firstAuthorization)velocityRateLoad();render(d,latency);$('workspace').hidden=false;$('gate').hidden=true;badge('Live snapshot','good');$('updated').textContent='Updated '+new Date(d.at).toLocaleTimeString()+' · shared database';
  if(!$('deployment').dataset.checked)checkDeploy();
  }catch(e){if(!authorized)gate('Monitoring unavailable: '+e.message);else{badge('Snapshot stale','warn');$('updated').textContent='Refresh failed: '+e.message+' · displaying previous snapshot';}}
  finally{busy=false;$('refresh').disabled=false}
