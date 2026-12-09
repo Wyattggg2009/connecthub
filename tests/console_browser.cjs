@@ -30,6 +30,7 @@ async function checkConsole(browser, base, brokenEmoji) {
   });
   const messages = [firstMessage];
   let reaction;
+  const live={enabled:false,autoplay:false};
   const api = {
     '/auth/v1/token': { access_token: 'fixture', refresh_token: 'fixture', expires_in: 3600, user: { id: 'alex' } },
     '/rest/v1/rpc/pack_aurora_status': { locked: false },
@@ -65,6 +66,13 @@ async function checkConsole(browser, base, brokenEmoji) {
       return route.fulfill({ status: 204, headers });
     }
     let result = api[url.pathname] || [];
+    if (url.pathname === '/rest/v1/rpc/pack_live_event') {
+      assert.equal(request.headers().authorization, 'Bearer fixture');
+      const d=request.postDataJSON();
+      if(d.p_action==='preference'){live.enabled=d.p_enabled;if(!live.enabled)live.autoplay=false;}
+      if(d.p_action==='autoplay'&&live.enabled)live.autoplay=d.p_enabled;
+      result={...live,owner:false};
+    }
     if (url.pathname === '/rest/v1/ch_messages') {
       if (request.method() === 'POST') {
         messages.unshift({ ...firstMessage, ...request.postDataJSON(), id: 'message-2', sender: 'alex' });
@@ -97,6 +105,14 @@ async function checkConsole(browser, base, brokenEmoji) {
     const home = page.getByRole('button', { name: 'Home', exact: true });
     await page.waitForFunction(() => document.querySelector('[data-page=home]').getAttribute('aria-current') === 'page');
     assert.equal(await page.locator('#directUnread').textContent(), '2');
+
+    await page.getByRole('button',{name:'Settings / PIN'}).click();
+    await page.getByRole('button',{name:'Receive Live Events: Off'}).click();
+    await page.getByRole('button',{name:'Autoplay Live Events: Off'}).click();
+    await page.getByRole('button',{name:'Autoplay Live Events: On'}).waitFor();
+    assert.deepEqual(live,{enabled:true,autoplay:true});
+    await home.click();
+
 
     await home.focus();
     await page.keyboard.press('ArrowRight');
