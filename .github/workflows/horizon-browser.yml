@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install browser test tooling (CI only)
-        run: npm install --no-save --no-package-lock playwright@1.51.1
+        run: npm install --no-save --no-package-lock playwright@1.51.1 @electric-sql/pglite@0.6.3
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run isolated browser smoke test
@@ -40,6 +40,8 @@ jobs:
       - name: Verify unified group inbox and Harbor workspace headers
         run: |
           node tests/pack-unified-inbox-browser.cjs
+          node tests/pack-live-group-browser.cjs
+          node tests/pack-group-live-sql.cjs
           node tests/harbor_workspace.cjs
 
       - name: Verify Harbor owner layout, call presentation and camera sharing

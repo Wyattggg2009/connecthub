@@ -29,7 +29,8 @@ jobs:
           node tests/same-room-maintenance.cjs
           node tests/device-accounts.cjs
           node --test tests/harbor-appearance.test.cjs tests/pack-unified-inbox.cjs
-          node --test tests/genesis_push_session.test.cjs tests/genesis_worker.test.cjs tests/pack-tab-badge.test.cjs
+          node --test tests/genesis_push_session.test.cjs tests/genesis_worker.test.cjs tests/pack-tab-badge.test.cjs tests/pack_push_diagnostics.test.cjs
+          node tests/pack-browser-recovery.cjs
       - name: Verify Genesis release safeguards (candidate only)
         if: github.ref == 'refs/heads/project-genesis-2.0'
         run: node --test tests/genesis_release_safety.test.cjs tests/genesis_release_audit.test.cjs tests/genesis_tree_audit.test.cjs
