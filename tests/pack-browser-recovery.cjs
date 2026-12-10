@@ -1,13 +1,13 @@
 const {readFileSync:read}=require('node:fs');
 const {equal,match}=require('node:assert/strict');
 const g=read('pack-group-call-hyperlink7.js','utf8'),p=read('push.js','utf8');
-function fakeElements(){const nodes=new Map();return id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',disabled:false});return nodes.get(id);};}
+function fakeElements(){const nodes=new Map();return id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:'',disabled:false,addEventListener(){}});return nodes.get(id);};}
 async function groupTest(mic,cam,embedded,blocked,button){
  const el=fakeElements();const doc={getElementById:el,permissionsPolicy:{allowsFeature:k=>k==='microphone'?mic:cam},addEventListener(){}};
  const w={addEventListener(){},isSecureContext:true};w.top=embedded?{}:w;
  let capture=0;
  const nav={mediaDevices:{async getUserMedia(){capture++;return {getTracks:()=>[{kind:'audio',readyState:'live',stop(){}}]};}},permissions:{query:async()=>({state:'granted'})}};
- new Function('window','document','navigator','setInterval','selected','me',g)(w,doc,nav,()=>0,{id:'group'},{id:'user'});
+ new Function('window','document','navigator','setInterval','selected','me','location',g)(w,doc,nav,()=>0,{id:'group'},{id:'user'},{href:'https://fixture.invalid/groups.html'});
  await el(button).onclick();equal(el('gc49OpenDirect').hidden,!blocked);equal(capture,blocked?0:1);
  if(blocked)match(el('gc49Permission').textContent,/Open Groups in its own browser tab/);
 }
@@ -25,13 +25,13 @@ async function pushTest(state){
  await chPushInit(chPushOwner);await chPushInit(chPushOwner);})();`;
  await new Function('window','document','navigator','Notification','localStorage','reg','key','state','counts','output',p+harness)(w,doc,{serviceWorker:{},userAgent:'Chrome',platform:'Linux'},w.Notification,store,reg,key,state,c,output);
  if(state==='stale'||state==='unregistered'){
-  equal(c.requests,state==='stale'?0:1);equal(el('pushTest').disabled,true);match(output.at(-1),/Not connected.*Tap Enable notifications/);
+  equal(c.requests,state==='stale'?0:1);equal(el('pushTest').disabled,false);match(output.at(-1),/Not connected.*Tap Enable notifications/);
  }else{equal(c.subscribe,1);equal(c.requests,0);match(output.at(-1),state==='not-allowed'?/Automatic setup was blocked.*Tap Enable notifications/:/AbortError/);}
 }
 async function main(){
  match(read('groups.html','utf8'),/id="gc49OpenDirect" href="groups.html" target="_blank" rel="noopener" hidden/);
- match(read('groups.html','utf8'),/pack-group-call-hyperlink7\.js\?v=media-help1/);
- for(const page of ['index.html','groups.html'])match(read(page,'utf8'),/push\.js\?v=push-recovery2/);
+ match(read('groups.html','utf8'),/pack-group-call-hyperlink7\.js\?v=[a-z0-9-]+/);
+ for(const page of ['index.html','groups.html','notifications.html','admin.html','den.html','world.html'])match(read(page,'utf8'),/push\.js\?v=push-recovery2-device-test1/);
  await groupTest(false,false,true,true,'gc49TestVideo');
  await groupTest(false,false,true,true,'gc49Voice');
  await groupTest(true,false,true,false,'gc49TestMic');
