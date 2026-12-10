@@ -27,7 +27,8 @@ const fakeMedia=async ({video})=>{
 Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:fakeMedia});
 window.RTCPeerConnection=class {
  constructor(){this.connectionState='connected';this.iceConnectionState='connected';this.signalingState='stable';this.senders=[];}
- addTrack(track){this.senders.push({track,getParameters:()=>({encodings:[]})});}
+ addTrack(track){const sender={track,getParameters:()=>({encodings:[]}),replaceTrack:async next=>{sender.track=next}};this.senders.push(sender);return sender;}
+ addTransceiver(){return {sender:this.addTrack(null)}}
  getSenders(){return this.senders}
  getStats(){return Promise.resolve(new Map([['audio',{type:'inbound-rtp',kind:'audio',audioLevel:.12}]]))}
  close(){this.connectionState='closed';this.signalingState='closed'}
