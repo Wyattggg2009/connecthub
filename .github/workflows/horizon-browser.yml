@@ -52,3 +52,8 @@ jobs:
           node tests/harbor_call_workspace.cjs
           node tests/harbor_notice.cjs
           node tests/harbor_auth.cjs
+
+      - name: Verify per-contact presence and read receipts
+        run: |
+          node tests/contact-privacy-sql.cjs
+          node tests/contact-privacy-browser.cjs
