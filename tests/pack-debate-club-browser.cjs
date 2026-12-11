@@ -32,7 +32,7 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage(),errors=[];
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   page.on('pageerror',e=>errors.push(e.message));
-  assert.ok(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('class="adminLink" href="debate.html"'));
+  assert.ok(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('pack-debate-entry.js?v=2'));
   for(const [width,height] of [[1366,768],[390,844],[320,640]]){
    await page.setViewportSize({width,height});
    await page.goto(base+'/debate.html?fixture=signedout');await page.getByRole('link',{name:'Sign in to The Pack'}).waitFor();assert.equal(await page.locator('iframe').count(),0);
