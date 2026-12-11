@@ -6,7 +6,7 @@ const index=fs.readFileSync(path.join(root,'index.html'),'utf8')
  .replace('</body>',`<button id="openFixture">Open chat details</button><script>
  let user={id:'owner-a'},peer={id:'contact-a'},ngPrefs={},rows={},requests=[],fail=false,hold=false,release;
  const ng$=id=>document.getElementById(id);
- const db={rpc:async (kind,args)=>{
+ const reply=async (kind,args)=>{
    requests.push([kind,args]);
    if(fail)return {error:{code:'PGRST202'}};
    const key=user.id+':'+args.p_contact;
@@ -18,7 +18,9 @@ const index=fs.readFileSync(path.join(root,'index.html'),'utf8')
    }
    if(kind==='pack_cp_presence')return {data:[{id:'one',last_seen:null,availability:'invisible'},{id:'two',last_seen:'2026-12-11',availability:'online'}]};
    if(kind==='pack_cp_my_reads')return {data:[{id:'mine',read_at:'2026-12-11'},{id:'other',read_at:'not mine'}]};
- }};
+ };
+ // Supabase's PostgREST builder is thenable, not a native Promise.
+ const db={rpc:(kind,args)=>({then:(resolve,reject)=>reply(kind,args).then(resolve,reject)})};
  document.getElementById('openFixture').onclick=()=>ngOpenContact();
  </script><script src="pack-contact-privacy.js"></script><script src="contact-open.js"></script></body>`);
 const open=fs.readFileSync(path.join(root,'pack-nextgen.js'),'utf8').split('\n').find(line=>line.startsWith('function ngOpenContact()'));
