@@ -14,7 +14,7 @@ const migration=fs.readFileSync(path.join(d,fs.readdirSync(d).find(f=>f.endsWith
  create function auth.jwt() returns jsonb stable language sql as $$select jsonb_build_object('session_id',auth.uid())$$;
  create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
  create table ch_accounts(id uuid primary key,active boolean,role text);
- create table ch_groups(id uuid primary key default gen_random_uuid(),owner_id uuid not null,name text not null,description text,icon text);
+ create table ch_groups(id uuid primary key default gen_random_uuid(),owner_id uuid not null,name text not null,description text,icon text CHECK ((icon = ANY (ARRAY['💬'::text, '❤️'::text, '🎮'::text, '👥'::text, '🎉'::text, '📚'::text, '🏠'::text, '✨'::text, '🎵'::text, '🌎'::text]))));
  create table ch_group_members(group_id uuid references ch_groups on delete cascade,user_id uuid,primary key(group_id,user_id));
  create function ch_internal.active() returns boolean stable security definer language sql as $$select exists(select from public.ch_accounts where id=auth.uid() and active)$$;
  create function ch_internal.is_admin() returns boolean stable security definer language sql as $$select exists(select from public.ch_accounts where id=auth.uid() and active and role='admin')$$;
@@ -33,6 +33,9 @@ const migration=fs.readFileSync(path.join(d,fs.readdirSync(d).find(f=>f.endsWith
  await as(1);
  assert.deepEqual(await call(2,true),{state:'sign_in'});
  assert.deepEqual(await call(1),{state:'setup'});
+ await assert.rejects(()=>call(1,true),/check constraint/);
+ await run('reset role'); await run(fs.readFileSync(path.join(d,'20261211133048_fix_debate_club_allowed_group_icon.sql'),'utf8'));
+ await as(1);
  const owner=await call(1,true);
  assert.equal(owner.state,'member');assert.equal(owner.manage,true);
  assert.deepEqual(await call(1,true),owner);
