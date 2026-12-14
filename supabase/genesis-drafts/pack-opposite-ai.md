@@ -1,0 +1,5 @@
+# Automatic Opposite AI
+This feature is deployed with the global rollout switch off. Existing Opposite bot and Nuhu/Yayu settings are not changed. Do not enable rollout without a successful synthetic test, explicit deployment approval, and applicable guardian permission. Even after rollout, both bonded participants must individually opt in in the app. Either can withdraw.
+
+When enabled, the provider can see only eligible new short messages, after a local restriction check; no histories, attachments or identities are included. Custom rules take priority. Generated text is filtered and moderated before sending, labeled, and discarded if consent or the source message is gone. The request uses store=false; that does not change the provider's own abuse-monitoring retention. Each one-time job token expires, no client can read the queue, and there are at most 30 live attempts per rolling 24 hours for the bonded owner.
+The server secret is PACK_OPENAI_API_KEY; never add it to GitHub or front-end files.
