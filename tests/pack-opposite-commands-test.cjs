@@ -6,9 +6,9 @@ assert.match(js,/button\('packOppositeStart',\(\)=>packOppositeSave\('start'\)\)
 const code=js.slice(js.indexOf('function packOppositeContext'),js.indexOf('function packOwnerFunRepeat'));
 const send=js.slice(js.indexOf('async function send()'),js.indexOf('async function subscribe()'));
 const nodes=new Map();
-const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',open:false,showModal(){this.open=true},dispatchEvent(){}});return nodes.get(id)};
+const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',open:false,showModal(){this.open=true},dispatchEvent(){},replaceChildren(){},focus(){}});return nodes.get(id)};
 const notices=[],sent=[],calls=[];let state={enabled:false,rules:{}},allow=true,fail=false;
-const context=vm.createContext({$,Event,ngSaveDraft(){},extraRecord:false,extraSend(){sent.push($('message').value)},user:{id:'owner'},peer:{id:'partner'},contacts:[{id:'partner'}],packOwnerFun:{owner:'owner',partner:'partner'},notice:m=>notices.push(m),confirm:()=>allow,check:r=>r,db:{async rpc(n,args){calls.push([n,args]);if(fail)throw Error('offline');if(args)state={enabled:args.p_enabled??state.enabled,rules:args.p_rules??state.rules};return state}}});
+const context=vm.createContext({$,Event,hubVisible:()=>true,ngSaveDraft(){},extraRecord:false,extraSend(){sent.push($('message').value)},user:{id:'owner'},peer:{id:'partner'},contacts:[{id:'partner'}],packOwnerFun:{owner:'owner',partner:'partner'},notice:m=>notices.push(m),confirm:()=>allow,check:r=>r,db:{async rpc(n,args){calls.push([n,args]);if(fail)throw Error('offline');if(n==='pack_opposite_teach'){if(args.p_action==='put')state.rules[args.p_key]=args.p_reply;if(args.p_action==='remove')delete state.rules[args.p_key];if(args.p_action==='list')return {items:[],next:null};if(args.p_action==='miss')return args.p_message==='unmatched'?{trigger:'example unknown cue'}:null;return {};}if(args)state={enabled:args.p_enabled??state.enabled,rules:state.rules};return state}}});
 vm.runInContext(code+'\n'+send,context);
 const issue=async s=>{$('message').value=s;await vm.runInContext('send()',context)};
 (async()=>{
@@ -26,6 +26,13 @@ await issue('hello');assert.deepEqual(sent,['hello']);
 await issue('/bot rules');assert.equal($('packOppositeDialog').open,true);
 await vm.runInContext("packOppositeSave('start')",context);assert.equal(state.enabled,true);
 await vm.runInContext("packOppositeSave('stop')",context);assert.equal(state.enabled,false);
-assert(calls.every(x=>x[0]==='pack_opposite_settings'));
+$('packOppositeDialog').open=false;$('packOppositeMiss').hidden=true;
+await vm.runInContext("packOppositeCheckMiss({id:'unmatched',sender:'partner',recipient:'owner',body:'example unknown cue'})",context);
+assert.equal($('packOppositeMiss').hidden,false);
+await vm.runInContext('packOppositeTeachMiss()',context);
+assert.equal($('packOppositeMiss').hidden,true);
+assert.equal($('packOppositeRuleTrigger').value,'example unknown cue');
+assert.deepEqual(sent,['hello']);
+assert(calls.every(x=>['pack_opposite_settings','pack_opposite_teach'].includes(x[0])));
 console.log('Start/Stop controls, add/skip/remove, scope, offline errors and no-chat-post path passed.');
 })().catch(err=>{console.error(err);process.exitCode=1});

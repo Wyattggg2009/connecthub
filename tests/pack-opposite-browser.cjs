@@ -15,7 +15,7 @@ await page.setContent(launch+dialog+'<script>'+ `
  const $=id=>document.getElementById(id);
  const user={id:'owner'},peer={id:'partner'},contacts=[peer],packOwnerFun={owner:'owner',partner:'partner'};
  let settings={enabled:false,rules:{}};
- const db={rpc:async (name,args)=>{if(args)settings={enabled:args.p_enabled??settings.enabled,rules:args.p_rules||settings.rules};return {data:settings};}};
+ const db={rpc:async (name,args)=>{if(name==='pack_opposite_teach'){if(args.p_action==='put')settings.rules[args.p_key]=args.p_reply;if(args.p_action==='list')return {data:{items:[],next:null}};return {data:{}};}if(args)settings={enabled:args.p_enabled??settings.enabled,rules:settings.rules};return {data:settings};}};
  const check=r=>r.data,notice=()=>{};
  `+code+`
  $('packOppositeOpen').hidden=false;$('packOppositeOpen').onclick=packOppositeOpen;
@@ -26,13 +26,14 @@ await page.setContent(launch+dialog+'<script>'+ `
  </script>`);
 await page.getByRole('button',{name:'Opposite bot'}).click();
 await page.getByText('Off',{exact:true}).waitFor();
-await page.getByLabel('Custom rules').fill('up => Down\nwet =>');
-await page.getByRole('button',{name:'Save rules',exact:true}).click();
-await page.getByText('Off',{exact:true}).waitFor();
+await page.getByLabel('When they say').fill('up');
+await page.getByLabel('Reply with').fill('Down');
+await page.getByRole('button',{name:'Save rule',exact:true}).click();
+await page.getByText('Rule saved for future messages.',{exact:true}).waitFor();
 page.once('dialog',d=>d.accept());
 await page.getByRole('button',{name:'Start bot'}).click();
 await page.getByText('On for this chat',{exact:true}).waitFor();
-assert.deepEqual(await page.evaluate(()=>settings),{enabled:true,rules:{up:'Down',wet:''}});
+assert.deepEqual(await page.evaluate(()=>settings),{enabled:true,rules:{up:'Down'}});
 await page.getByRole('button',{name:'Stop bot'}).click();
 await page.getByText('Off',{exact:true}).waitFor();
 assert.equal(await page.evaluate(()=>settings.rules.up),'Down');
