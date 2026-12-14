@@ -1,5 +1,3 @@
-# Automatic Opposite AI
-This feature is deployed with the global rollout switch off. Existing Opposite bot and Nuhu/Yayu settings are not changed. Do not enable rollout without a successful synthetic test, explicit deployment approval, and applicable guardian permission. Even after rollout, both bonded participants must individually opt in in the app. Either can withdraw.
-
-When enabled, the provider can see only eligible new short messages, after a local restriction check; no histories, attachments or identities are included. Custom rules take priority. Generated text is filtered and moderated before sending, labeled, and discarded if consent or the source message is gone. The request uses store=false; that does not change the provider's own abuse-monitoring retention. Each one-time job token expires, no client can read the queue, and there are at most 30 live attempts per rolling 24 hours for the bonded owner.
-The server secret is PACK_OPENAI_API_KEY; never add it to GitHub or front-end files.
+# Cloudflare Opposite AI
+The master live flag remains off until a synthetic end-to-end test passes and setup is approved. Both people must individually opt in with guardian permission before any eligible short message can be submitted. No conversation history or attachments are sent. Either can turn it off. The built-in mode remains available.
+On the Worker and Supabase, set the same private PACK_CF_WORKER_TOKEN secret, a fresh value of at least 32 characters. The Worker rejects requests without it, checks input and output with Llama Guard, and the Pack server sends only the short selected message. The OPENAI key is not used.
