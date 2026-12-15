@@ -27,6 +27,7 @@ function historyFixture() {
     messageHistory: {before: null, earlier: null, newer: [], loading: false},
     messages: new Map(), seenMessages: new Set(), unread: new Map(),
     visible: false, readCalls: 0, filters: [], order: [], limits: [],
+    packDMDeleteAccess: null, extraReply: null, async packOppositeCheckMiss() {},
     extraReactions: [], extraAt: 0,
     elements: {messages: {dataset: {}, querySelectorAll: () => []}, chatSearch: {value: ''}},
     renderMessages() {}, paintMessageHistory() {}, ngRecentMessage() {}, hubOnIncoming() {},
@@ -44,7 +45,7 @@ function historyFixture() {
   f.pending = d;
   f.db = {from: () => query};
   vm.createContext(f);
-  vm.runInContext(['compareMessageOrder', 'messagePageFilter', 'loadMessages', 'openMessagePage', 'onMessage'].map(name => fn('app.js', name)).join('\n'), f);
+  vm.runInContext(fn('extras.js', 'packDMDeleteIsLocallyGone')+'\n'+['compareMessageOrder', 'messagePageFilter', 'loadMessages', 'openMessagePage', 'onMessage'].map(name => fn('app.js', name)).join('\n'), f);
   return {f, d};
 }
 const message=(id,seconds=0)=>({id,sender:'a',recipient:'me',body:id,created_at:new Date(1700000000000+seconds*1000).toISOString()});

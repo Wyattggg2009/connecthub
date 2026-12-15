@@ -54,7 +54,7 @@ const server=http.createServer((req,res)=>{
  if(p==='/config.js'){res.setHeader('content-type','text/javascript; charset=utf-8');return res.end(fixture);}
  const f=path.resolve(root,'.'+p);
  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end();}
- res.setHeader('content-type',p.endsWith('.js')?'text/javascript; charset=utf-8':p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':p.endsWith('.webp')?'image/webp':'application/octet-stream');
+ res.setHeader('content-type',/\.m?js$/.test(p)?'text/javascript; charset=utf-8':p.endsWith('.html')?'text/html; charset=utf-8':p.endsWith('.css')?'text/css; charset=utf-8':p.endsWith('.webp')?'image/webp':'application/octet-stream');
  fs.createReadStream(f).pipe(res);
 });
 (async()=>{let browser;try{
@@ -81,6 +81,16 @@ const server=http.createServer((req,res)=>{
   await page.locator('#membersDialog').waitFor({state:'visible'});
   await page.locator('#closeMembers').click();
   const input=page.locator('#groupText');
+  await input.fill('/bunny');
+  await page.locator('.pc-preview').first().click();
+  await page.locator('.pc-stage').waitFor();
+  await page.locator('.pc-close').click();
+  assert.equal(await page.evaluate(()=>fixtureTest.sent),0);
+  await input.fill('/pair');
+  await input.press('Enter');
+  await page.locator('#team-search').waitFor();
+  assert.equal(await page.evaluate(()=>fixtureTest.sent),0);
+  await page.locator('.bison-nav a[href="#team-chat"]').click();
   await input.fill('Hello from native chat');await page.locator('#groupSendBtn').click();
   await page.getByText('Hello from native chat',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>fixtureTest.sent),1);
