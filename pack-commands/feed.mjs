@@ -7,6 +7,7 @@ export function feed(ui) {
   const { box, context } = ui;
   let scope,
     rows = new Map(),
+    fingerprint,
     watermark = 0,
     sequence = 0,
     timer;
@@ -14,6 +15,7 @@ export function feed(ui) {
     clearTimeout(timer);
     ++sequence;
     watermark = 0;
+    fingerprint = undefined;
     for (const row of rows.values()) row.node.remove();
     rows.clear();
   }
@@ -50,8 +52,16 @@ export function feed(ui) {
         p_dest: ctx.dest,
         p_group: ctx.group,
         p_op: op,
-        p_data: data,
+        p_data:
+          op === 'list' && fingerprint && [...rows.values()].every((r) => r.writable === ctx.writable)
+            ? { fingerprint }
+            : data,
       });
+      if (seq !== sequence || ctx.key !== context()?.key || document.hidden) return;
+      if (!error && result?.unchanged && fingerprint && fingerprint === result.fingerprint) {
+        watermark = Date.parse(result.now);
+        return;
+      }
       if (error || !Array.isArray(result?.items)) throw Error('Command unavailable');
       const cards = result.items.length ? await import('./cards.mjs') : null;
       if (seq !== sequence || ctx.key !== context()?.key || document.hidden) return;
@@ -130,6 +140,7 @@ export function feed(ui) {
       for (const [id, row] of rows) if (!next.has(id)) row.node.remove();
       rows = next;
       watermark = now;
+      fingerprint = result.fingerprint;
       place();
       if (arrival && ui.autoplay(context()) && !document.querySelector('.pc-stage,.pc-panel:not([hidden])')) {
         void ui.play(arrival.command, arrival.arg, false, true);
@@ -143,6 +154,7 @@ export function feed(ui) {
           for (const row of rows.values()) row.node.remove();
           rows.clear();
           watermark = 0;
+          fingerprint = undefined;
         }
       }
       if (op !== 'list') throw e;

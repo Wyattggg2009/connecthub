@@ -1,8 +1,8 @@
-# Pack Commands · branch preview
+# Pack Commands
 
 ## Try the bunny first
 
-Use Node 22 or newer. From the root of the `feature/pack-commands` checkout, run these commands.
+Use Node 22 or newer. From the repository root, run these commands.
 
 ```sh
 npm install --no-save --no-package-lock @electric-sql/pglite@0.6.3
@@ -85,14 +85,16 @@ Choose Reply on a message, then run `/bookmark`, or tap a message in the private
 
 ## Deployment boundary
 
-The source is **Wyattggg2009/connecthub**. The [distribution workflow](https://github.com/ThePack-app/thepack-app.github.io/blob/main/.github/workflows/pack-dual-support.yml) checks out source **main** at minutes 07, 22, 37 and 52 UTC, on manual runs and on selected mirror-main changes. It validates staged web assets, copies them into the mirror, deploys Pages and compares the live source revision. It excludes tests, scripts, docs, SQL and the Supabase directory. Merging into source main can publish the web changes at the next sync. Do not merge before approval.
+The source is **Wyattggg2009/connecthub**. The [distribution workflow](https://github.com/ThePack-app/thepack-app.github.io/blob/main/.github/workflows/pack-dual-support.yml) checks out source **main** at minutes 07, 22, 37 and 52 UTC, on manual runs and on selected mirror-main changes. It validates staged web assets, copies them into the mirror, deploys Pages and compares the live source revision. It excludes tests, scripts, docs, SQL and the Supabase directory. Merging into source main can publish the web changes at the next sync.
 
-Sharing, votes and invitations remain off in the normal app. The fixture enables them. For a future isolated staging test, review and apply [the SQL draft](supabase/pack-commands.sql) to a disposable copy of the Pack schema, then set `window.CONNECTHUB.packCommands = true` in that staging configuration before loading the bridge. No new key is required. The flag controls the client only. Keep the RPC off production until approved. The static site’s normal configuration redirects unknown hosts to the official site, so use the mock server for local work.
+The web client enables sharing, votes and invitations through `window.CONNECTHUB.packCommands`. The [SQL migration](supabase/migrations/20261215152801_pack_commands.sql) installs the private tables and authenticated RPC. The static site’s normal configuration redirects unknown hosts to the official site. Use the mock server for local work.
 
-- A private table and authenticated RPC keep cards separate from ordinary message, bot, push and speech paths. They use the existing session check, active account, accepted contacts, pair restrictions, hidden pairs, group membership, announcement rules and official club ID. No message policies or grants change. The UI checks the destination and discards old requests on account or chat changes.
-- Only shared cards use this database. The visible latest page polls every four seconds for up to 40 cards from the past seven days. Older cards are hidden. Each new post prunes up to 100 expired rows. This is opportunistic cleanup, without a scheduled deletion guarantee. Shared cards are excluded from normal message history search, unread counters, exports, replies and notifications. Sharing is disabled while a disappearing-message setting is selected.
+To pause sharing in the web client, set the flag to false, update the config script versions on the chat pages and redeploy. For an immediate server-side pause, revoke execution of the public and internal `pack_commands(uuid,uuid,boolean,text,jsonb)` functions from `authenticated`. Local effects can continue. Neither action deletes cards.
+
+- A private table and authenticated RPC keep cards separate from ordinary message, bot, push and speech paths. They use the existing session check, active account, accepted contacts, pair restrictions, hidden pairs, group membership, announcement rules and official club ID. No message policies or grants change. The database applies the DM archive cutoff and existing message rate limits. The UI checks the destination and discards old requests on account or chat changes.
+- Only shared cards use this database. The visible latest page polls every four seconds for up to 40 cards from the past seven days. If the visible cards have not changed, the server returns a short acknowledgment after checking permissions. Older cards are hidden. Each new post prunes up to 100 expired rows. This is opportunistic cleanup, without a scheduled deletion guarantee. Shared cards are excluded from normal message history search, unread counters, exports, replies and notifications. Sharing is disabled while a disappearing-message setting is selected.
 - Votes store one current choice per account. Game updates lock the row, check its version, enforce player seats and legal moves, and withhold hidden picks and solutions. Results of social dice and coin cards are chosen on the sender’s device. Tap-to-reveal notes are readable by chat members through the card data.
-- Before release, verify the SQL helper contracts and privileges against a complete staging schema, session revocation, block and mute behavior, service-worker behavior, query load and retention. Test real mobile keyboards, real Chromebooks, device emoji coverage and browser accessibility. This branch uses small SVG illustrations, system emoji and short stylized scenes. The browser sweep constructs every scene and checks selected interactions. It does not visually certify every animation on every device.
+- The browser sweep constructs every scene and checks selected interactions. Real mobile keyboards, Chromebooks, device emoji coverage, service workers, session revocation and behavior under production traffic need separate verification.
 
 ## Repeat the checks
 
@@ -108,4 +110,4 @@ node tests/pack-opposite-bot-test.cjs
 python3 tests/horizon_static.py
 ```
 
-Set `PACK_TEST_CHROMIUM` to an installed Chromium executable when needed. Edit [the registry](pack-commands/registry.mjs) first, then run `node scripts/pack-command-rules.mjs` to update the SQL allowlist. The database tests use PGlite with mock account and membership helpers. The browser tests block external requests.
+Set `PACK_TEST_CHROMIUM` to an installed Chromium executable when needed. Change [the registry](pack-commands/registry.mjs) and use a new migration for future SQL allowlist updates. Preserve applied migration history. The database tests use PGlite with mock account and membership helpers. The browser tests block external requests.

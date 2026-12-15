@@ -1,6 +1,6 @@
--- Optional branch draft. No normal message inserts, notifications or AI jobs.
--- Install only in an isolated preview until the server and client are approved.
+-- Pack Commands. Shared cards never insert ordinary messages or enqueue push or AI jobs.
 begin;
+set local lock_timeout = '4s';
 create table ch_internal.pack_command_rules (
   command text primary key, kind text not null, rule text not null, club boolean not null
 );
@@ -149,7 +149,7 @@ insert into ch_internal.pack_command_rules values
 ;
 create table ch_internal.pack_cards (
   id uuid primary key default gen_random_uuid(),
-  author uuid not null references public.ch_accounts(id) on delete cascade,
+  sender uuid not null references public.ch_accounts(id) on delete cascade,
   peer uuid references public.ch_accounts(id) on delete cascade,
   room uuid references public.ch_groups(id) on delete cascade,
   guest uuid references public.ch_accounts(id) on delete cascade,
@@ -157,14 +157,17 @@ create table ch_internal.pack_cards (
   arg text not null, result text not null,
   state jsonb not null default '{}', secret jsonb not null default '{}',
   version integer not null default 0, created_at timestamptz not null default clock_timestamp(),
-  check ((peer is null)<>(room is null)), check(author<>guest), check(author<>peer),
-  foreign key(room,author) references public.ch_group_members(group_id,user_id) on delete cascade,
+  check ((peer is null)<>(room is null)), check(sender<>guest), check(sender<>peer),
+  foreign key(room,sender) references public.ch_group_members(group_id,user_id) on delete cascade,
   foreign key(room,guest) references public.ch_group_members(group_id,user_id) on delete cascade
 );
-create index pack_card_dm on ch_internal.pack_cards(author,peer,created_at desc);
+create index pack_card_dm on ch_internal.pack_cards(sender,peer,created_at desc);
 create index pack_card_room on ch_internal.pack_cards(room,created_at desc);
 create index pack_card_expiry on ch_internal.pack_cards(created_at);
-create index pack_card_author on ch_internal.pack_cards(author,created_at desc);
+create index pack_card_author on ch_internal.pack_cards(sender,created_at desc);
+-- Reuse the normal sender check and shared hourly/minute quota.
+create trigger pack_card_post_rate before insert on ch_internal.pack_cards
+  for each row execute function ch_internal.launch_message_rate_guard();
 alter table ch_internal.pack_cards enable row level security;
 alter table ch_internal.pack_command_rules enable row level security;
 revoke all on ch_internal.pack_cards,ch_internal.pack_command_rules from public,anon,authenticated;
@@ -208,7 +211,7 @@ create function ch_internal.pack_card_move(x ch_internal.pack_cards,u uuid,v tex
 returns ch_internal.pack_cards language plpgsql set search_path='' as $$
 declare
  c text:=x.command; s jsonb:=x.state; h jsonb:=x.secret; parts text[]:=string_to_array(x.arg,'|');
- seat int:=case u when x.author then 1 when x.guest then 2 end;
+ seat int:=case u when x.sender then 1 when x.guest then 2 end;
  n int; i int; j int; k int; y int; w int; z int; a int; b int; winner int;
  board text; key text; answer text; vals jsonb; counts jsonb; finished boolean:=false;
 begin
@@ -229,7 +232,7 @@ begin
      s:=jsonb_build_object('counts',counts);
    end if;
  elsif x.guest is null then
-   if u=x.author or v not in ('Accept','Pass') then raise exception 'Invite required';end if;
+   if u=x.sender or v not in ('Accept','Pass') then raise exception 'Invite required';end if;
    if v='Pass' then
      if x.room is null then s:='{"done":"Passed"}';else h:=h||jsonb_build_object(u::text,'pass');end if;
    else
@@ -338,6 +341,7 @@ create function ch_internal.pack_commands(p_owner uuid,p_dest uuid,p_group boole
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  u uuid:=auth.uid(); t timestamptz:=clock_timestamp(); writable boolean; club boolean:=false;
+ cutoff timestamptz; fingerprint text;
  x ch_internal.pack_cards; rule ch_internal.pack_command_rules; items jsonb;
  c text:=p_data->>'command'; a text:=p_data->>'arg'; v text:=p_data->>'result';
 begin
@@ -346,6 +350,7 @@ begin
    or jsonb_typeof(p_data) is distinct from 'object' or octet_length(p_data::text)>5000 then
    raise exception 'Unavailable' using errcode='42501';
  end if;
+ cutoff:=t-interval '7 days';
  if p_group then
    if ch_internal.member(p_dest) is not true then raise exception 'Group unavailable' using errcode='42501';end if;
    select (not g.announcement_only or g.owner_id=u),exists(select from ch_internal.debate_club d where d.group_id=g.id)
@@ -357,6 +362,7 @@ begin
      or not exists(select from ch_internal.friends50 f where f.a=least(u,p_dest) and f.b=greatest(u,p_dest) and f.state='accepted')
      or not exists(select from public.ch_accounts where id=p_dest and active)
      then raise exception 'Contact unavailable' using errcode='42501';end if;
+   cutoff:=greatest(cutoff,ch_internal.dm_archive_cutoff());
    writable:=true;
  end if;
  if p_op in ('post','act') and writable is not true then raise exception 'Read only' using errcode='42501';end if;
@@ -366,21 +372,21 @@ begin
       or (p_data?'result' and jsonb_typeof(p_data->'result')<>'string')
       or ch_internal.pack_card_validate(c,rule.rule,a,coalesce(v,'')) is not true then raise exception 'Invalid command';end if;
    perform pg_advisory_xact_lock(hashtextextended(u::text,161));
-   if exists(select from ch_internal.pack_cards where author=u and created_at>t-interval '1.3 seconds') then raise exception 'Slow down';end if;
+   if exists(select from ch_internal.pack_cards where sender=u and created_at>t-interval '1.3 seconds') then raise exception 'Slow down';end if;
    delete from ch_internal.pack_cards where id in (select id from ch_internal.pack_cards where created_at<t-interval '7 days' order by created_at limit 100);
-   insert into ch_internal.pack_cards(author,peer,room,command,arg,result)
+   insert into ch_internal.pack_cards(sender,peer,room,command,arg,result)
     values(u,case when not p_group then p_dest end,case when p_group then p_dest end,c,a,coalesce(v,''));
  elsif p_op in ('act','remove') then
    select * into x from ch_internal.pack_cards q where q.id=(p_data->>'id')::uuid
-     and q.created_at>t-interval '7 days'
-     and ((p_group and q.room=p_dest) or (not p_group and ((q.author=u and q.peer=p_dest) or (q.author=p_dest and q.peer=u))))
-     and ch_internal.belmont_debate_unblocked(u,q.author)
+     and q.created_at>cutoff
+     and ((p_group and q.room=p_dest) or (not p_group and ((q.sender=u and q.peer=p_dest) or (q.sender=p_dest and q.peer=u))))
+     and ch_internal.belmont_debate_unblocked(u,q.sender)
      and (q.guest is null or ch_internal.belmont_debate_unblocked(u,q.guest))
-     and (q.guest is null or ch_internal.belmont_debate_unblocked(q.author,q.guest))
+     and (q.guest is null or ch_internal.belmont_debate_unblocked(q.sender,q.guest))
      for update;
    if not found then raise exception 'Unavailable' using errcode='42501';end if;
    if p_op='remove' then
-     if x.author<>u then raise exception 'Author only' using errcode='42501';end if;
+     if x.sender<>u then raise exception 'Author only' using errcode='42501';end if;
      delete from ch_internal.pack_cards where id=x.id;
    else
      if x.version is distinct from (p_data->>'version')::int
@@ -391,25 +397,31 @@ begin
      update ch_internal.pack_cards set state=x.state,secret=x.secret,guest=x.guest,arg=x.arg,version=x.version+1 where id=x.id;
    end if;
  end if;
+ if p_op in ('post','act') then perform ch_internal.velocity_consume(u,'messages');end if;
  t:=clock_timestamp();
  select coalesce(jsonb_agg(jsonb_build_object(
-   'id',q.id,'author',q.author,'dest',p_dest,'group',p_group,'guest',q.guest,
+   'id',q.id,'author',q.sender,'dest',p_dest,'group',p_group,'guest',q.guest,
    'command',q.command,'arg',case when q.command='scramble' and q.guest is null then 'hidden' else q.arg end,
    'state',q.state,'result',q.result,'version',q.version,'created_at',q.created_at,
    'mine',case when q.command in ('rps','samepage','cooppuzzle') then
-     case when u=q.author then q.secret->'1' when u=q.guest then q.secret->'2' end
+     case when u=q.sender then q.secret->'1' when u=q.guest then q.secret->'2' end
      when q.command in ('poll','moviepick','plan','checkin','thisorthat') then q.secret->u::text end
  ) order by q.created_at,q.id),'[]') into items from (
    select f.* from ch_internal.pack_cards f
-   where f.created_at>t-interval '7 days' and f.created_at<=t
-     and ((p_group and f.room=p_dest) or (not p_group and ((f.author=u and f.peer=p_dest) or (f.author=p_dest and f.peer=u))))
+   where f.created_at>cutoff and f.created_at<=t
+     and ((p_group and f.room=p_dest) or (not p_group and ((f.sender=u and f.peer=p_dest) or (f.sender=p_dest and f.peer=u))))
      and (club or f.command not in ('spar','round','evidence'))
-     and ch_internal.belmont_debate_unblocked(u,f.author)
-     and (f.guest is null or (ch_internal.belmont_debate_unblocked(u,f.guest) and ch_internal.belmont_debate_unblocked(f.author,f.guest)))
+     and ch_internal.belmont_debate_unblocked(u,f.sender)
+     and (f.guest is null or (ch_internal.belmont_debate_unblocked(u,f.guest) and ch_internal.belmont_debate_unblocked(f.sender,f.guest)))
      and (f.secret->>u::text) is distinct from 'pass'
    order by f.created_at desc,f.id desc limit 40
  ) q;
- return jsonb_build_object('now',t,'items',items);
+ -- Hash only the caller-visible projection, after access, block and retention checks.
+ fingerprint:=md5(items::text);
+ if p_op='list' and p_data->>'fingerprint'=fingerprint then
+   return jsonb_build_object('now',t,'unchanged',true,'fingerprint',fingerprint);
+ end if;
+ return jsonb_build_object('now',t,'items',items,'fingerprint',fingerprint);
 end $$;
 
 create function public.pack_commands(p_owner uuid,p_dest uuid,p_group boolean,p_op text,p_data jsonb)
