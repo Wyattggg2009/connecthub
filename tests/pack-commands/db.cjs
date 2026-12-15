@@ -9,8 +9,11 @@ async function fixture() {
  create schema auth;create schema ch_internal;
  grant usage on schema ch_internal to authenticated;
  create function auth.uid() returns uuid language sql as $$select current_setting('mock.uid')::uuid$$;
- create table ch_accounts(id uuid primary key,active boolean default true);
+ create table ch_accounts(id uuid primary key,active boolean default true,role text default 'member');
  insert into ch_accounts(id) values('${a}'),('${b}'),('${c}'),('${d}');
+ update ch_accounts set role='admin' where id in ('${a}','${c}');
+ create table ch_internal.pack_default_contact1403(owner_id uuid);
+ insert into ch_internal.pack_default_contact1403 values('${a}');
  create table ch_groups(id uuid primary key,owner_id uuid,announcement_only boolean default false);
  insert into ch_groups(id,owner_id) values('${g}','${a}'),('${h}','${a}');
  create table ch_group_members(group_id uuid,user_id uuid,primary key(group_id,user_id));
@@ -31,12 +34,19 @@ async function fixture() {
    return new;
  end $$;
  create function ch_internal.cp_account_ready() returns boolean language sql as $$select active from public.ch_accounts where id=auth.uid()$$;
- create function ch_internal.pair_allowed(uuid,uuid) returns boolean language sql as $$select true$$;
- create function ch_internal.can_see(uuid) returns boolean language sql as $$select true$$;
+ create function ch_internal.pair_allowed(uuid,uuid) returns boolean language sql as $$
+ select exists(select from ch_internal.friends50 where a=least($1,$2) and b=greatest($1,$2) and state='accepted')
+   and not exists(select from public.ch_hidden_pairs where user_a=least($1,$2) and user_b=greatest($1,$2))$$;
+ create function ch_internal.can_see(uuid) returns boolean language sql as $$
+ select ch_internal.pair_allowed(auth.uid(),$1) and exists(select from public.ch_accounts where id=$1 and active)$$;
  create function ch_internal.member(uuid) returns boolean language sql as $$select exists(select from public.ch_group_members where group_id=$1 and user_id=auth.uid())$$;
  create function ch_internal.belmont_debate_unblocked(uuid,uuid) returns boolean language sql as $$select not exists(select from public.ch_hidden_pairs where user_a=least($1,$2) and user_b=greatest($1,$2))$$;
  `);
   await db.exec(fs.readFileSync('supabase/migrations/20261215152801_pack_commands.sql', 'utf8'));
+  const beta = fs
+    .readdirSync('supabase/migrations')
+    .find((name) => name.endsWith('_pack_commands_owner_beta.sql'));
+  await db.transaction((tx) => tx.exec(fs.readFileSync('supabase/migrations/' + beta, 'utf8')));
   const call = async (uid, dest, group, op = 'list', data = {}, claim = uid) =>
     db.transaction(async (tx) => {
       await tx.query("select set_config('mock.uid',$1,true)", [uid]);

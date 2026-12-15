@@ -89,6 +89,7 @@ const assert = require('node:assert/strict'),
     assert.equal(await friend.locator('.pc-stage').count(), 0);
     await friend.getByText('Play effect', { exact: true }).tap();
     await friend.waitForSelector('.pc-stage');
+    assert.equal(await friend.locator('.pc-share').count(), 0);
     await friend.locator('.pc-close').tap();
     await other.fill('/');
     await friend.locator('.pc-panel').getByText('Settings', { exact: true }).tap();
@@ -99,6 +100,7 @@ const assert = require('node:assert/strict'),
     await friend.waitForTimeout(1350);
     await f.call(f.a, f.b, false, 'post', { command: 'fox', arg: '' });
     await friend.waitForSelector('.pc-stage', { timeout: 8500 });
+    assert.equal(await friend.locator('.pc-share').count(), 0);
     await friend.locator('.pc-close').tap();
     await other.fill('/');
     await friend.locator('.pc-panel').getByText('Settings', { exact: true }).tap();
@@ -109,6 +111,51 @@ const assert = require('node:assert/strict'),
     assert.equal(await friend.locator('.pc-stage').count(), 0);
     console.log(
       'Keyboard, text, bot, literal slash, failed drafts, shared playback, mute and isolation passed.',
+    );
+    await other.fill('/bunny');
+    await other.press('Enter');
+    await friend.getByText(/Only approved testers/).waitFor();
+    assert.equal(await friend.locator('.pc-preview,.pc-stage,.pc-option').count(), 0);
+    assert.equal(await other.inputValue(), '/bunny');
+    const admin = await visit('', 390, 844);
+    await admin.run('/help');
+    await admin.p.locator('.pc-list').waitFor();
+    await admin.p.locator('.pc-beta').getByText('Beta testing').waitFor();
+    await admin.p.getByText(/Use \/allow or \/revoke/).waitFor();
+    await admin.run('/allow');
+    await admin.p.getByText('Allow Sam to use Pack Commands?').waitFor();
+    await admin.p.locator('.pc-panel').getByText('Cancel', { exact: true }).click();
+    assert.equal((await f.call(f.b, f.a, false, 'access')).beta, 'viewer');
+    await admin.run('/allow');
+    await admin.p.getByText('Allow access', { exact: true }).click();
+    await admin.p.waitForFunction(() => notices.includes('Sam can now use Pack Commands.'));
+    await friend.locator('.pc-preview').first().waitFor({ timeout: 8500 });
+    await other.fill('/allow');
+    await other.press('Enter');
+    await friend.locator('.pc-error:not(:empty)').waitFor();
+    assert.equal(await friend.locator('.pc-panel').getByText('Allow access', { exact: true }).count(), 0);
+    await other.fill('/bunny');
+    await other.press('Enter');
+    await friend.waitForSelector('.pc-stage .pc-share');
+    await friend.locator('.pc-share').tap();
+    await friend.locator('.pc-row.mine').waitFor();
+    await other.fill('/duck');
+    await friend.locator('.pc-preview').first().waitFor();
+    await admin.run('/revoke');
+    await admin.p.getByText('Revoke access', { exact: true }).click();
+    await admin.p.waitForFunction(() => notices.includes('Sam can now only view shared effects.'));
+    await other.press('Enter');
+    await friend.getByText(/Only approved testers/).waitFor();
+    assert.equal(await friend.locator('.pc-stage,.pc-preview').count(), 0);
+    assert.equal(await friend.evaluate(() => sent.length), 0);
+    assert.equal(await admin.p.evaluate(() => sent.length), 0);
+    await admin.p.evaluate(() => (window.failRpc = true));
+    await admin.run('/bunny');
+    await admin.p.getByText(/Couldn’t check beta access/).waitFor();
+    assert.equal(await admin.p.locator('.pc-stage,.pc-preview').count(), 0);
+    await admin.p.close();
+    console.log(
+      'Beta label, private grants, tester sharing, revocation, non-delegation and failed access checks passed.',
     );
     await friend.close();
     await p.close();
@@ -138,6 +185,9 @@ const assert = require('node:assert/strict'),
       await run('//literal');
       assert.deepEqual(await p.evaluate(() => sent.map((m) => m.body)), ['Hi', '/literal']);
       if (url === 'groups.html?dark') {
+        await run('/allow');
+        await p.getByText(/Open a direct chat with the person/).waitFor();
+        assert.equal(await p.locator('.pc-panel .pc-primary').count(), 0);
         await run('/poll Friday? | Yes | No');
         await p.waitForSelector('.pc-card');
         await p.getByText('Share to chat', { exact: true }).tap();
@@ -209,7 +259,7 @@ const assert = require('node:assert/strict'),
       }
       return { bad, count: commands.size };
     });
-    assert.deepEqual(results, { bad: [], count: 161 });
+    assert.deepEqual(results, { bad: [], count: 163 });
     assert.deepEqual(errors, []);
     console.log(
       'Direct/group touch, themes, portrait, landscape, reduced motion, poll, accepted game, Belmont links and scene construction passed.',

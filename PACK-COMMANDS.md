@@ -1,5 +1,11 @@
 # Pack Commands
 
+## Beta testing
+
+Only the existing Pack owner can start commands at first. In a direct chat with an accepted contact, the owner can type `/allow`, press Enter and confirm **Allow access**. The tester can use Pack Commands in any of their eligible chats. To remove access, use `/revoke` in the same direct chat and confirm **Revoke access**. Neither command posts a message. Testers cannot invite anyone. `/help` opens the command guide.
+
+Everyone in the chat can still watch shared effects with **Play effect**, change playback settings, answer polls and respond to invitations. Viewers who type a command see a private beta notice. Blocking or losing contact with the owner suspends a grant while the contact is unavailable.
+
 ## Try the bunny first
 
 Use Node 22 or newer. From the repository root, run these commands.
@@ -87,12 +93,12 @@ Choose Reply on a message, then run `/bookmark`, or tap a message in the private
 
 The source is **Wyattggg2009/connecthub**. The [distribution workflow](https://github.com/ThePack-app/thepack-app.github.io/blob/main/.github/workflows/pack-dual-support.yml) checks out source **main** at minutes 07, 22, 37 and 52 UTC, on manual runs and on selected mirror-main changes. It validates staged web assets, copies them into the mirror, deploys Pages and compares the live source revision. It excludes tests, scripts, docs, SQL and the Supabase directory. Merging into source main can publish the web changes at the next sync.
 
-The web client enables sharing, votes and invitations through `window.CONNECTHUB.packCommands`. The [SQL migration](supabase/migrations/20261215152801_pack_commands.sql) installs the private tables and authenticated RPC. The static site’s normal configuration redirects unknown hosts to the official site. Use the mock server for local work.
+The web client enables sharing, votes and invitations through `window.CONNECTHUB.packCommands`. The [SQL migration](supabase/migrations/20261215152801_pack_commands.sql) installs the private tables and authenticated RPC. Apply the [owner beta migration](supabase/migrations/20261215154414_pack_commands_owner_beta.sql) after it to restrict new posts and enable private access checks. The static site’s normal configuration redirects unknown hosts to the official site. Use the mock server for local work.
 
-To pause sharing in the web client, set the flag to false, update the config script versions on the chat pages and redeploy. For an immediate server-side pause, revoke execution of the public and internal `pack_commands(uuid,uuid,boolean,text,jsonb)` functions from `authenticated`. Local effects can continue. Neither action deletes cards.
+To pause sharing in the web client, set the flag to false, update the config script versions on the chat pages and redeploy. For an immediate server-side pause, revoke execution of the public and internal `pack_commands(uuid,uuid,boolean,text,jsonb)` functions from `authenticated`. Turning off the flag preserves local commands for approved accounts. Revoking RPC access also prevents private command checks. Neither action deletes cards.
 
 - A private table and authenticated RPC keep cards separate from ordinary message, bot, push and speech paths. They use the existing session check, active account, accepted contacts, pair restrictions, hidden pairs, group membership, announcement rules and official club ID. No message policies or grants change. The database applies the DM archive cutoff and existing message rate limits. The UI checks the destination and discards old requests on account or chat changes.
-- Only shared cards use this database. The visible latest page polls every four seconds for up to 40 cards from the past seven days. If the visible cards have not changed, the server returns a short acknowledgment after checking permissions. Older cards are hidden. Each new post prunes up to 100 expired rows. This is opportunistic cleanup, without a scheduled deletion guarantee. Shared cards are excluded from normal message history search, unread counters, exports, replies and notifications. Sharing is disabled while a disappearing-message setting is selected.
+- The server stores shared cards and the owner’s beta grants separately. Each new command checks access without sending its draft or arguments. The visible latest page polls every four seconds for up to 40 cards from the past seven days. If the visible cards have not changed, the server returns a short acknowledgment after checking permissions. Older cards are hidden. Each new post prunes up to 100 expired rows. This is opportunistic cleanup, without a scheduled deletion guarantee. Shared cards are excluded from normal message history search, unread counters, exports, replies and notifications. Sharing is disabled while a disappearing-message setting is selected.
 - Votes store one current choice per account. Game updates lock the row, check its version, enforce player seats and legal moves, and withhold hidden picks and solutions. Results of social dice and coin cards are chosen on the sender’s device. Tap-to-reveal notes are readable by chat members through the card data.
 - The browser sweep constructs every scene and checks selected interactions. Real mobile keyboards, Chromebooks, device emoji coverage, service workers, session revocation and behavior under production traffic need separate verification.
 

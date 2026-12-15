@@ -34,6 +34,7 @@ window.supabase={createClient:()=>({
  from,channel(){return {on(){return this},subscribe(){return this}}},removeChannel:async()=>{},storage:{from:()=>({createSignedUrl:async()=>result(null)})},
  rpc:async(name,args)=>{
   log.push(['rpc',name]);
+  if(name==='pack_commands'&&args.p_op==='access')return result({beta:'owner'});
   if(name==='pack_debate_club'){if(args.p_create){mode='owner';created++;}return result(mode==='setup'?{state:'setup'}:mode==='invite'?{state:'invite_required'}:{state:'member',room:rid,manage:mode==='owner'});}
   if(name==='pack_belmont_teams'){
    if(args.p_action==='invite')team={id:pairId,status:'pending',inviter:uid,invitee:other};

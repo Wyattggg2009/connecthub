@@ -18,6 +18,57 @@ const { fixture } = require('./db.cjs');
         (r) => r.id === card.id,
       );
     };
+    const bunny = { command: 'bunny', arg: '' };
+    assert.equal((await call(a, b, false, 'access')).beta, 'owner');
+    assert.equal((await call(c, a, false, 'access')).beta, 'viewer'); // Other admin.
+    const before = await call(b, a, false);
+    assert.equal(before.beta, 'viewer');
+    await assert.rejects(call(b, a, false, 'post', bunny), /beta testing/);
+    await assert.rejects(call(c, g, true, 'post', bunny), /beta testing/);
+    await assert.rejects(call(b, b, false, 'allow', {}, a));
+    await assert.rejects(call(c, a, false, 'allow'));
+    await assert.rejects(call(a, g, true, 'allow'));
+    await assert.rejects(call(a, a, false, 'allow'));
+    await assert.rejects(call(a, d, false, 'allow'));
+    await assert.rejects(call(a, b, false, 'allow', { user_id: c }));
+    for (const sql of [
+      'select * from ch_internal.pack_command_testers',
+      `insert into ch_internal.pack_command_testers(user_id,granted_by) values('${b}','${a}')`,
+      `select ch_internal.pack_commands_core('${b}','${a}',false,'post','{"command":"bunny","arg":""}')`,
+    ]) {
+      await assert.rejects(
+        db.transaction(async (tx) => {
+          await tx.query("select set_config('mock.uid',$1,true)", [b]);
+          await tx.exec('set local role authenticated;' + sql);
+        }),
+        /permission denied/,
+      );
+    }
+    assert.equal((await call(a, b, false, 'allow')).allowed, true);
+    const after = await call(b, a, false, 'list', { fingerprint: before.fingerprint });
+    assert(after.unchanged && after.beta === 'tester');
+    assert.equal((await call(c, g, true, 'access')).beta, 'viewer');
+    await assert.rejects(call(b, c, false, 'allow'));
+    await assert.rejects(call(b, a, false, 'revoke'));
+    await db.exec(`insert into ch_hidden_pairs values('${a}','${b}')`);
+    await assert.rejects(call(b, g, true, 'post', bunny), /beta testing/);
+    await assert.rejects(call(a, b, false, 'allow'));
+    await db.exec(`delete from ch_hidden_pairs;update ch_accounts set active=false where id='${b}'`);
+    await assert.rejects(call(b, g, true, 'access'));
+    await assert.rejects(call(a, b, false, 'allow'));
+    await db.exec(`update ch_accounts set active=true where id='${b}'`);
+    assert.equal((await call(b, a, false, 'post', bunny)).items.at(-1).author, b);
+    await age();
+    assert.equal((await call(b, g, true, 'post', bunny)).items.at(-1).author, b);
+    assert.equal((await call(a, b, false, 'revoke')).allowed, false);
+    assert.equal((await call(b, a, false, 'access')).beta, 'viewer');
+    await age();
+    await assert.rejects(call(b, g, true, 'post', bunny), /beta testing/);
+    await assert.rejects(call(b, a, false, 'post', bunny), /beta testing/);
+    await db.exec('delete from ch_internal.pack_cards');
+    console.log(
+      'Owner-only grants, tester scope, viewer restrictions, blocked accounts and revocation passed.',
+    );
     for (const def of commands.values()) {
       assert(valid(def, def.sample), def.id);
       if (!['solo', 'local'].includes(def.kind) && def.id !== 'surprise') {
