@@ -28,7 +28,8 @@ const code=[
 "const $=id=>document.getElementById(id),ng$=$,stable$=$;let call=null,ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
 ...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
-...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
+'let peer=null,contacts=[],packCallLayoutFrame=0,packCallLayoutObservers=false;',
+...['packQueueCallLayout','packBindCallLayout','packDirectCallPresentation','packReturnToCall','packSetCallTools','toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
 ...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
 "packCallWireView();"
 ].join('\n');
@@ -59,7 +60,7 @@ const server=http.createServer((req,res)=>{
  $('callFullscreen').hidden=false;
  $('callName').textContent='Test contact with a long name';
  const a=new RTCPeerConnection({iceServers:[]}),b=new RTCPeerConnection({iceServers:[]});let stream,otherCamera;try{
- call={video:true};stream=await stableMedia(call);call.stream=stream;for(const t of stream.getTracks())a.addTrack(t,stream);
+ call={video:true};packDirectCallPresentation(true);stream=await stableMedia(call);call.stream=stream;for(const t of stream.getTracks())a.addTrack(t,stream);
  const qa=[],qb=[];a.onicecandidate=e=>{if(e.candidate){if(b.remoteDescription)b.addIceCandidate(e.candidate).catch(()=>{});else qb.push(e.candidate)}};b.onicecandidate=e=>{if(e.candidate){if(a.remoteDescription)a.addIceCandidate(e.candidate).catch(()=>{});else qa.push(e.candidate)}};
  const received=new MediaStream();b.ontrack=e=>{received.addTrack(e.track);$('remote').srcObject=received};
  const remote=$('remoteVideo');
@@ -97,7 +98,10 @@ const server=http.createServer((req,res)=>{
    await wait('Shared screen preview and remote face', () => {
      const preview=$('screenPreview');
      const shareBounds=preview.getBoundingClientRect(),faceBounds=remote.getBoundingClientRect();
-     return preview.srcObject===display&&preview.videoWidth&&remote.videoWidth&&shareBounds.width>faceBounds.width&&shareBounds.right<=faceBounds.left+1;
+     return preview.srcObject===display&&preview.videoWidth&&remote.videoWidth&&shareBounds.width>faceBounds.width &&
+       faceBounds.width>0 && faceBounds.height>0 && getComputedStyle(remote).opacity!=='0' &&
+       faceBounds.left>shareBounds.left+shareBounds.width/2 && faceBounds.top>shareBounds.top &&
+       faceBounds.bottom<=shareBounds.bottom+1 && faceBounds.right<=shareBounds.right+1;
    });
    const sample = document.createElement('canvas');
    sample.width = 160;
@@ -167,9 +171,9 @@ const server=http.createServer((req,res)=>{
  await page.locator('#callMinimize').click();
  const bar=await page.locator('.callWindow').boundingBox();
  assert.ok(bar.width>=300&&bar.height<=60,'The minimized phone call should be a single bar');
- assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Restore call'}).isVisible());
+ assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Return to call'}).isVisible());
  assert.ok(!await page.locator('#callMore').isVisible());
- await page.getByRole('button',{name:'Restore call'}).click();
+ await page.getByRole('button',{name:'Return to call'}).click();
  await page.waitForFunction(()=>!$('callPanel').classList.contains('callMini'));
  const recovery=await page.evaluate(async()=>{
    const media=navigator.mediaDevices,originalCapture=media.getUserMedia;
