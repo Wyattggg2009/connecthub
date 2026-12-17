@@ -39,6 +39,7 @@
     const badge = text(row, 'span', name.slice(0,1).toUpperCase());
     avatar(entry,badge,revision);
     const detail = document.createElement('div');
+    text(detail, 'small', entry.account_id ? 'Account only' : 'Site-wide');
     text(detail, 'strong', name + (entry.username ? ' (@' + entry.username + ')' : ''));
     text(detail, 'small', entry.actor || 'Identity unavailable for pre-existing lock');
     const stamp = time => new Date(time).toLocaleString();
@@ -51,7 +52,29 @@
         (entry.admin_name || entry.admin_username) + ' (@' + entry.admin_username + ')');
       text(detail, 'small', entry.reopened_by);
     } else text(detail, 'strong', 'Locked');
-    if (entry.baseline) text(detail, 'small', 'Lock already active when history began');
+    if (entry.baseline) text(detail, 'small', entry.account_id ?
+      'Moved from site-wide maintenance to this account only' : 'Lock already active when history began');
+    if (entry.account_id && !entry.reopened_at) {
+      const unlock = text(detail, 'button', 'Unlock account');
+      unlock.type = 'button';
+      unlock.onclick = async () => {
+        if (revision !== version || !confirm('Unlock only ' + name + ' (@' + entry.username + ')?')) return;
+        unlock.disabled = true;
+        try {
+          const result = await db.rpc('pack_maintenance_release', {
+            p_event:entry.id, p_confirmation:'UNLOCK ACCOUNT'
+          });
+          if (revision !== version) return;
+          if (result.error || result.data !== true) throw Error();
+          await load();
+        } catch (_) {
+          if (revision === version) {
+            status.textContent = 'Unlock could not be verified. Refresh the history to check.';
+            unlock.disabled = false;
+          }
+        }
+      };
+    }
     row.append(detail);
     list.append(row);
   }
@@ -64,7 +87,7 @@
       if (revision !== version) return;
       if (error || !Array.isArray(data?.events)) { clear(); return; }
       box.hidden = false;
-      status.textContent = (data.locked ? 'Currently locked' : 'Currently open') +
+      status.textContent = (data.locked ? 'Site locked' : 'Site open') + ' · Account locks: ' + (data.account_locks || 0) +
         (!older && !data.events.length ? ' · No recorded maintenance events' : '');
       for (const entry of data.events) {
         render(entry, revision);
