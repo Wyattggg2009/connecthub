@@ -97,7 +97,7 @@ async function checkConsole(browser, base, brokenEmoji) {
 
     await page.getByRole('button', { name: 'Bookmark guide' }).click();
     await page.locator('#packInstallGuide[open]').waitFor();
-    await page.getByRole('button', { name: 'Skip for now' }).click();
+    await page.locator('#packInstallGuide').getByRole('button', { name: 'Close', exact: true }).click();
     await page.locator('#packInstallGuide').waitFor({ state: 'hidden' });
     await page.locator('#loginForm').getByLabel('Username', { exact: true }).fill('alex');
     await page.getByLabel('Password', { exact: true }).fill('test-password');
