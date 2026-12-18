@@ -1,24 +1,33 @@
-"use strict";
-const endpoint = "https://youlkhqgkymnkcsrvhmk.hasura.us-east-1.nhost.run/v1/graphql";
-const button = document.getElementById("check");
-const status = document.getElementById("status");
-button.addEventListener("click", async () => {
-  button.disabled = true;
-  status.textContent = "Checking staging endpoint…";
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST", credentials: "omit", cache: "no-store",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({query: "query PackStagingProbe { __typename }"}),
-      signal: controller.signal
-    });
-    const result = await response.json();
-    status.textContent = response.ok && result.data && result.data.__typename
-      ? "GraphQL endpoint responded. Authentication and permissions are not yet verified."
-      : "Endpoint responded but did not permit the probe. Staging remains locked.";
-  } catch (_) {
-    status.textContent = "Connection could not be verified. Production is unaffected.";
-  } finally { clearTimeout(timer); button.disabled = false; }
+'use strict';
+const button=document.getElementById('check');
+const statusLine=document.getElementById('status');
+const list=document.getElementById('services');
+const endpoint='https://youlkhqgkymnkcsrvhmk.functions.us-east-1.nhost.run/v1/';
+const services=[...PackNhostStaging.services,'pack-chat'];
+button.addEventListener('click',async()=>{
+  button.disabled=true;
+  list.replaceChildren();
+  statusLine.textContent='Checking access controls…';
+  let protectedCount=0;
+  const pending=services.slice();
+  async function worker(){
+    while(pending.length){
+      const name=pending.shift(),li=document.createElement('li');
+      li.textContent=name+' · Checking…';list.append(li);
+      const control=new AbortController(),timer=setTimeout(()=>control.abort(),12000);
+      try{
+        const response=await fetch(endpoint+name,{method:'POST',credentials:'omit',cache:'no-store',
+          redirect:'error',headers:{'Content-Type':'application/json'},body:'{}',signal:control.signal});
+        if(response.status===401){
+          protectedCount++;
+          li.textContent=name+' · Sign-in required';
+        }else li.textContent=name+' · Unexpected status '+response.status;
+      }catch{li.textContent=name+' · Could not reach staging'}
+      finally{clearTimeout(timer)}
+    }
+  }
+  try{
+    await Promise.all([worker(),worker()]);
+    statusLine.textContent=protectedCount+' of '+services.length+' routes required sign-in. This check covers anonymous access only.';
+  }finally{button.disabled=false}
 });

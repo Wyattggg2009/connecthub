@@ -1,17 +1,9 @@
-# Nhost migration — frontend staging
-Production remains on Supabase. Do not merge or deploy this branch until the migration owner approves cutover.
- 
-## Current implementation
-- Anonymous endpoint preview: nhost-preview.html.
-- Isolated synthetic-account auth transport: nhost-staging-auth.js. No persistent token storage, admin secret, or production login wiring.
-- Existing username login maps to username@connecthub.example.com in app.js. Do not change this mapping without checking migrated accounts.
- 
-## Required before integration
-1. Verify synthetic JWT signature handling through Hasura and deny cross-account access. Confirm refresh/logout behavior.
-2. Restore maintenance, account approval, friend visibility, archive and expiry checks before exposing messaging. The existing app calls pack_aurora_status and pack_friend50.
-3. Define GraphQL permissions and explicit RPC replacements; Supabase .from(), .rpc(), .channel() and storage APIs are not interchangeable with Nhost.
-4. Implement messaging and call signaling against approved APIs; test realtime reconnect and device compatibility.
-5. Restore private attachment ownership/access, notification workers and scheduled jobs.
-6. Test staging with synthetic accounts, final sync, rollback plan and explicit cutover approval.
- 
-No existing account should be enabled for this preview. Do not commit tokens, database backups, credentials or private records.
+# The Pack staging client
+
+This branch leaves normal login, media and production writes on Supabase. Do not publish it as a replacement for the live site.
+
+Open `nhost-preview.html` from a permitted GitHub Pages origin to test anonymous access denial on the eight private preview routes and the paired chat route. The page asks for no credentials. The JavaScript client can sign in only synthetic migration accounts. The private runner must independently bind the access token and pair two accounts. The browser cannot specify the sender or peer. Server access expires after a few minutes.
+
+Use `PackNhostStaging.createClient()` once per synthetic account. The client supports status, list, send, edit, acknowledge, remove, a synthetic offer, incoming offer lookup and signout. Reads coalesce while in flight. An aborted send has an uncertain outcome. Reconcile with the list before retrying and retain the original request UUID. There is no automatic retry. Signing out clears memory and aborts in-flight work. No credentials are persisted in browser storage.
+
+The main interface still needs a complete production gateway, approved session lifecycle, private attachments, realtime subscriptions, notification services, devices, recovery and feature parity. Browser fixtures do not establish physical device support or TURN connectivity. See the private migration repository for current verification results.

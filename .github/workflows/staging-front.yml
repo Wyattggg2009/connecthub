@@ -1,0 +1,29 @@
+name: The Pack staging client
+on:
+  push:
+    branches: [nhost-migration]
+    paths: ['*.js','*.html','tests/**','.github/workflows/staging-front.yml']
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check app.js && node --test tests/*.test.cjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Local synthetic WebRTC media
+        run: node tests/genesis_media.cjs
+      - name: Console and constrained browser checks
+        run: node tests/console_browser.cjs && node tests/horizon_browser.cjs
+      - name: Screen sharing
+        run: node tests/pack-screen-share.cjs
+      - name: Flip phone, group calls and opposite UI
+        run: node tests/flip-access.cjs && node tests/pack-live-group-browser.cjs && node tests/pack-opposite-browser.cjs
