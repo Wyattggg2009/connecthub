@@ -149,6 +149,35 @@ const id = n => '10000000-0000-4000-8000-00000000000'+n;
  await actor(2);
  assert.equal((await status()).allowed,true);
  assert.equal((await status()).locked,false);
+ // Exercise the real lock migration through an invoker wrapper and fixture-only RLS.
+ const lockMessage = fs.readFileSync(path.join(migrations,fs.readdirSync(migrations).find(s=>s.endsWith('_pack_member_lock_message.sql'))),'utf8');
+ await run(`reset role;
+ grant usage on schema auth to authenticated;
+ create function public.pack_member_maintenance(p_action text,p_confirmation text default null)
+ returns jsonb language sql set search_path='' as $select ch_internal.member_maintenance(p_action,p_confirmation)$;
+ grant execute on function public.pack_member_maintenance(text,text) to authenticated;
+ create table public.ch_messages (sender uuid not null default auth.uid(), recipient uuid not null, body text not null);
+ alter table public.ch_messages enable row level security;
+ grant insert on public.ch_messages to authenticated;
+ create policy own_message on public.ch_messages for insert to authenticated
+ with check (sender=auth.uid() and recipient='${id(1)}' and pack_aurora_gate.allowed());
+ ${lockMessage}`);
+ const sendLock=(to,body='Talk later!')=>one("public.pack_member_lock_message('"+id(to)+"','"+body+"','LOCK PACK')");
+ const countMessages=async()=>{await run('reset role');return one('(select count(*)::int from public.ch_messages)')};
+ await actor(3);
+ await assert.rejects(sendLock(1)); // Member has no personal-lock grant.
+ assert.equal(await countMessages(),0);
+ await actor(2);
+ await assert.rejects(sendLock(3)); // Existing message RLS disallows recipient.
+ assert.equal((await status()).account_locked,false);
+ assert.equal(await countMessages(),0);
+ await actor(2);
+ assert.equal((await sendLock(1)).message_sent,true);
+ assert.equal((await status()).account_locked,true);
+ await assert.rejects(sendLock(1));
+ assert.equal(await countMessages(),1);
+ assert.equal(await one('(select sender::text from public.ch_messages)'),id(2));
+ assert.equal(await one('(select body from public.ch_messages)'),'[Automatic lock message] Talk later!');
  await db.close();
  console.log('PASS maintenance history, delegation, denial, reopening, session revocation, pagination and immutability');
 })().catch(e=>{console.error(e.message,e.position,e.where,e.query?.slice(e.position-50,Number(e.position)+70));process.exitCode=1});

@@ -6,10 +6,53 @@
   const feedback = document.getElementById('personalLockStatus');
   if (!area || !button || !dialog || !feedback) return;
 
+  // A notification is always a deliberate choice made by the account holder.
+  const share = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = 'Optional lock message';
+  const details = document.createElement('p');
+  details.textContent = 'Send one message to a contact when you lock this account. Leave the recipient blank to lock privately.';
+  const recipientLabel = document.createElement('label');
+  recipientLabel.textContent = 'Send to';
+  const recipient = document.createElement('select');
+  recipientLabel.append(recipient);
+  const noteLabel = document.createElement('label');
+  noteLabel.textContent = 'Message';
+  const note = document.createElement('textarea');
+  note.rows = 2;
+  note.maxLength = 500;
+  note.placeholder = 'I’m locking my Pack. Talk to you later!';
+  noteLabel.append(note);
+  share.append(legend, details, recipientLabel, noteLabel);
+  button.before(share);
   let generation = 0, actor = null, pending = null, busy = false;
+  function resetChoice() {
+    recipient.replaceChildren(new Option('Nobody — lock privately', ''));
+    note.value = '';
+    note.disabled = true;
+  }
+  resetChoice();
+  recipient.onchange = () => {
+    note.disabled = !recipient.value;
+    if (recipient.value && !note.value) note.value = 'I’m locking my Pack. Talk to you later!';
+    if (!recipient.value) note.value = '';
+  };
+  function refreshChoices() {
+    const previous = recipient.value;
+    const options = typeof contacts !== 'undefined' && Array.isArray(contacts) ? contacts : [];
+    recipient.replaceChildren(new Option('Nobody — lock privately', ''));
+    for (const contact of options) {
+      if (!contact?.id || contact.id === actor) continue;
+      recipient.add(new Option(contact.display_name || 'Contact', contact.id));
+    }
+    if (Array.from(recipient.options).some(option => option.value === previous)) recipient.value = previous;
+    else { recipient.value = ''; note.value = ''; }
+    note.disabled = !recipient.value;
+  }
   const currentUser = () => typeof user !== 'undefined' ? user?.id : null;
   function conceal() {
     actor = null;
+    resetChoice();
     area.hidden = true;
     button.disabled = true;
   }
@@ -36,6 +79,8 @@
       }
       actor = id;
       area.hidden = false;
+      refreshChoices();
+      recipient.disabled = false;
       button.disabled = false;
     } catch (_) {
       if (isCurrent()) conceal();
@@ -58,17 +103,31 @@
 
   button.onclick = async () => {
     const id = currentUser();
-    if (busy || area.hidden || !dialog.open || button.disabled || !id || id !== actor ||
-        !confirm('Lock only your account? You will need the site owner to unlock it.')) return;
+    if (busy || area.hidden || !dialog.open || button.disabled || !id || id !== actor) return;
+    const target = recipient.value;
+    const body = note.value.trim();
+    if (target && !body) {
+      feedback.textContent = 'Enter a message or choose Nobody to lock privately.';
+      return;
+    }
+    const selectedName = recipient.selectedOptions[0]?.textContent || 'your contact';
+    const warning = target
+      ? 'Send this message to ' + selectedName + ' and lock only your account? You will need the site owner to unlock it.\n\n' + body
+      : 'Lock only your account without sending a message? You will need the site owner to unlock it.';
+    if (!confirm(warning)) return;
     generation++;
     pending = null;
     busy = true;
     button.disabled = true;
+    recipient.disabled = true;
+    note.disabled = true;
     feedback.textContent = '';
     let leaving = false;
     try {
-      const result = await db.rpc('pack_member_maintenance', { p_action: 'lock', p_confirmation: 'LOCK PACK' });
-      if (result.error || result.data?.scope !== 'account' || result.data.locked !== true) throw Error();
+      const result = target
+        ? await db.rpc('pack_member_lock_message', { p_recipient: target, p_message: body, p_confirmation: 'LOCK PACK' })
+        : await db.rpc('pack_member_maintenance', { p_action: 'lock', p_confirmation: 'LOCK PACK' });
+      if (result.error || result.data?.scope !== 'account' || result.data.locked !== true || (target && result.data.message_sent !== true)) throw Error();
       if (currentUser() !== id) return;
       leaving = true;
       conceal();
@@ -76,7 +135,9 @@
       location.reload();
     } catch (_) {
       if (currentUser() === id && dialog.open) {
-        feedback.textContent = 'Could not verify the lock. The Pack will check your account again.';
+        feedback.textContent = target
+          ? 'Could not confirm the message and lock. Check your account before retrying, or choose Nobody to lock privately.'
+          : 'Could not verify the lock. The Pack will check your account again.';
       }
     } finally {
       if (!leaving) {
