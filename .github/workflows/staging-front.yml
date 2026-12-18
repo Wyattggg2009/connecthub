@@ -27,3 +27,5 @@ jobs:
         run: node tests/pack-screen-share.cjs
       - name: Flip phone, group calls and opposite UI
         run: node tests/flip-access.cjs && node tests/pack-live-group-browser.cjs && node tests/pack-opposite-browser.cjs
+      - name: Owner history and account-only controls at three viewport widths
+        run: node tests/maintenance-history-browser.cjs && node tests/personal-maintenance-browser.cjs
