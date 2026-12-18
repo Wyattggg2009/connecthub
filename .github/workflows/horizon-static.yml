@@ -31,6 +31,12 @@ jobs:
           node --test tests/harbor-appearance.test.cjs tests/pack-unified-inbox.cjs
           node --test tests/genesis_push_session.test.cjs tests/genesis_worker.test.cjs tests/pack-tab-badge.test.cjs tests/pack_push_diagnostics.test.cjs
           node tests/pack-browser-recovery.cjs
+      - name: Test optional account lock message
+        run: node --test tests/personal-lock-message.test.cjs
+      - name: Verify lock and message transaction on a disposable database
+        run: |
+          npm install --no-save --no-package-lock @electric-sql/pglite
+          node tests/maintenance-history.cjs
       - name: Verify Genesis release safeguards (candidate only)
         if: github.ref == 'refs/heads/project-genesis-2.0'
         run: node --test tests/genesis_release_safety.test.cjs tests/genesis_release_audit.test.cjs tests/genesis_tree_audit.test.cjs
