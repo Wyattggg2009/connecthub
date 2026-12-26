@@ -31,8 +31,7 @@ function build(){
  if(sideSearch){original.searchPlaceholder=sideSearch.placeholder;original.searchLabel=sideSearch.getAttribute('aria-label')||original.searchLabel}
  if(message)original.messagePlaceholder=message.placeholder;
  if(send)original.sendLabel=send.textContent;
- original.presence=$('peerPresence')?.textContent||original.presence;
-
+ 
  toggleSide=makeButton('✉ Mail mode','Turn the email-style view on or off for this conversation','packNostalgiaToggle packNostalgiaSideToggle',toggle);
  sideTitle.append(toggleSide);
  toggleChat=makeButton('✉','Toggle Nostalgia Mode','packNostalgiaToggle packNostalgiaChatToggle',toggle);
@@ -166,13 +165,12 @@ function paint(){
  if(toggleChat){toggleChat.disabled=!id;toggleChat.setAttribute('aria-pressed',String(enabled));toggleChat.textContent='✉';toggleChat.title=enabled?'Turn Mail mode off':'Turn Mail mode on'}
  if(thread)thread.hidden=!enabled;
  if(compose)compose.hidden=!enabled;
- var message=$('message'),send=$('messageForm')?.querySelector('.genesisSendLabel'),presence=$('peerPresence');
+ var message=$('message'),send=$('messageForm')?.querySelector('.genesisSendLabel');
  var sideHeading=doc.querySelector('.ngContactTitle h1'),sideSearch=$('search');
  if(sideHeading)setText(sideHeading,enabled?'Mail':original.sideTitle);
  if(sideSearch){sideSearch.placeholder=enabled?'Search mail':original.searchPlaceholder;sideSearch.setAttribute('aria-label',enabled?'Search mail':original.searchLabel)}
  if(message)message.placeholder=enabled?'Write your message…':original.messagePlaceholder;
  if(send)setText(send,enabled?'Send':original.sendLabel);
- if(presence)setText(presence,enabled?'Email conversation · Private between you two':original.presence);
  if(enabled){
   var me=myName(),other=peerName();
   setText(fromLine,'From: '+me);setText(toLine,'To: '+other);
