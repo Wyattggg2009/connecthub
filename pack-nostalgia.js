@@ -149,17 +149,10 @@ function decorateMessages(){
    sender.append(avatar,names);
    var actions=make('div',undefined,'packMailMessageDetails');
    var time=make('time','');
-   var detailsToggle=makeButton('Show details','Show full email headers','packMailDetailsToggle',function(){
-    var disclosure=row.querySelector('.packMailExpandedDetails');
-    if(!disclosure)return;
-    disclosure.open=!disclosure.open;
-    this.textContent=disclosure.open?'Hide details':'Show details';
-    this.setAttribute('aria-expanded',String(disclosure.open));
-   });
    var reply=makeButton('Reply','Write a reply to this conversation','packMailReply',function(){
     $('message')?.focus();$('message')?.scrollIntoView({block:'nearest',behavior:'smooth'});
    });
-   actions.append(time,detailsToggle,reply);head.append(sender,actions);row.insertBefore(head,row.firstChild);
+   actions.append(time,reply);head.append(sender,actions);row.insertBefore(head,row.firstChild);
 
    var disclosure=make('details',undefined,'packMailExpandedDetails');
    var summary=make('summary','Show details');
@@ -169,11 +162,6 @@ function decorateMessages(){
    addDetailRow(list,'Date',formatMailDate(rawDate));
    addDetailRow(list,'Subject',index===0?'Our first hello':'Re: Our first hello');
    disclosure.append(summary,list,make('p','This is a private Pack message, displayed in email format.','packMailHeaderNote'));
-   var syncToggle=function(){
-    var button=head.querySelector('.packMailDetailsToggle');
-    if(button){button.textContent=disclosure.open?'Hide details':'Show details';button.setAttribute('aria-expanded',String(disclosure.open))}
-   };
-   disclosure.addEventListener('toggle',syncToggle);
    var body=row.querySelector('.bubble');
    if(body)body.before(disclosure);else head.after(disclosure);
   }
