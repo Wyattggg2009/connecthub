@@ -4,7 +4,7 @@
  flex:0 0 auto;min-width:36px;min-height:36px;padding:5px 9px;
  border:1px solid var(--harbor-rule,#cfc3ae);border-radius:9px;
  background:var(--harbor-white,#fffdf6);color:var(--harbor-ink,#243c43);
- font:700 12px/1.2 inherit;cursor:pointer
+ font:700 12px/1.2 system-ui,sans-serif;cursor:pointer
 }
 .packNostalgiaToggle[aria-pressed=true]{background:#dce7d9;border-color:#9eae98;color:#253e35}
 .packNostalgiaToggle:disabled{opacity:.45;cursor:not-allowed}
