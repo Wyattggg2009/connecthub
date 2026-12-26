@@ -57,8 +57,8 @@ function build(){
  var meta=make('div',undefined,'packMailThreadMeta');
  var metaIcon=make('span','✉','packMailMetaIcon');
  var metaText=make('div',undefined,'packMailMetaText');
- fromLine=make('strong','From: '+myName());
- toLine=make('span','To: '+peerName());
+ fromLine=make('strong','Between: '+myName()+' and '+peerName());
+ toLine=make('span','Shared private Pack thread');
  metaText.append(fromLine,toLine);
  meta.append(metaIcon,metaText,make('span','Private thread','packMailPrivate'));
 
@@ -215,7 +215,7 @@ function paint(){
  if(send)setText(send,enabled?'Send':original.sendLabel);
  if(enabled){
   var me=myName(),other=peerName();
-  setText(fromLine,'From: '+me);setText(toLine,'To: '+other);
+  setText(fromLine,'Between: '+me+' and '+other);setText(toLine,'Shared private Pack thread');
   setText(composeFrom,me);setText(composeTo,other);setText(composeSubject,'Re: Our first hello');
   applyFilter(filters[id]||'all');decorateMessages();
  }else if($('messages'))delete $('messages').dataset.packNostalgiaFilter;
