@@ -255,11 +255,6 @@
 
 /* Expandable, message-by-message email headers. */
 #app.packNostalgiaMode .packMailMessageDetails{flex-wrap:wrap;justify-content:flex-end}
-#app.packNostalgiaMode .packMailDetailsToggle{
- min-height:28px;padding:5px 8px;border:1px solid #e0e5e8;border-radius:6px;
- background:#fff;color:#5d6c76;font:600 10px/1.2 system-ui,sans-serif;cursor:pointer
-}
-#app.packNostalgiaMode .packMailDetailsToggle:hover{background:#f2f6f4;border-color:#bfd2c5}
 #app.packNostalgiaMode .packMailExpandedDetails{
  margin:0;padding:0 17px 10px;border-bottom:1px solid #edf0f2;background:#fbfcfd;color:#33424b
 }
@@ -278,6 +273,5 @@
 #app.packNostalgiaMode .packMailExpandedDetails[open] summary{color:#356c56}
 @media(max-width:620px){
  #app.packNostalgiaMode .packMailMessageDetails{gap:5px}
- #app.packNostalgiaMode .packMailDetailsToggle{font-size:9px;padding:4px 6px}
  #app.packNostalgiaMode .packMailDetailRow{grid-template-columns:54px minmax(0,1fr);gap:7px}
 }
