@@ -1,0 +1,121 @@
+/* Nostalgia Mode — warm paper, correspondence cards, and a quiet vintage mailbox. */
+#packNostalgiaThread[hidden],#packNostalgiaCompose[hidden]{display:none!important}
+.packNostalgiaToggle{
+ flex:0 0 auto;min-width:36px;min-height:36px;padding:5px 9px;
+ border:1px solid var(--harbor-rule,#cfc3ae);border-radius:9px;
+ background:var(--harbor-white,#fffdf6);color:var(--harbor-ink,#243c43);
+ font:700 12px/1.2 inherit;cursor:pointer
+}
+.packNostalgiaToggle[aria-pressed=true]{background:#dce7d9;border-color:#9eae98;color:#253e35}
+.packNostalgiaToggle:disabled{opacity:.45;cursor:not-allowed}
+.packNostalgiaSideToggle{margin-left:auto;white-space:nowrap}
+.packNostalgiaChatToggle{font-size:17px;min-width:38px;padding:4px}
+#packNostalgiaThread{
+ display:flex;flex-direction:column;gap:9px;padding:13px 17px;
+ background:#f4eee1;color:#34464a;border-bottom:1px solid #d8cbb5;
+}
+.packNostalgiaTopline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.packNostalgiaTopline strong{font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.16em;color:#8e5f43}
+.packNostalgiaTopline span{font:700 9px/1.2 system-ui,sans-serif;letter-spacing:.12em;color:#7c8178}
+.packNostalgiaSubject{display:flex;flex-direction:column;gap:2px}
+.packNostalgiaSubject span{font:700 9px/1.2 system-ui,sans-serif;letter-spacing:.13em;color:#8b8171}
+.packNostalgiaSubject strong{font:700 clamp(19px,2.8vw,25px)/1.15 Georgia,serif;color:#283f43}
+.packNostalgiaPeople{display:flex;flex-wrap:wrap;gap:5px 17px;font:12px/1.4 system-ui,sans-serif;color:#5c6864}
+.packNostalgiaFolders{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
+.packNostalgiaFolders button{
+ border:1px solid #d5c8b4;border-radius:999px;background:#fbf8f0;color:#465954;
+ padding:6px 12px;min-height:31px;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer
+}
+.packNostalgiaFolders button[aria-pressed=true]{background:#dce7d9;border-color:#aab9a2;color:#29483c}
+.packNostalgiaNote{margin:0;color:#7c8178;font:italic 12px/1.35 Georgia,serif}
+#app.packNostalgiaMode{--pn-paper:#f4eee1;--pn-white:#fffdf7;--pn-ink:#2d4244;--pn-muted:#697873;--pn-line:#d9cebc;--pn-sent:#edf3e9}
+#app.packNostalgiaMode #chat{background:var(--pn-paper);color:var(--pn-ink)}
+#app.packNostalgiaMode #chat>header{
+ background:#eae2d4!important;color:var(--pn-ink)!important;border-bottom:1px solid var(--pn-line)!important
+}
+#app.packNostalgiaMode #chat>header :is(strong,small){color:var(--pn-ink)!important}
+#app.packNostalgiaMode #chat>header #peerAvatar{background:#dce7d9!important;color:#365344!important}
+#app.packNostalgiaMode #genesisChatTools{background:#eee7d9;color:#4a5b55;border-color:var(--pn-line)}
+#app.packNostalgiaMode #genesisChatTools summary{color:#53645c}
+#app.packNostalgiaMode #messageHistory{background:#eee7d9;color:#53645c;border-color:var(--pn-line)}
+#app.packNostalgiaMode #messages{
+ background-color:#f7f3e9!important;
+ background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(156,137,111,.055) 32px 33px)!important;
+ padding:clamp(10px,2.5vw,22px);gap:11px;align-items:stretch
+}
+#app.packNostalgiaMode #messages .ngDate{
+ align-self:center;padding:5px 12px;border:1px solid #ded4c2;border-radius:999px;
+ background:#f4eee1;color:#7a8177;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.05em
+}
+#app.packNostalgiaMode #messages .bubbleRow{
+ display:flex;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ width:min(850px,96%);max-width:850px;margin:0 auto!important;padding:13px 15px 9px;
+ border:1px solid #ded4c2;border-radius:11px;background:var(--pn-white)!important;
+ box-shadow:0 2px 8px rgba(75,60,42,.06);color:var(--pn-ink)
+}
+#app.packNostalgiaMode #messages .bubbleRow.mine{
+ margin-left:auto!important;margin-right:0!important;background:var(--pn-sent)!important;
+ border-left:4px solid #9fb49b;border-color:#d4dfd0 #d4dfd0 #d4dfd0 #9fb49b
+}
+#app.packNostalgiaMode .packNostalgiaMailHead{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;
+ padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e8e0d3;
+ color:#778078;font:11px/1.3 system-ui,sans-serif
+}
+#app.packNostalgiaMode .packNostalgiaMailHead :is(.packNostalgiaFrom,.packNostalgiaTo){display:flex;gap:5px;min-width:0}
+#app.packNostalgiaMode .packNostalgiaMailHead strong{font-weight:750;color:#344c48;overflow-wrap:anywhere}
+#app.packNostalgiaMode #messages .bubble{
+ align-self:stretch;max-width:none!important;width:100%;box-sizing:border-box;
+ border:0!important;border-radius:0!important;padding:2px 0!important;margin:0!important;
+ background:transparent!important;color:#2f4140!important;
+ box-shadow:none!important;font:15px/1.58 Georgia,'Times New Roman',serif!important;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+#app.packNostalgiaMode #messages .stamp{
+ align-self:flex-end;margin-top:8px;color:#7b837a!important;font:10px/1.3 system-ui,sans-serif
+}
+#app.packNostalgiaMode #messages[data-pack-nostalgia-filter=received] .bubbleRow.mine{display:none!important}
+#app.packNostalgiaMode #messages[data-pack-nostalgia-filter=sent] .bubbleRow:not(.mine){display:none!important}
+#app.packNostalgiaMode #packNostalgiaCompose{
+ display:flex;align-items:center;gap:8px;padding:8px 13px 3px;
+ background:#f4eee1;color:#66746c;font:italic 12px/1.35 Georgia,serif
+}
+#app.packNostalgiaMode .packNostalgiaComposeIcon{
+ display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+ background:#dce7d9;color:#49664f;font:700 15px/1 system-ui,sans-serif
+}
+#app.packNostalgiaMode #messageForm{
+ background:#eee7d9!important;border:1px solid #d9cebc!important;border-radius:12px;
+ padding:8px!important;gap:6px
+}
+#app.packNostalgiaMode #messageForm textarea{
+ background:#fffdf7!important;color:#2f4140!important;border:1px solid #d8cebd!important;
+ border-radius:9px!important;font:15px/1.5 Georgia,serif!important
+}
+#app.packNostalgiaMode #messageForm button.primary{
+ background:#526f5b!important;color:#fffdf7!important;border-color:#526f5b!important;border-radius:9px!important
+}
+#app.packNostalgiaMode #messageForm .genesisSendLabel{font-size:12px}
+#app.packNostalgiaMode #messageForm button.primary>span[aria-hidden=true]{display:none}
+#app.packNostalgiaMode :is(.packComposeOptions,#replyBar,#attachmentBar,#typingLine,#ngDraftNotice){
+ border-color:#d9cebc!important
+}
+#app.packNostalgiaMode #contacts .genesisContact{
+ background:#fffdf7!important;color:#344c48!important;border-color:#ded4c2!important
+}
+#app.packNostalgiaMode #contacts .genesisContact.selected{
+ background:#e2ebde!important;border-color:#9fb49b!important
+}
+#app.packNostalgiaMode #contacts .genesisContact :is(strong,small,.genesisContactName){color:#344c48!important}
+@media(max-width:720px){
+ .packNostalgiaSideToggle{font-size:10px;min-height:32px;padding:4px 7px}
+ .packNostalgiaChatToggle{min-width:32px;min-height:32px;padding:3px}
+ #packNostalgiaThread{padding:10px 12px;gap:7px}
+ #app.packNostalgiaMode #messages{padding:9px;gap:8px}
+ #app.packNostalgiaMode #messages .bubbleRow{width:100%;padding:11px 11px 8px}
+ #app.packNostalgiaMode .packNostalgiaMailHead{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app.packNostalgiaMode #messages .bubbleRow{animation:packLetterArrive .18s ease-out}
+ @keyframes packLetterArrive{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
