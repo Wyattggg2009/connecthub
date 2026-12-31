@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'..','pack-call-stability.js'),'utf8');
+function extract(name){const start=source.indexOf('function '+name+'(');assert.notEqual(start,-1);let depth=0,end=-1;for(let i=source.indexOf('{',start);i<source.length;i++){if(source[i]==='{')depth++;else if(source[i]==='}'&&--depth===0){end=i+1;break}}assert.ok(end>start);return source.slice(start,end)}
+const pattern=new Function(extract('stablePatternInsight')+';return stablePatternInsight;')();
+const profile=new Function(extract('stableSelfHealingProfile')+';return stableSelfHealingProfile;')();
+const now=Date.now();
+assert.equal(profile([],false).mode,'auto');
+assert.equal(profile([],false).audioBitrate,64000);
+assert.equal(profile([],true).mode,'low');
+assert.equal(profile([],true).audioBitrate,32000);
+const network=[1,2,3].map(()=>({time:now,event:'Connection interrupted'}));
+assert.equal(profile(network,false).mode,'low');
+assert.equal(profile(network,false).audioBitrate,32000);
+const device=[1,2].map(()=>({time:now,event:'Connection interrupted',detail:'Camera disconnected'}));
+assert.equal(profile(device,false).mode,'auto');
+assert.equal(profile(device,false).audioBitrate,64000);
+const watch=[1,2].map(()=>({time:now,event:'Recovery attempt'}));
+assert.equal(profile(watch,false).mode,'auto');
+assert.equal(profile(watch,false).audioBitrate,48000);
+console.log('Nova self-healing profile tests passed');
