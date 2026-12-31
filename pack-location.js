@@ -37,11 +37,12 @@ function locShowOnPackMap(id){
  if(!s||![...s.options].some(o=>o.value===id))throw Error("That shared location is no longer available.");
  s.value=id;loc$('locMapPanel').scrollIntoView?.({behavior:"smooth",block:"nearest"});return locMapLoad();
 }
-function locOpenGoogleMaps(row,button){
- if(!confirm("Open this shared location in Google Maps? Its coordinates will be sent to Google."))return;
- const link=locNode("a","Continue to Google Maps","locExternalLink");
+function locGoogleMapsLink(row){
+ const link=locNode("a","Open in Google Maps","locExternalLink");
  link.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(row.latitude+","+row.longitude);
- link.target="_blank";link.rel="noopener noreferrer";button.replaceWith(link);
+ link.target="_blank";link.rel="noopener noreferrer";
+ link.addEventListener("click",event=>{if(!confirm("Open this shared location in Google Maps? Its coordinates will be sent to Google."))event.preventDefault()});
+ return link;
 }
 function locRender(){
  locIndicator();locMapSync();if(!loc$("locDialog").open)return;
@@ -63,7 +64,7 @@ function locRender(){
    if(!out){
     card.append(locNode("p","Reported accuracy: about "+Math.max(1,Math.round(Number(r.accuracy_m)||0))+" m","locAccuracy"));
     const map=locButton("Show on map",()=>locShowOnPackMap(r.id));map.className="primary";actions.append(map);
-    let external;external=locButton("Open in Google Maps",()=>locOpenGoogleMaps(r,external));actions.append(external);
+    actions.append(locGoogleMapsLink(r));
    }else actions.append(locButton("Stop sharing",async()=>{if(confirm("Stop sharing your location with "+locName(who)+"?"))await locRevoke(r.id)}));
    card.append(actions);wrap.append(card);
   }
