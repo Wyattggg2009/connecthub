@@ -62,7 +62,7 @@ nova_engine=(root/"pack-nova-engine.js").read_text(encoding="utf-8")
 messages=(root/"extras.js").read_text(encoding="utf-8")
 realtime=(root/"app.js").read_text(encoding="utf-8")
 calls=(root/"pack-call-stability.js").read_text(encoding="utf-8")
-assert "pack-nova-engine.js" in pages["index.html"].refs, "Nova reliability engine is not loaded by the main app"
+assert any(urlsplit(ref).path == "pack-nova-engine.js" for ref in pages["index.html"].refs), "Nova reliability engine is not loaded by the main app"
 for token in ["connectionInfo", "isTransient", "async function retry", "setRealtime"]:
     assert token in nova_engine, f"Nova network helper missing: {token}"
 for token in ["id:messageId", "eq('id',messageId).maybeSingle()", "Nova is retrying your message", "upsert:false"]:
