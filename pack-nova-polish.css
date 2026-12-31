@@ -149,3 +149,88 @@ html[data-harbor-site] body #welcome>.adminLink{text-align:center;color:#7d8ba0;
  html[data-harbor-site] body #genesisWelcome .genesisActions button{font-size:11px;padding-inline:7px}
  html[data-harbor-site] body #welcome>.ngWelcomeStats>button{min-height:57px}
 }
+
+/* Nova shared surfaces: friend requests, location sharing, profile and groups. */
+html[data-harbor-site] body #friend50Panel:not([hidden]){
+ background:#f4f7fc!important;color:#172338!important;padding:clamp(12px,3vw,28px)!important;
+}
+html[data-harbor-site] body #friend50Panel>div{
+ max-width:620px!important;padding:clamp(18px,3vw,28px)!important;
+ border:1px solid #e5ecf5!important;border-radius:22px!important;
+ background:#fff!important;color:#172338!important;
+ box-shadow:0 24px 70px #1d35551f!important;
+}
+html[data-harbor-site] body #friend50Panel h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.055em;font-weight:800;margin:10px 0}
+html[data-harbor-site] body #friend50Panel p{color:#718096;line-height:1.55}
+html[data-harbor-site] body #friend50Form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin:20px 0 12px}
+html[data-harbor-site] body #friend50Form label{display:grid;gap:7px;color:#52627a;font-size:13px;font-weight:700}
+html[data-harbor-site] body #friend50Panel input{min-height:46px;border:1px solid #e1e8f1;border-radius:12px;background:#f7f9fc;padding:10px 13px;color:#172338}
+html[data-harbor-site] body #friend50Panel button{min-height:42px;border:1px solid #e2eaf4;border-radius:12px;background:#f6f8fb;color:#40516a;font-weight:700;padding:9px 13px}
+html[data-harbor-site] body #friend50Form button{background:#1769f5;color:#fff;border-color:#1769f5}
+html[data-harbor-site] body #friend50Refresh{margin:5px 0 12px}
+html[data-harbor-site] body #friend50List section{margin:9px 0;padding:14px;border:1px solid #e6edf6;border-radius:15px;background:#f9fbfe;color:#25344b}
+html[data-harbor-site] body #friend50Status{font-size:13px;color:#64748b}
+html[data-harbor-site] body #locDialog{
+ width:min(760px,calc(100vw - 24px));max-width:760px;max-height:min(90dvh,900px);
+ padding:clamp(16px,3vw,26px)!important;border:1px solid #e5ecf5!important;
+ border-radius:23px!important;background:#f7f9fc!important;color:#172338!important;
+ box-shadow:0 24px 80px #152b4b38!important;
+}
+html[data-harbor-site] body #locDialog::backdrop{background:#15233880;backdrop-filter:blur(5px)}
+html[data-harbor-site] body #locDialog .locDialogTop{align-items:center;border-bottom:1px solid #e7edf5;padding-bottom:15px}
+html[data-harbor-site] body #locDialog .locEyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#1769f5}
+html[data-harbor-site] body #locDialog h2{font-size:25px;letter-spacing:-.05em;font-weight:800;color:#172338}
+html[data-harbor-site] body #locDialog .locIntro{color:#718096;line-height:1.55}
+html[data-harbor-site] body #locDialog :is(.locSharePanel,.locControlPanel,.locMapPanel,.locSection){
+ border:1px solid #e5ecf5!important;border-radius:17px!important;background:#fff!important;color:#25344b!important;
+ box-shadow:0 4px 16px #1b355009;
+}
+html[data-harbor-site] body #locDialog .locPanelHeading{display:flex;gap:12px;align-items:center}
+html[data-harbor-site] body #locDialog .locPanelIcon{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#edf4ff;color:#1769f5;font-size:22px}
+html[data-harbor-site] body #locDialog :is(h3,strong){color:#243249}
+html[data-harbor-site] body #locDialog p,html[data-harbor-site] body #locDialog small{color:#7b899d}
+html[data-harbor-site] body #locDialog label{color:#53637a;font-weight:650}
+html[data-harbor-site] body #locDialog :is(input:not([type=checkbox]),select){min-height:43px;border:1px solid #e1e8f1;border-radius:11px;background:#f7f9fc;color:#243249;padding:9px 11px}
+html[data-harbor-site] body #locDialog button{min-height:41px;border-radius:11px;border:1px solid #e2eaf4;background:#f6f8fb;color:#465771;font-weight:700;padding:9px 12px}
+html[data-harbor-site] body #locDialog button.primary{background:#1769f5;color:#fff;border-color:#1769f5}
+html[data-harbor-site] body #locDialog button.danger{background:#fff1f1;color:#b42332;border-color:#f5d5d8}
+html[data-harbor-site] body #locDialog .locCard{border:1px solid #e7edf5;border-radius:15px;background:#fbfcfe;padding:13px}
+html[data-harbor-site] body #locDialog .locAvatar{background:#eaf2ff;color:#1769f5;border-radius:50%;font-weight:800}
+html[data-harbor-site] body #locDialog .locModePill.isLive{background:#e8f8ef;color:#17834c}
+html[data-harbor-site] body #locDialog .locStatus{border-radius:12px;background:#edf4ff;color:#365d9c;padding:10px 12px}
+html[data-harbor-site] body #genesisProfile{
+ width:min(560px,calc(100vw - 24px));max-width:560px;max-height:90dvh;
+ padding:20px!important;border:1px solid #e5ecf5!important;border-radius:22px!important;
+ background:#fff!important;color:#172338!important;box-shadow:0 24px 80px #152b4b38!important;
+}
+html[data-harbor-site] body #genesisProfile .genesisProfileBanner{border-radius:16px;min-height:100px}
+html[data-harbor-site] body #genesisProfile .genesisProfileIdentity .avatar{width:68px;height:68px;border:4px solid #fff;box-shadow:0 3px 14px #1b35501c}
+html[data-harbor-site] body #genesisProfile .genesisGuideCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-harbor-site] body #genesisProfile .genesisGuideCards button{min-height:45px;border:1px solid #e5ecf5;border-radius:12px;background:#f8faff;color:#40516a;font-weight:650}
+html[data-harbor-site] body #genesisProfile :is(input,textarea,select){width:100%;min-height:42px;border:1px solid #e1e8f1;border-radius:11px;background:#f8fafd;color:#243249;padding:10px}
+html[data-harbor-group] body{background:#f5f7fb!important;color:#172338!important}
+html[data-harbor-group] body #groupApp{background:#f5f7fb!important;color:#172338!important}
+html[data-harbor-group] body #groupApp aside{background:#fff!important;border-right:1px solid #e7edf5!important;padding:16px!important}
+html[data-harbor-group] body #groupApp aside h1,html[data-harbor-group] body #groupApp aside h2{color:#172338!important;letter-spacing:-.04em}
+html[data-harbor-group] body #groupApp .groupItem{min-height:64px;border:1px solid transparent;border-radius:14px!important;padding:9px!important;color:#243249!important}
+html[data-harbor-group] body #groupApp .groupItem.active{background:#edf4ff!important;border-color:#dce9ff!important}
+html[data-harbor-group] body #groupApp .groupAvatar{border:0!important;border-radius:14px!important;background:#edf2f8!important}
+html[data-harbor-group] body #groupApp main{background:#fff!important}
+html[data-harbor-group] body #groupChat header{min-height:66px;padding:12px 18px!important;border-bottom:1px solid #e7edf5!important;background:#fff!important}
+html[data-harbor-group] body #groupChat header strong{color:#172338!important}
+html[data-harbor-group] body #groupMessages{background:#f7f9fc!important;padding:20px!important}
+html[data-harbor-group] body #groupMessages .bubble{border:0!important;border-radius:18px 18px 18px 6px!important;background:#e9eef5!important;color:#25344b!important;padding:11px 15px!important}
+html[data-harbor-group] body #groupMessages .mine .bubble{border-radius:18px 18px 6px 18px!important;background:#1769f5!important;color:#fff!important}
+html[data-harbor-group] body #groupSend{background:#fff!important;border-top:1px solid #e7edf5!important;padding:12px 16px!important}
+html[data-harbor-group] body #groupSend textarea{border:1px solid #e7edf5!important;border-radius:15px!important;background:#f5f7fb!important;padding:12px!important}
+html[data-harbor-group] body #groupSend button.primary{background:#1769f5!important;color:#fff!important;border-radius:12px!important}
+html[data-harbor-group] body #groupWelcome{background:radial-gradient(ellipse at 50% 15%,#eaf2ff,transparent 50%),#f7f9fc!important;color:#172338!important}
+html[data-harbor-group] body #groupWelcome h1,html[data-harbor-group] body #groupWelcome h2{color:#172338!important}
+@media(max-width:680px){
+ html[data-harbor-site] body #friend50Form{grid-template-columns:1fr}
+ html[data-harbor-site] body #friend50Form button{width:100%}
+ html[data-harbor-site] body #genesisProfile .genesisGuideCards{grid-template-columns:1fr}
+ html[data-harbor-group] body #groupApp aside{padding:12px!important}
+ html[data-harbor-group] body #groupChat header{padding:8px!important}
+ html[data-harbor-group] body #groupMessages{padding:12px!important}
+}
