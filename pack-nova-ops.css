@@ -59,3 +59,12 @@
 #novaEvolution ol li span{display:block;color:#718096;margin-top:2px;overflow-wrap:anywhere}
 #novaEvolution .nova-evolution-note{margin:14px 0 0;padding-top:12px;border-top:1px solid #e4eaf2;font-size:12px;line-height:1.55;color:#718096}
 @media(max-width:620px){#novaEvolution .nova-evolution-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#novaEvolution .nova-evolution-columns{grid-template-columns:1fr}}
+
+/* Nova 2.0: safe recommendations and local self-check actions. */
+#novaEvolution #novaEvolutionAdvice{display:grid;gap:7px}
+#novaEvolution #novaEvolutionAdvice .nova-issue-row{display:grid;grid-template-columns:minmax(115px,.7fr) minmax(0,1.3fr);align-items:start;gap:10px;padding:10px 0}
+#novaEvolution #novaEvolutionAdvice .nova-issue-row span{color:#64748b;line-height:1.45}
+#novaEvolution #novaSelfCheck,#novaEvolution #novaCopyHealth{min-height:38px;padding:8px 12px;border:1px solid #d7e3f2;border-radius:11px;background:#f4f8ff;color:#164b88;font-weight:750}
+#novaEvolution #novaSelfCheck:hover,#novaEvolution #novaCopyHealth:hover{background:#e8f1ff;border-color:#a9c8f3}
+#novaEvolution #novaSelfCheckStatus{margin:10px 0 0;font-size:12px}
+@media(max-width:620px){#novaEvolution #novaEvolutionAdvice .nova-issue-row{grid-template-columns:1fr;gap:3px}}
