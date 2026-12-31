@@ -56,11 +56,14 @@ async function stableTick(c){
   const r=c.recovery,pc=c.pc,now=Date.now();
   if(navigator.onLine===false){
     r.offlineAt=r.offlineAt||now;
+    stableStatus(c,'Your device is offline. Nova will pause reconnect attempts and resume when the network returns.');
+    callStatus('Waiting for network…');
     return;
   }
   if(r.offlineAt){
     if(r.downAt)r.downAt+=now-Math.max(r.offlineAt,r.downAt);
     r.offlineAt=0;
+    stableStatus(c,'Network detected again. Nova is checking the call and will reconnect if needed.');
   }
   if(r.busy||c.connectedAt&&now<(c.bgAudio?.resumeUntil||0))return;
   if(r.nonce&&now-r.started>18000){
