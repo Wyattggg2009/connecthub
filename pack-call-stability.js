@@ -149,6 +149,26 @@ function stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,online,turnC
  if(local==='srflx'||remote==='srflx')return 'Call is using a direct internet path. Network delay and packet-loss readings show how steady it is.';
  return 'A network path is active. Nova is monitoring its delay, packet loss and available bandwidth.';
 }
+function stableNetworkInsight({online=true,pair=null,localCandidate=null,remoteCandidate=null,outVideo=null,remoteAudio=null,remoteVideo=null,localAudio=null}={}){
+ if(online===false)return {kind:'offline',title:'Device offline',message:'Your device has no network connection. Nova will pause retries until it returns.'};
+ const state=pair?'connected':'no-path';
+ if(!pair)return {kind:'route',title:'Call route unavailable',message:'No active media path is selected. Check whether this network permits real-time calling; Nova cannot identify a specific firewall rule.'};
+ const rtt=pair.currentRoundTripTime,bandwidth=pair.availableOutgoingBitrate;
+ const losses=[remoteAudio?.fractionLost,remoteVideo?.fractionLost].filter(Number.isFinite);
+ const loss=losses.length?Math.max(...losses):null;
+ const jitter=Number.isFinite(localAudio?.jitter)?localAudio.jitter*1000:null;
+ const cpu=outVideo?.qualityLimitationReason==='cpu';
+ const relay=localCandidate?.candidateType==='relay'||remoteCandidate?.candidateType==='relay';
+ if(cpu)return {kind:'device',title:'Device performance is limiting video',message:'The browser reports CPU-limited video encoding. Close heavy tabs or apps, keep the device cool, or lower video quality.'};
+ if(Number.isFinite(loss)&&loss>.08||Number.isFinite(jitter)&&jitter>45||Number.isFinite(rtt)&&rtt>.45)
+  return {kind:'network',title:'Network quality is limiting the call',message:'Delay, packet loss or audio jitter is elevated. Try stronger Wi-Fi, move closer to the router, or pause large downloads.'};
+ if(Number.isFinite(bandwidth)&&bandwidth>0&&bandwidth<350000)
+  return {kind:'network',title:'Limited upload capacity',message:'Available upload capacity is low. Nova is prioritizing voice and reducing video demand.'};
+ if(relay)return {kind:'route',title:'Call is using a relay route',message:'A relay is carrying the call. This can help across restricted networks, but may add delay; it does not by itself mean there is a problem.'};
+ if(localCandidate?.candidateType==='host'&&remoteCandidate?.candidateType==='host')
+  return {kind:'route',title:'Direct local route',message:'The call is using a local-network path. If participants are on separate networks, another route may be needed.'};
+ return {kind:'healthy',title:'Connection looks steady',message:'No strong network or device warning is visible in the current call statistics.'};
+}
 function stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c){
  if(!stableLive(c))return 'Call ended.';
  if(!audio||audio.readyState==='ended')return 'Microphone unavailable. Check your selected microphone in Devices.';
@@ -180,7 +200,7 @@ async function stableDiagnostics(c){
  try{
   const stats=await pc.getStats();
   if(!stableLive(c))return;
-  let pair=null,transport=null,remoteAudio=null,remoteVideo=null,localAudio=null;
+  let pair=null,transport=null,remoteAudio=null,remoteVideo=null,localAudio=null,outVideo=null;
   stats.forEach(x=>{
    if(x.type==='transport'&&x.selectedCandidatePairId)transport=x;
    if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')pair=x;
@@ -189,6 +209,7 @@ async function stableDiagnostics(c){
     else if((x.kind||x.mediaType)==='video')remoteVideo=x;
    }
    if(x.type==='inbound-rtp'&&(x.kind||x.mediaType)==='audio'&&!x.isRemote)localAudio=x;
+   if(x.type==='outbound-rtp'&&(x.kind||x.mediaType)==='video'&&!x.isRemote)outVideo=x;
   });
   if(transport)pair=stats.get(transport.selectedCandidatePairId)||pair;
   hyperSample(c,stats,pair);
@@ -196,11 +217,13 @@ async function stableDiagnostics(c){
   const audio=c.stream?.getAudioTracks()[0];
   const localCandidate=stats.get(pair?.localCandidateId),remoteCandidate=stats.get(pair?.remoteCandidateId);
   const diagnosis=stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,navigator.onLine,c.turnServers);
+  const networkInsight=stableNetworkInsight({online:navigator.onLine,pair,localCandidate,remoteCandidate,outVideo,remoteAudio,remoteVideo,localAudio});
+  if(r.lastNetworkInsight!==networkInsight.kind){r.lastNetworkInsight=networkInsight.kind;stableHistoryRecord('Nova diagnosis',networkInsight.title);}
   const pattern=stablePatternInsight(stableHistoryRead());
   const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=pattern.title+' — '+pattern.message;
   const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
   const technical='Connection: '+(pc.connectionState||pc.iceConnectionState)+' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState);
-  e.textContent=diagnosis+' '+health+' '+technical;const diagnosisText=stable$('callNovaDiagnosisText');if(diagnosisText)diagnosisText.textContent=diagnosis+' '+health;stableDiagnosticCenter(c);
+  e.textContent=diagnosis+' '+health+' '+technical;const diagnosisText=stable$('callNovaDiagnosisText');if(diagnosisText)diagnosisText.textContent=networkInsight.title+'. '+networkInsight.message+' '+diagnosis+' '+health;stableDiagnosticCenter(c);
  }catch{if(stableLive(c))e.textContent='Nova could not read network statistics in this browser. The call may still work normally.'}
  finally{r.diagnosticsBusy=false}
 }
