@@ -27,6 +27,7 @@ const extract = (file, name) => {
 const code=[
 "const $=id=>document.getElementById(id),ng$=$,stable$=$;let call=null,ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
 ...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
+...['stableAudioBitrate','stableNetworkTier'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
 ...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
 ...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenPresentation','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
@@ -183,7 +184,7 @@ const server=http.createServer((req,res)=>{
    media.getUserMedia=originalCapture;
 
    const now=Date.now(),rtc={signalingState:'stable',connectionState:'connected',iceConnectionState:'failed'};
-   call={saved:true,pc:rtc,phase:'recovering',recovery:{downAt:now-2000,requestAt:0}};
+   call={saved:true,pc:rtc,phase:'recovering',recovery:{attempts:0,downAt:now-2000,requestAt:0}};
    const iceFailureDetected=!stableConnected(call);
    let restarts=0,ended=false;
    window.stableRestart=async()=>{restarts++};
@@ -195,9 +196,9 @@ const server=http.createServer((req,res)=>{
    call.recovery.downAt-=180000;
    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
    await stableTick(call);
-   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended};
+   const healthyTier=stableNetworkTier({currentRoundTripTime:.06,availableOutgoingBitrate:12000000},null,null,{jitter:.003,packetsLost:0,packetsReceived:1200});\n   const weakTier=stableNetworkTier({currentRoundTripTime:.7,availableOutgoingBitrate:120000},null,null,{jitter:.08,packetsLost:20,packetsReceived:100});\n   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended,healthyTier,weakTier,weakAudioBitrate:stableAudioBitrate(weakTier)};
  });
- assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true});
+ assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true,healthyTier:'ultra',weakTier:'survival',weakAudioBitrate:24000});
  console.log('GENESIS LOCAL MEDIA '+JSON.stringify({...result,remoteFace:'passed',samsungFallback:'passed',fullscreen:'passed',phoneBar:'passed',recovery:'passed'}));
  await ctx.close();
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.rmSync(directory,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
