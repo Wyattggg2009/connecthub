@@ -17,3 +17,11 @@ function pcWire(){const wrap=fn=>async()=>{try{await fn()}catch(e){notice(e.mess
   if(!stableConnected(c))await stableRestart(c,true);
   else notice('Checked call signaling and playback.');
 })}
+
+/* Nova: preview orientation is local presentation only; never transform outgoing tracks. */
+(()=>{const local=document.getElementById('localVideo'),remote=document.getElementById('remoteVideo'),panel=document.getElementById('callDevices');if(!local||!remote||!panel)return;
+let mirror=false;try{mirror=localStorage.getItem('pack-nova-mirror-preview')==='yes'}catch{}
+const label=document.createElement('label'),toggle=document.createElement('input');toggle.type='checkbox';label.append(toggle,document.createTextNode(' Mirror my preview'));panel.append(label);
+const style=document.createElement('style');style.textContent='#localVideo{scale:1 1!important;transform:scaleX(1)!important}#localVideo[data-nova-mirror="true"]{transform:scaleX(-1)!important}#remoteVideo{scale:1 1!important;transform:scaleX(1)!important}';document.head.append(style);
+function apply(){const t=local.srcObject?.getVideoTracks()[0],f=t?.getSettings?.().facingMode;local.dataset.novaMirror=String(mirror&&f!=='environment'&&!local.closest('[data-pack-screen-sharing="true"]'));toggle.checked=mirror;toggle.disabled=f==='environment';}
+toggle.onchange=()=>{mirror=toggle.checked;try{localStorage.setItem('pack-nova-mirror-preview',mirror?'yes':'no')}catch{}apply()};local.addEventListener('loadedmetadata',apply);local.addEventListener('play',apply);apply();})();
