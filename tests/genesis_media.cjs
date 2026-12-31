@@ -196,7 +196,9 @@ const server=http.createServer((req,res)=>{
    call.recovery.downAt-=180000;
    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
    await stableTick(call);
-   const healthyTier=stableNetworkTier({currentRoundTripTime:.06,availableOutgoingBitrate:12000000},null,null,{jitter:.003,packetsLost:0,packetsReceived:1200});\n   const weakTier=stableNetworkTier({currentRoundTripTime:.7,availableOutgoingBitrate:120000},null,null,{jitter:.08,packetsLost:20,packetsReceived:100});\n   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended,healthyTier,weakTier,weakAudioBitrate:stableAudioBitrate(weakTier)};
+   const healthyTier=stableNetworkTier({currentRoundTripTime:.06,availableOutgoingBitrate:12000000},null,null,{jitter:.003,packetsLost:0,packetsReceived:1200});
+   const weakTier=stableNetworkTier({currentRoundTripTime:.7,availableOutgoingBitrate:120000},null,null,{jitter:.08,packetsLost:20,packetsReceived:100});
+   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended,healthyTier,weakTier,weakAudioBitrate:stableAudioBitrate(weakTier)};
  });
  assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true,healthyTier:'ultra',weakTier:'survival',weakAudioBitrate:24000});
  console.log('GENESIS LOCAL MEDIA '+JSON.stringify({...result,remoteFace:'passed',samsungFallback:'passed',fullscreen:'passed',phoneBar:'passed',recovery:'passed'}));
