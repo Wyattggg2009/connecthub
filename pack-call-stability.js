@@ -37,7 +37,7 @@ function stableSelfHealingProfile(items,lowData=false){
 function stableDiagnosticCenter(c=call){
  const root=stable$('callNovaDiagnostics');
  if(!root)return;
- const recent=stableHistoryRead().filter(x=>/^(Recovery attempt|Network returned|Device offline|Connection interrupted|Call connected|Nova quality|Nova voice)$/.test(x.event)).slice(0,8);
+ const recent=stableHistoryRead().filter(x=>/^(Recovery attempt|Network returned|Device offline|Connection interrupted|Call connected|Nova quality|Nova voice|Nova diagnosis)$/.test(x.event)).slice(0,8);
  const list=stable$('callNovaActions');
  if(list){
   list.replaceChildren();
