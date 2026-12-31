@@ -35,13 +35,21 @@ function stableSelfHealingProfile(items,lowData=false){
  return {mode:'auto',audioBitrate:64000,reason:'Nova is using automatic quality and monitoring the connection.'};
 }
 function stableDiagnosticCenter(c=call){
- const root=stable$('callNovaDiagnostics');if(!root)return;
+ const root=stable$('callNovaDiagnostics');
+ if(!root)return;
  const recent=stableHistoryRead().filter(x=>/^(Recovery attempt|Network returned|Device offline|Connection interrupted|Call connected|Nova quality|Nova voice)$/.test(x.event)).slice(0,8);
- const list=stable$('callNovaActions');if(list){list.replaceChildren();if(!recent.length){const li=document.createElement('li');li.textContent='No recovery actions recorded on this device yet.';list.append(li)}else for(const item of recent){const li=document.createElement('li');const when=new Date(item.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});li.textContent=when+' · '+item.event+(item.detail?' — '+item.detail:'');list.append(li)}}
- const status=stable$('callNovaDiagnosisText');if(status&&!c?.recovery)status.textContent='Start a call to see live diagnostics.';
+ const list=stable$('callNovaActions');
+ if(list){
+  list.replaceChildren();
+  if(!recent.length){const li=document.createElement('li');li.textContent='No recovery actions recorded on this device yet.';list.append(li)}
+  else for(const item of recent){const li=document.createElement('li');const when=new Date(item.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});li.textContent=when+' · '+item.event+(item.detail?' — '+item.detail:'');list.append(li)}
+ }
+ const status=stable$('callNovaDiagnosisText');
+ if(status&&!c?.recovery)status.textContent='Start a call to see live diagnostics.';
 }
 function stableDashboardRender(c=call){
- const root=stable$('callNovaDashboard');if(!root)return;
+ const root=stable$('callNovaDashboard');
+ if(!root)return;
  const items=stableHistoryRead(),insight=stablePatternInsight(items),r=c?.recovery;
  const mode=r?.mode||'auto',tier=r?.lastTier||'waiting',stage=r?.stage||'idle';
  const recent=items.filter(x=>Date.now()-x.time<=86400000).length;
@@ -52,6 +60,7 @@ function stableDashboardRender(c=call){
  set('callNovaEvents',String(recent));
  set('callNovaDecision',r?.lastMode?'Currently applying '+r.lastMode+' video quality':insight.kind==='device'?'Check selected camera or microphone':insight.kind==='network'?'Using voice-first Data Saver':'Monitoring connection automatically');
  root.dataset.health=insight.kind;
+ stableDiagnosticCenter(c);
 }
 function stableHistoryRender(){
  const list=stable$('callNovaHistoryList');const items=stableHistoryRead();const insight=stablePatternInsight(items);const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=insight.title+' — '+insight.message;stableDashboardRender();if(!list)return;list.replaceChildren();
