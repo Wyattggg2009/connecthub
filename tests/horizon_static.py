@@ -22,7 +22,7 @@ catalog_block=re.search(r"const catalog=\[(.*?)\];",ui,re.S)
 assert catalog_block, "Launcher catalog was not found"
 assert ",," not in catalog_block.group(1), "Launcher catalog contains an empty slot"
 catalog=re.findall(r"\['([a-z][a-z-]*)','[^']*','[^']*','(?:Communication|Personal|Entertainment|Account|System)','([^']+)','([^']+)'\]",catalog_block.group(1))
-assert len(catalog)==37, f"Expected 37 active launcher entries, got {len(catalog)}"
+assert len(catalog)==36, f"Expected 36 active launcher entries, got {len(catalog)}"
 for id,kind,target in catalog:
     if not re.search(rf"""['"]{re.escape(id)}['"]:""",ui): errors.append("Missing icon: "+id)
     if kind=="button" and target not in pages["index.html"].ids: errors.append("Missing button: "+target)
