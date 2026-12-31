@@ -95,11 +95,25 @@ function extraScreenStatus(text) {
   status.hidden = !text;
 }
 
+function extraScreenPresentation(enabled) {
+  const preview = $('screenPreview'), remote = $('remoteVideo');
+  if (!preview || !remote) return;
+  if (enabled) {
+    Object.assign(preview.style, {position:'absolute', inset:'0', width:'100%', height:'100%', objectFit:'contain'});
+    Object.assign(remote.style, {position:'absolute', top:'auto', right:'10px', bottom:'10px', left:'auto', width:'clamp(68px,24%,220px)', height:'clamp(55px,32%,150px)', maxWidth:'none', objectFit:'cover', zIndex:'3'});
+  } else {
+    for (const name of ['position','inset','top','right','bottom','left','width','height','max-width','object-fit','z-index']) {
+      preview.style.removeProperty(name); remote.style.removeProperty(name);
+    }
+  }
+}
+
 function extraScreenClearPreview(screen) {
   const preview = $('screenPreview');
   if (screen && preview.srcObject === screen) {
     preview.srcObject = null;
     preview.hidden = true;
+    extraScreenPresentation(false);
     $('callPanel').classList.remove('callSharing');
   }
 }
@@ -159,7 +173,10 @@ async function extraScreen() {
     preview.srcObject = screen;
     preview.hidden = false;
     $('callPanel').classList.add('callSharing');
+    extraScreenPresentation(true);
     preview.play().catch(() => {});
+    const remote = $('remoteVideo');
+    if (remote?.srcObject && remote.paused) remote.play().catch(() => {});
     composite = extraScreenComposite(preview, camera);
     try {
       await sender.replaceTrack(composite?.track || track);
