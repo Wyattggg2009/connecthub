@@ -25,3 +25,4 @@ jobs:
       - run: node tests/nova-adaptive-retry.test.cjs
       - run: node tests/nova-connection-history.test.cjs
       - run: node tests/nova-pattern-detection.test.cjs
+      - run: node tests/nova-self-healing.test.cjs
