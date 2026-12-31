@@ -19,6 +19,7 @@ async function extraSend(){
  const nova=typeof window!=='undefined'?window.PackNova:null;
  const retry=nova?.retry||((task)=>task());
  const transient=nova?.isTransient||(()=>false);
+ const failure=error=>{const out=new Error(error?.message||'Message service request failed');out.code=error?.code;out.status=error?.status;out.statusCode=error?.statusCode;return out};
  ngSaveDraft();paint(file?'Preparing attachment…':'Sending…');
  try{
   let fields={recipient:dest,body:body||'Attachment',silent};
@@ -29,7 +30,7 @@ async function extraSend(){
    await retry(async()=>{
     if(user?.id!==me||ngOwner!==me||session!==ngRecentGeneration)throw Error('Session changed');
     const result=await db.storage.from('ch-media').upload(path,file,{contentType:type,upsert:false});
-    if(result.error){const status=Number(result.error.statusCode||result.error.status);if(status!==409&&!/already exists|resource exists/i.test(result.error.message||''))throw result.error;return {recovered:true}}
+    if(result.error){const status=Number(result.error.statusCode||result.error.status);if(status!==409&&!/already exists|resource exists/i.test(result.error.message||''))throw failure(result.error);return {recovered:true}}
     return result.data;
    },{retries:2,baseDelay:400,maxDelay:1600,onRetry:n=>paint('Connection is slow. Retrying attachment '+n+'/2…')});
    fields={...fields,attachment_path:path,attachment_name:file.name.slice(0,180),attachment_type:type};
@@ -47,7 +48,7 @@ async function extraSend(){
     const known=await db.from('ch_messages').select('*').eq('id',messageId).maybeSingle();
     if(!known.error&&known.data)return known.data;
    }
-   throw result.error;
+   throw failure(result.error);
   };
   const m=await retry(persist,{retries:3,baseDelay:300,maxDelay:1800,onRetry:n=>paint('Connection slowed. Nova is retrying your message '+n+'/3…')});
   if(user?.id!==me||ngOwner!==me||session!==ngRecentGeneration)return;
