@@ -11,9 +11,57 @@ const stableVideoConstraints=(id='',quality='auto')=>({...(id?{deviceId:{exact:i
 const stableAudioConstraints=id=>({...(id?{deviceId:{exact:id}}:{}),echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:.02}});
 function stablePreferOpus(c){try{const codecs=RTCRtpReceiver.getCapabilities?.('audio')?.codecs||[];if(!codecs.some(x=>x.mimeType.toLowerCase()==='audio/opus'))return;const ordered=[...codecs.filter(x=>x.mimeType.toLowerCase()==='audio/opus'),...codecs.filter(x=>x.mimeType.toLowerCase()!=='audio/opus')];for(const t of c.pc.getTransceivers())if(t.sender.track?.kind==='audio')t.setCodecPreferences?.(ordered)}catch{}}
 function stableStatus(c,t){if(call===c){stable$('callRecovery').textContent=t}}
-function stablePrepare(c){c.recovery={attempts:0,nonce:null,started:0,busy:false,requestAt:0,downAt:0,offlineAt:0,mode:'auto',lastMode:null,weak:0,good:0,audioBitrate:64000,audioWeak:0,audioGood:0,lastTier:null,lastSample:null,signalBusy:false,signalAgain:false,closed:false,mediaBusy:false};stable$('callVideoQuality').value='auto';stable$('callRecovery').textContent='';stable$('callRepair').disabled=true;const e=stable$('callNetwork41');if(e)e.textContent='Waiting for call connection…'}
+function stablePrepare(c){c.recovery={attempts:0,nonce:null,started:0,busy:false,requestAt:0,downAt:0,offlineAt:0,mode:'auto',lastMode:null,weak:0,good:0,audioBitrate:64000,audioWeak:0,audioGood:0,lastTier:null,lastSample:null,signalBusy:false,signalAgain:false,closed:false,mediaBusy:false,deviceRecoveryAttempts:{audio:0,video:0},deviceRecoveryBusy:{audio:false,video:false}};stable$('callVideoQuality').value='auto';stable$('callRecovery').textContent='';stable$('callRepair').disabled=true;const e=stable$('callNetwork41');if(e)e.textContent='Waiting for call connection…'}
 function stableClear(c){const r=c.recovery;if(!r)return;r.closed=true;clearInterval(r.timer);clearTimeout(r.mediaTimer);if(c.pc){c.pc.oniceconnectionstatechange=null;c.pc.onconnectionstatechange=null}for(const t of c.stream?.getTracks()||[])t.onended=null;stable$('callRepair').disabled=true}
-function stableTrack(c,t){packBgBind(c,t);t.onended=()=>{if(call===c&&c.stream?.getTracks().includes(t)){stableStatus(c,(t.kind==='video'?'Camera':'Microphone')+' disconnected. Open Devices to select it again.');stable$('callRepair').disabled=false}}}
+function stableTrack(c,t){
+  packBgBind(c,t);
+  t.onended=()=>{
+    if(call!==c||!c.stream?.getTracks().includes(t)||c.recovery?.closed)return;
+    const kind=t.kind;
+    stableStatus(c,(kind==='video'?'Camera':'Microphone')+' disconnected. Nova is checking for another device…');
+    stable$('callRepair').disabled=false;
+    stableRecoverDevice(c,kind,t).catch(()=>{});
+  };
+}
+async function stableRecoverDevice(c,kind,endedTrack){
+  const r=c?.recovery;
+  if(!stableLive(c)||!r||r.closed||c.phase==='ending'||c.phase==='ended'||(kind==='video'&&(!c.video||c.share)))return false;
+  if(r.deviceRecoveryBusy[kind]||r.deviceRecoveryAttempts[kind]>=2)return false;
+  r.deviceRecoveryBusy[kind]=true;
+  const attempt=++r.deviceRecoveryAttempts[kind];
+  try{
+    await new Promise(resolve=>setTimeout(resolve,attempt===1?900:2200));
+    if(!stableLive(c)||r.closed||c.stream?.getTracks().find(t=>t.kind===kind)!==endedTrack)return false;
+    const devices=await navigator.mediaDevices.enumerateDevices();
+    if(!stableLive(c))return false;
+    const deviceKind=kind==='audio'?'audioinput':'videoinput';
+    const available=devices.filter(d=>d.kind===deviceKind&&d.deviceId);
+    const previous=endedTrack.getSettings?.().deviceId||'';
+    const replacement=available.find(d=>d.deviceId!==previous)||available[0];
+    if(!replacement){
+      stableStatus(c,(kind==='video'?'Camera':'Microphone')+' unavailable. Connect a device, then use Devices to retry.');
+      return false;
+    }
+    if(endedTrack.enabled===false){
+      stableStatus(c,(kind==='video'?'Camera':'Microphone')+' was off when it disconnected. Use Devices to restore it when ready.');
+      return false;
+    }
+    await pcReplace(kind,replacement.deviceId,{recovery:true,quiet:true});
+    if(!stableLive(c))return false;
+    r.deviceRecoveryAttempts[kind]=0;
+    stableStatus(c,(kind==='video'?'Camera':'Microphone')+' restored by Nova.');
+    return true;
+  }catch(error){
+    if(!stableLive(c))return false;
+    const denied=['NotAllowedError','PermissionDeniedError','SecurityError'].includes(error?.name);
+    stableStatus(c,denied
+      ?'Nova cannot restore this device because browser permission is blocked. Allow access, then select Retry in Devices.'
+      :(kind==='video'?'Camera':'Microphone')+' could not be restored automatically. Open Devices to retry or choose another device.');
+    return false;
+  }finally{
+    r.deviceRecoveryBusy[kind]=false;
+  }
+}
 // Local per-account device preference; only explicit selections are remembered.
 function stableDevicePrefs(){try{return user?JSON.parse(localStorage.getItem('pack-call-devices41:'+user.id)||'{}'):{} }catch{return {}}}
 function stableRemember(kind,id){if(!user)return;try{const d=stableDevicePrefs();d[kind]=id||'';localStorage.setItem('pack-call-devices41:'+user.id,JSON.stringify(d))}catch{}}
@@ -31,7 +79,7 @@ async function stableMediaExplain(error){
     return Error('The camera or microphone could not start. Try selecting the device again.');
   return error instanceof Error?error:Error('Camera or microphone could not start. Check browser permissions and device availability.');
 }
-function stableMedia(c){
+async function stableMedia(c){
   const media=navigator.mediaDevices;
   if(!media?.getUserMedia)throw Error('Camera and microphone require HTTPS and a supported browser.');
   const prefs=stableDevicePrefs(),quality=ngPrefs?.lowData?'low':'auto';
