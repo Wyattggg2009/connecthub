@@ -74,3 +74,78 @@ html[data-harbor-site] body :is(button,a){transition:background-color .18s,borde
  html[data-harbor-site] body #messages{padding:13px 11px!important}
 }
 @media(prefers-reduced-motion:reduce){html[data-harbor-site] body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* Nova home dashboard: clearer hierarchy, useful shortcuts, less duplicated welcome copy. */
+html[data-harbor-site] body #welcome{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ gap:16px;overflow:auto;scrollbar-width:thin;
+}
+html[data-harbor-site] body #welcome>#genesisWelcome{
+ display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:4px 16px;
+ width:min(980px,100%);margin:0 auto;padding:22px 26px!important;
+}
+html[data-harbor-site] body #genesisWelcome .genesisMark{grid-row:1/3;width:58px;height:58px}
+html[data-harbor-site] body #genesisWelcome .genesisWelcomeCopy{align-self:end}
+html[data-harbor-site] body #genesisWelcome .genesisWelcomeCopy h2{margin:0 0 4px}
+html[data-harbor-site] body #genesisWelcome .genesisActions{grid-column:2;align-self:start;display:flex;flex-wrap:wrap;margin-top:8px}
+html[data-harbor-site] body #welcome>#auroraHeader{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ width:min(980px,100%);margin:4px auto 0;padding:0 2px;
+}
+html[data-harbor-site] body #welcome>#auroraHeader h1{font-size:clamp(22px,3vw,29px);font-weight:800;letter-spacing:-.05em;margin:0;color:#172338}
+html[data-harbor-site] body #welcome>#auroraHeader button{min-height:40px;border:1px solid #e3eaf4;border-radius:12px;background:#fff;color:#52627a;padding:8px 12px;font-weight:650}
+html[data-harbor-site] body #welcome>.logo,
+html[data-harbor-site] body #welcome>.ngWelcomeSubtitle,
+html[data-harbor-site] body #welcome>h1,
+html[data-harbor-site] body #welcome>p{display:none!important}
+html[data-harbor-site] body #welcome>.ngWelcomeStats,
+html[data-harbor-site] body #welcome>#genesisResume,
+html[data-harbor-site] body #welcome>.auroraDashTitle,
+html[data-harbor-site] body #welcome>#auroraPinned,
+html[data-harbor-site] body #welcome>.ngQuickLinks,
+html[data-harbor-site] body #welcome>.desktopWelcomeActions,
+html[data-harbor-site] body #welcome>a.adminLink{
+ width:min(980px,100%);margin-inline:auto;
+}
+html[data-harbor-site] body #welcome>.ngWelcomeStats{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+html[data-harbor-site] body #welcome>.ngWelcomeStats>button{
+ min-height:76px;padding:13px 15px!important;border:1px solid #e7edf5!important;
+ border-radius:16px!important;background:#fff!important;text-align:left;
+ box-shadow:0 3px 12px #1b35500a;
+}
+html[data-harbor-site] body #welcome>.ngWelcomeStats>button strong{font-size:23px;font-weight:800;letter-spacing:-.04em;color:#172338}
+html[data-harbor-site] body #welcome>.ngWelcomeStats>button small{font-size:12px;font-weight:650;color:#8290a4}
+html[data-harbor-site] body #welcome>.auroraDashTitle{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+html[data-harbor-site] body #welcome>.auroraDashTitle h2,
+html[data-harbor-site] body #genesisResume h2{font-size:19px;font-weight:800;letter-spacing:-.035em;margin:0;color:#172338}
+html[data-harbor-site] body #welcome>.auroraDashTitle button{min-height:36px;border:1px solid #e4ebf4;border-radius:10px;background:#fff;color:#1769f5;padding:7px 11px;font-weight:700}
+html[data-harbor-site] body #welcome #auroraPinned{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+html[data-harbor-site] body #welcome #auroraPinned>*{min-height:82px;border:1px solid #e6edf6!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 12px #1b355009}
+html[data-harbor-site] body #welcome #genesisResume{padding:16px;border:1px solid #e7edf5;border-radius:18px;background:#fff}
+html[data-harbor-site] body #welcome #genesisResumeList{margin-top:10px}
+html[data-harbor-site] body #welcome>.desktopWelcomeActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:2px}
+html[data-harbor-site] body #welcome>.desktopWelcomeActions>*{min-height:86px;padding:15px!important;border:1px solid #e7edf5!important;border-radius:16px!important;background:#fff!important}
+html[data-harbor-site] body #welcome>.adminLink{text-align:center;color:#7d8ba0;font-size:12px}
+@media(max-width:720px){
+ html[data-harbor-site] body #welcome{gap:12px;padding:12px 12px calc(16px + env(safe-area-inset-bottom))!important}
+ html[data-harbor-site] body #welcome>#genesisWelcome{grid-template-columns:44px minmax(0,1fr);gap:5px 11px;padding:15px!important;border-radius:18px!important}
+ html[data-harbor-site] body #genesisWelcome .genesisMark{width:42px;height:42px;border-radius:12px}
+ html[data-harbor-site] body #genesisWelcome .genesisWelcomeCopy h2{font-size:20px}
+ html[data-harbor-site] body #genesisWelcome .genesisWelcomeCopy p{font-size:12px;line-height:1.35}
+ html[data-harbor-site] body #genesisWelcome .genesisActions{grid-column:1/-1;gap:6px;margin-top:9px}
+ html[data-harbor-site] body #genesisWelcome .genesisActions button{flex:1 1 auto;min-height:39px;padding:8px 10px;font-size:12px}
+ html[data-harbor-site] body #welcome>#auroraHeader{margin-top:2px}
+ html[data-harbor-site] body #welcome>#auroraHeader h1{font-size:21px}
+ html[data-harbor-site] body #welcome>#auroraHeader button{min-height:37px;font-size:12px}
+ html[data-harbor-site] body #welcome>.ngWelcomeStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-harbor-site] body #welcome>.ngWelcomeStats>button{min-height:62px;padding:10px 12px!important}
+ html[data-harbor-site] body #welcome>.ngWelcomeStats>button strong{font-size:20px}
+ html[data-harbor-site] body #welcome #auroraPinned{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ html[data-harbor-site] body #welcome>.desktopWelcomeActions{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+ html[data-harbor-site] body #genesisWelcome .genesisActions button{font-size:11px;padding-inline:7px}
+ html[data-harbor-site] body #welcome>.ngWelcomeStats>button{min-height:57px}
+}
