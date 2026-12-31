@@ -234,3 +234,31 @@ html[data-harbor-group] body #groupWelcome h1,html[data-harbor-group] body #grou
  html[data-harbor-group] body #groupChat header{padding:8px!important}
  html[data-harbor-group] body #groupMessages{padding:12px!important}
 }
+
+
+/* Nova 2.0 Core Experience: accessible mobile contact entry and chat ergonomics. */
+#friend50Open{display:flex!important;align-items:center;justify-content:center;gap:.55rem;min-height:44px;width:100%;padding:10px 12px;border:1px solid #c8dcf5;border-radius:13px;background:linear-gradient(110deg,#edf6ff,#f7fbff);color:#1455a0;font-weight:750;line-height:1.25}
+#friend50Open:focus-visible,#friend50Panel button:focus-visible,#friend50Panel input:focus-visible{outline:3px solid #2388f5;outline-offset:2px}
+#friend50Panel{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:clamp(10px,3vw,28px);background:rgba(8,22,42,.62);backdrop-filter:blur(7px)}
+#friend50Panel[hidden]{display:none!important}
+#friend50Panel>div{width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;padding:clamp(16px,3vw,26px);border:1px solid #d7e5f5;border-radius:22px;background:#fff;color:#172b45;box-shadow:0 24px 80px rgba(5,25,55,.28)}
+#friend50Panel h1{font-size:clamp(1.25rem,3vw,1.65rem);font-weight:800;letter-spacing:-.035em;margin:12px 0 6px}
+#friend50Panel p{color:#62758e;line-height:1.5}
+#friend50Panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:18px 0 12px}
+#friend50Panel form label{display:grid;gap:7px;font-size:.84rem;font-weight:700;color:#314b6b}
+#friend50Panel input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd9e9;border-radius:12px;background:#f8fbff;color:#17304e}
+#friend50Panel button{min-height:42px;padding:9px 13px;border:1px solid #d1dfef;border-radius:12px;background:#f5f9ff;color:#174b85;font-weight:700}
+#friend50Panel form button{background:#1674df;border-color:#1674df;color:#fff}
+#friend50Panel #friend50Status{min-height:1.4em;font-size:.85rem}
+#friend50Panel #friend50List{display:grid;gap:9px;margin-top:12px}
+#friend50Panel #friend50List>section,#friend50Panel #friend50List>div{padding:13px;border:1px solid #e0eaf5;border-radius:14px;background:#f8fbff}
+#friend50Panel #friend50List button{margin:8px 7px 0 0}
+#messages{overscroll-behavior:contain;overflow-anchor:none}
+#messageForm{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:620px){
+ #friend50Panel{padding:8px;align-items:end}
+ #friend50Panel>div{max-height:88dvh;border-radius:20px 20px 12px 12px;padding:16px}
+ #friend50Panel form{grid-template-columns:1fr}
+ #friend50Panel form button{width:100%}
+ #friend50Open{font-size:.88rem}
+}
