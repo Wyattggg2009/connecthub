@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), cfg=window.CONNECTHUB;
 let db,user,profile,peer,contacts=[],channel,timer,call=null,polling=false,callSignalTimer=null,incomingBusy=false,noticeTimer,epoch=0;
 let packMessageRealtimeReady=false,packLastMessageSync=null;
+let packRealtimeRepairTimer=null,packRealtimeRepairAttempts=0,packRealtimeSubscribeGeneration=0,packRealtimeOnlineBound=false;
 let messages=new Map(),unread=new Map(),seenCalls=new Set(),seenMessages=new Set();
 const show=(id,on=true)=>{$(id).hidden=!on};
 const initials=s=>(s||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -592,7 +593,62 @@ function onMessage(message) {
   renderContacts();
 }
 async function send(){const raw=$('message').value;if(packOppositeCommandPattern.test(raw.trim()))return packOppositeCommand(raw);if(extraRecord)throw Error('Stop recording before sending.');if(/^\/(?!\/)/.test(raw.trimStart()))return globalThis.PackCommands.submit();return extraSend()}
-async function subscribe(){packMessageRealtimeReady=false;packLastMessageSync=null;if(channel)await db.removeChannel(channel);channel=db.channel('ch-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'ch_messages'},p=>onMessage(p.new)).on('postgres_changes',{event:'INSERT',schema:'public',table:'ch_calls'},p=>{if(user&&p.new?.recipient===user.id)findIncoming(p.new).catch(()=>packFastSignal())}).on('postgres_changes',{event:'INSERT',schema:'public',table:'ch_call_events'},p=>{if(call?.id===p.new.call_id)readEvents(call,p.new).catch(()=>stableSignalPoll(call));else if(!call)packFastSignal()}).subscribe(s=>{packMessageRealtimeReady=s==='SUBSCRIBED';if(!packMessageRealtimeReady)packLastMessageSync=null;$('status').textContent=packMessageRealtimeReady?'● Live connection':'Syncing via polling…'})}
+function packScheduleRealtimeRepair(owner){
+ if(!owner||user?.id!==owner||packMessageRealtimeReady||packRealtimeRepairTimer)return;
+ const delays=[1200,2500,5000,9000,15000];
+ const delay=delays[Math.min(packRealtimeRepairAttempts,delays.length-1)];
+ packRealtimeRepairAttempts++;
+ packRealtimeRepairTimer=setTimeout(()=>{
+  packRealtimeRepairTimer=null;
+  if(user?.id!==owner||packMessageRealtimeReady)return;
+  subscribe().catch(error=>console.warn('Nova realtime repair:',error?.message||error));
+ },delay);
+}
+async function subscribe(){
+ const owner=user?.id;
+ if(!owner||!db)return;
+ const generation=++packRealtimeSubscribeGeneration;
+ if(packRealtimeRepairTimer){clearTimeout(packRealtimeRepairTimer);packRealtimeRepairTimer=null;}
+ packMessageRealtimeReady=false;
+ packLastMessageSync=null;
+ const previous=channel;
+ channel=null;
+ if(previous){try{await db.removeChannel(previous)}catch{}}
+ if(user?.id!==owner||generation!==packRealtimeSubscribeGeneration)return;
+ const next=db.channel('ch-'+owner);
+ channel=next;
+ next
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'ch_messages'},p=>{if(user?.id===owner)onMessage(p.new)})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'ch_calls'},p=>{if(user?.id===owner&&p.new?.recipient===owner)findIncoming(p.new).catch(()=>packFastSignal())})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'ch_call_events'},p=>{if(user?.id!==owner)return;if(call?.id===p.new.call_id)readEvents(call,p.new).catch(()=>stableSignalPoll(call));else if(!call)packFastSignal()})
+  .subscribe(state=>{
+   if(user?.id!==owner||channel!==next)return;
+   if(state==='SUBSCRIBED'){
+    packMessageRealtimeReady=true;
+    packLastMessageSync=null;
+    packRealtimeRepairAttempts=0;
+    window.PackNova?.setRealtime('live');
+   }else{
+    packMessageRealtimeReady=false;
+    packLastMessageSync=null;
+    const recovering=['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(state);
+    window.PackNova?.setRealtime(recovering?'recovering':'polling');
+    if(recovering)packScheduleRealtimeRepair(owner);
+   }
+   if(!window.PackNova)$('status').textContent=packMessageRealtimeReady?'● Live connection':'Syncing via polling…';
+  });
+ if(!packRealtimeOnlineBound){
+  packRealtimeOnlineBound=true;
+  window.addEventListener('online',()=>{
+   const uid=user?.id;
+   if(!uid)return;
+   packRealtimeRepairAttempts=0;
+   if(!packMessageRealtimeReady)subscribe().catch(error=>console.warn('Nova online recovery:',error?.message||error));
+   poll().catch(()=>{});
+  });
+  window.addEventListener('offline',()=>window.PackNova?.refreshStatus());
+ }
+}
 async function poll(){if(!user||!profile||polling)return;const e=epoch;polling=true;try{if(call?.saved)await readEvents(call);if(e!==epoch)return;const a=check(await db.from('ch_accounts').select('active').eq('id',user.id).maybeSingle());if(!a?.active){await logout();notice('Your account is suspended or no longer approved.');return}if(e!==epoch)return;const own=check(await db.from('ch_profiles').select('display_name,avatar_path').eq('id',user.id).maybeSingle());if(e!==epoch)return;if(own&&(own.display_name!==profile.display_name||own.avatar_path!==profile.avatar_path)){profile={...profile,...own};$('me').textContent=profile.display_name;$('myAvatar').textContent=initials(profile.display_name);photoAvatar($('myAvatar'),profile)}await loadContacts();if(e!==epoch)return;await findIncoming();if(e!==epoch)return;const now=Date.now(),contact=peer?.id;const syncMessages=!packMessageRealtimeReady||!packLastMessageSync||packLastMessageSync.epoch!==e||packLastMessageSync.peer!==contact||now-packLastMessageSync.at>=10000;if(syncMessages){await loadMessages();if(e!==epoch)return;packLastMessageSync={epoch:e,peer:contact,at:now}}await hubTyping();locRefresh();hubTick();if(syncMessages)ngRefreshRecents().catch(()=>{});ngAnnouncements().catch(()=>{});extraLoad().catch(()=>{})}catch(e){if(e?.code==='PT503'||/administrator access only/i.test(e?.message||'')){if(call)cleanup(call);window.packAuroraDeny?.();location.reload();return}$('status').textContent='Sync interrupted';console.warn(e)}finally{polling=false}}
 function callStatus(s){const status=$('callStatus');if(status.textContent!==s)status.textContent=s}
 // Keep the media nodes mounted in one place as the call moves between chat, dock and full screen.
