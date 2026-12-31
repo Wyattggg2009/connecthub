@@ -9,7 +9,7 @@ function extraReset(){extraReply=null;extraFile=null;$('filePicker').value='';ex
 function extraChoose(f){if(!f)return;const type=f.type.split(';')[0];if(!extraTypes.includes(type))throw Error('Choose a supported photo, video, audio, PDF or text file.');if(f.size>10485760)throw Error('Maximum attachment size is 10 MB.');extraFile=f;extraComposer()}
 async function extraSend(){
  if(!peer||!user)return;
- const dest=peer.id,me=user.id,session=ngRecentGeneration,draft=$('message').value.trim(),body=draft.replace(/^\\/\\//,'/'),file=extraFile,reply=extraReply,silent=$('ngSilent').checked,ttl=$('packTTL').value;
+ const dest=peer.id,me=user.id,session=ngRecentGeneration,draft=$('message').value.trim(),body=draft.replace(/^\/\//,'/'),file=extraFile,reply=extraReply,silent=$('ngSilent').checked,ttl=$('packTTL').value;
  if(!body&&!file)return;
  const btn=$('messageForm').querySelector('button[type=submit]'),status=$('genesisSendStatus');
  if(btn.disabled)return;
