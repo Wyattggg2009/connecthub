@@ -296,3 +296,109 @@ html[data-harbor-site] body :is(.error, [role="alert"], #authError, #adminError,
 html[data-harbor-site] body :is(.success, .goodText, .isLive) {
   color: var(--pack-color-success) !important;
 }
+
+
+/* Shared Nova inbox and conversation surfaces use the same master palette. */
+html[data-harbor-site] body {
+  background: var(--pack-color-canvas) !important;
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site] body #app,
+html[data-harbor-site] body #app > aside,
+html[data-harbor-site] body #app > main {
+  background: var(--pack-color-canvas) !important;
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site] body #app > aside {
+  border-color: var(--pack-color-border) !important;
+}
+html[data-harbor-site] body #app > aside .desktopRail {
+  background: var(--pack-color-surface-raised) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-border) !important;
+}
+html[data-harbor-site] body #app > aside .desktopContacts {
+  background: var(--pack-color-surface) !important;
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site] body #app :is(#welcome, #messages:not([data-wallpaper]), #messages[data-wallpaper="default"], #groupMessages:not([data-wallpaper]), #groupMessages[data-wallpaper="default"]) {
+  background: var(--pack-color-canvas) !important;
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site] body #app :is(#chat > header, #chat > .chatTools, #messageForm, .packMobileNav, .ngContactTitle) {
+  background: var(--pack-color-surface) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-border) !important;
+}
+html[data-harbor-site] body #app :is(#chat > header, #messageForm) :is(h1, h2, h3, strong, label, button) {
+  color: inherit;
+}
+html[data-harbor-site] body #app #messages:not([data-wallpaper]) .bubble,
+html[data-harbor-site] body #app #messages[data-wallpaper="default"] .bubble,
+html[data-harbor-site] body #app #groupMessages:not([data-wallpaper]) .bubble,
+html[data-harbor-site] body #app #groupMessages[data-wallpaper="default"] .bubble {
+  background: var(--pack-color-surface) !important;
+  color: var(--pack-color-text) !important;
+  border: 1px solid var(--pack-color-border) !important;
+}
+html[data-harbor-site] body #app #messages:not([data-wallpaper]) .mine .bubble,
+html[data-harbor-site] body #app #messages[data-wallpaper="default"] .mine .bubble,
+html[data-harbor-site] body #app #groupMessages:not([data-wallpaper]) .mine .bubble,
+html[data-harbor-site] body #app #groupMessages[data-wallpaper="default"] .mine .bubble {
+  background: var(--pack-color-primary) !important;
+  color: var(--pack-color-on-primary) !important;
+  border-color: var(--pack-color-primary) !important;
+}
+html[data-harbor-site] body #app :is(button, .adminLink) {
+  background-color: var(--pack-color-surface-raised);
+  color: var(--pack-color-text);
+  border-color: var(--pack-color-border);
+}
+html[data-harbor-site] body #app :is(button, .adminLink):hover {
+  background: var(--pack-color-surface-hover) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-primary) !important;
+}
+html[data-harbor-site] body #app :is(button.primary, button[type="submit"], .primary, #messageForm button[type="submit"]) {
+  background: var(--pack-color-primary) !important;
+  color: var(--pack-color-on-primary) !important;
+  border-color: var(--pack-color-primary) !important;
+}
+html[data-harbor-site] body #app :is(button.danger, .danger, #hangup, #decline) {
+  background: var(--pack-color-danger-soft) !important;
+  color: var(--pack-color-danger) !important;
+  border-color: var(--pack-color-danger) !important;
+}
+html[data-harbor-site] body #app :is(button.good, .good, #accept) {
+  background: var(--pack-color-success-soft) !important;
+  color: var(--pack-color-success) !important;
+  border-color: var(--pack-color-success) !important;
+}
+html[data-harbor-site] body #app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select) {
+  background: var(--pack-color-surface) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-border) !important;
+}
+html[data-harbor-site] body #app :is(input, textarea)::placeholder {
+  color: var(--pack-color-muted) !important;
+  opacity: 1;
+}
+html[data-harbor-site] body #app :is(#auroraRail > button, .packMobileNav button, .packMobileNav a) {
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site] body #app :is(#auroraRail > button[aria-current="page"], #auroraRail > button[aria-pressed="true"], .packMobileNav [aria-current="page"], .packMobileNav [aria-pressed="true"]) {
+  background: var(--pack-color-primary-soft) !important;
+  color: var(--pack-color-primary-hover) !important;
+  border-color: var(--pack-color-primary-soft) !important;
+}
+html[data-harbor-site] body #app :is(.sectionTitle, .ngConnection, .stamp, .ngWelcomeSubtitle, .desktopSectionLabel, .desktopRelease) {
+  color: var(--pack-color-muted) !important;
+}
+html[data-harbor-site] body #app :is(.genesisContact:hover, .genesisContact[aria-current="true"], .ngTabs button[aria-pressed="true"]) {
+  background: var(--pack-color-primary-soft) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-border) !important;
+}
+html[data-harbor-site] body #app .genesisContact[aria-current="true"]::before {
+  background: var(--pack-color-primary) !important;
+}
