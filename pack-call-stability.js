@@ -79,6 +79,12 @@ function stableDashboardRender(c=call){
   total.className='nova-health-total';total.append(name,value);factors.append(total);
  }
  set('callNovaDecision',r?.lastMode?'Currently applying '+r.lastMode+' video quality':insight.kind==='device'?'Check selected camera or microphone':insight.kind==='network'?'Using voice-first Data Saver':'Monitoring connection automatically');
+ const recommendation=stableNovaRecommendation({items,samples,healthScore,online:navigator.onLine!==false,mode});
+ const recTitle=stable$('callNovaRecommendationTitle'),recDetail=stable$('callNovaRecommendationDetail'),recSteps=stable$('callNovaRecommendationSteps'),recRoot=stable$('callNovaRecommendation');
+ if(recTitle)recTitle.textContent=recommendation.title;
+ if(recDetail)recDetail.textContent=recommendation.detail;
+ if(recRoot)recRoot.dataset.kind=recommendation.kind;
+ if(recSteps){recSteps.replaceChildren();for(const step of recommendation.steps){const li=document.createElement('li');li.textContent=step;recSteps.append(li)}}
  root.dataset.health=insight.kind;
  stableDiagnosticCenter(c);
 }
@@ -172,6 +178,21 @@ function stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,online,turnC
  if(local==='host'&&remote==='host')return 'Call is using a direct local-network path. If the other person is on another network, Nova may need another route.';
  if(local==='srflx'||remote==='srflx')return 'Call is using a direct internet path. Network delay and packet-loss readings show how steady it is.';
  return 'A network path is active. Nova is monitoring its delay, packet loss and available bandwidth.';
+}
+function stableNovaRecommendation({items=[],samples=[],healthScore=75,online=true,mode='auto',now=Date.now()}={}){
+ const recent=(Array.isArray(items)?items:[]).filter(x=>x&&Number.isFinite(x.time)&&x.time<=now&&now-x.time<=86400000);
+ const failures=recent.filter(x=>x.event==='Nova recovery failed').length;
+ const deviceIssues=recent.filter(x=>/device unavailable|Microphone disconnected|Camera disconnected/i.test(String(x.detail||''))).length;
+ const interruptions=recent.filter(x=>x.event==='Connection interrupted').length;
+ const trend=stableNetworkTrend(samples);
+ if(online===false)return {title:'Reconnect your device first',detail:'Your device appears offline. Nova will wait for the network before retrying.',steps:['Reconnect to Wi-Fi or mobile data.','When online, return to the call and let Nova check the route.'],kind:'offline'};
+ if(failures>=2)return {title:'Check the network route',detail:'Nova has recorded multiple failed recoveries in the last 24 hours.',steps:['Try a different trusted network if available.','If this is a school or managed network, calling may be restricted by its policy.','Use the in-call reconnect control after the network is ready.'],kind:'network'};
+ if(deviceIssues>=1)return {title:'Check your camera or microphone',detail:'A recent device event suggests a camera or microphone became unavailable.',steps:['Open browser site settings and confirm camera and microphone permission.','Check that the device is connected and not being used by another app.','Choose the intended device in Pack’s Devices controls.'],kind:'device'};
+ if(trend.kind==='worsening'||interruptions>=2||healthScore<50)return {title:'Reduce call demand',detail:'Recent call measurements or events suggest the connection needs attention.',steps:['Switch video quality to Data Saver or Low.','Pause large downloads, uploads, and heavy browser tabs.','Move closer to a stronger Wi-Fi signal if possible.'],kind:'network'};
+ if(mode==='low')return {title:'Keep voice prioritized',detail:'Data Saver is active, which reduces video demand to help protect the call.',steps:['Keep Data Saver on while the network is unstable.','Turn video off temporarily if audio also becomes unreliable.'],kind:'watch'};
+ if(samples.length<4)return {title:'Let Nova collect more call data',detail:'There are not enough live samples yet for a confident connection recommendation.',steps:['Keep the call active briefly so Nova can collect measurements.','If audio or video is already failing, check browser permissions and network access.'],kind:'waiting'};
+ if(trend.kind==='improving')return {title:'The connection is recovering',detail:'Recent measurements are improving. Keep the current settings while Nova monitors.',steps:['Avoid switching networks during the call.','Keep heavy downloads paused until the call is stable.'],kind:'improving'};
+ return {title:'No action needed right now',detail:'Nova has not detected a strong reason to change your current call setup.',steps:['Keep your current quality setting.','Nova will continue monitoring the connection.'],kind:'healthy'};
 }
 function stableNovaHealthBreakdown(networkScore,items,now=Date.now()){
  const recent=(Array.isArray(items)?items:[]).filter(x=>x&&Number.isFinite(x.time)&&x.time<=now&&now-x.time<=86400000);
