@@ -199,7 +199,7 @@ function stableNovaHealthBreakdown(networkScore,items,now=Date.now()){
  const failures=recent.filter(x=>x.event==='Nova recovery failed').length;
  const successes=recent.filter(x=>x.event==='Nova recovery success').length;
  const interruptions=recent.filter(x=>x.event==='Connection interrupted').length;
- const deviceIssues=recent.filter(x=>/device unavailable|Microphone disconnected|Camera disconnected/i.test(String(x.detail||''))).length;
+ const deviceIssues=recent.filter(x=>/device unavailable|Microphone disconnected|Camera disconnected/i.test(String(x.event||'')+' '+String(x.detail||''))).length;
  const base=Number.isFinite(networkScore)?Math.max(0,Math.min(100,networkScore)):75;
  const factors=[
   {label:Number.isFinite(networkScore)?'Current network estimate':'Network baseline (waiting for live stats)',points:Math.round(base)},
