@@ -55,7 +55,7 @@ var callVoice=document.querySelector('#voice [aria-hidden]');if(callVoice)put(ca
 var callVideo=document.querySelector('#video [aria-hidden]');if(callVideo)put(callVideo,'video');
 var send=document.querySelector('#messageForm button[type=submit] [aria-hidden]');if(send)put(send,'send');
 var ids={'hubNotifications':'alerts','hubHistory':'calls','hubSettingsBtn':'settings','friend50Open':'friends','savedLibrary':'saved','vaCommand':'voice','locOpen':'location','auroraMobileAlerts':'alerts','ngSearchOpen':'search','ngMobileTools':'apps','attachBtn':'attach','voiceNote':'voice','eclipseStickerOpen':'entertainment','eclipseDrawOpen':'wand','gifOpen':'apps','emojiBtn':'emoji','genesisComposerMore':'plus'};
-for(var bid in ids)buttonIcon(document.getElementById(bid),ids[bid],false);
+for(var bid in ids)buttonIcon(document.getElementById(bid),ids[bid],true);
 var flip=document.documentElement.hasAttribute('data-flip');if(flip)root.setAttribute('data-pack-device','flip');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
