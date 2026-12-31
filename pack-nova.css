@@ -58,7 +58,35 @@ html[data-harbor-site] {
   color-scheme: dark;
 }
 
-html[data-harbor-site][data-harbor-tone=light] {
+html[data-harbor-site][data-hub-theme=ocean] {
+  --nova-teal: #38bdf8;
+  --nova-blue: #60a5fa;
+  --nova-violet: #818cf8;
+  --nova-gradient: linear-gradient(112deg,#38bdf8 0%,#60a5fa 56%,#818cf8 100%);
+  --nova-gradient-soft: linear-gradient(112deg,rgba(56,189,248,.15),rgba(96,165,250,.12) 58%,rgba(129,140,248,.12));
+}
+html[data-harbor-site][data-hub-theme=forest] {
+  --nova-teal: #55d6a0;
+  --nova-blue: #65c7bd;
+  --nova-violet: #b4c977;
+  --nova-gradient: linear-gradient(112deg,#55d6a0 0%,#65c7bd 56%,#b4c977 100%);
+  --nova-gradient-soft: linear-gradient(112deg,rgba(85,214,160,.15),rgba(101,199,189,.12) 58%,rgba(180,201,119,.12));
+}
+html[data-harbor-site][data-hub-theme=rose] {
+  --nova-teal: #fb78a9;
+  --nova-blue: #c08df5;
+  --nova-violet: #77c6ef;
+  --nova-gradient: linear-gradient(112deg,#fb78a9 0%,#c08df5 56%,#77c6ef 100%);
+  --nova-gradient-soft: linear-gradient(112deg,rgba(251,120,169,.15),rgba(192,141,245,.12) 58%,rgba(119,198,239,.12));
+}
+html[data-harbor-site][data-hub-theme=light] {
+  --nova-teal: #087d78;
+  --nova-blue: #277eb7;
+  --nova-violet: #7259c5;
+  --nova-gradient: linear-gradient(112deg,#087d78 0%,#277eb7 56%,#7259c5 100%);
+  --nova-gradient-soft: linear-gradient(112deg,rgba(8,125,120,.12),rgba(39,126,183,.09) 58%,rgba(114,89,197,.09));
+}
+html[data-harbor-site]:is([data-harbor-tone=light],[data-pack-tone=light],[data-hub-theme=light]) {
   --nova-bg: #f2f7f8;
   --nova-panel: #ffffff;
   --nova-panel-raised: #eaf2f4;
@@ -66,12 +94,7 @@ html[data-harbor-site][data-harbor-tone=light] {
   --nova-line: #d0dfe3;
   --nova-text: #17313b;
   --nova-muted: #617b83;
-  --nova-teal: #087d78;
-  --nova-blue: #277eb7;
-  --nova-violet: #7259c5;
   --nova-danger: #9d3544;
-  --nova-gradient: linear-gradient(112deg, #0d9b8d 0%, #328fc5 58%, #9277da 100%);
-  --nova-gradient-soft: linear-gradient(112deg, rgba(13,155,141,.12), rgba(50,143,197,.09) 58%, rgba(146,119,218,.09));
   --nova-shadow: 0 18px 44px rgba(31,65,75,.10);
   --nova-shadow-soft: 0 8px 22px rgba(31,65,75,.07);
   --ps-bg: var(--nova-bg);
