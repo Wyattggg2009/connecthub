@@ -23,3 +23,4 @@ jobs:
       - run: node tests/nova-recovery-stages.test.cjs
       - run: node tests/nova-connection-diagnosis.test.cjs
       - run: node tests/nova-adaptive-retry.test.cjs
+      - run: node tests/nova-connection-history.test.cjs
