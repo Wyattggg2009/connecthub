@@ -304,3 +304,9 @@ html[data-harbor-site] .nova-diagnostics h4{margin:12px 0 5px;font-size:11px;let
 html[data-harbor-site] .nova-diagnostics ol{margin:0;padding-left:20px}
 html[data-harbor-site] .nova-diagnostics li{padding:4px 0;font-size:11px;line-height:1.45;color:#52647d}
 html[data-harbor-site] .nova-diagnostics small{display:block;margin-top:10px;color:#8290a4;line-height:1.45}
+
+/* Nova health score */
+html[data-harbor-site] .nova-health-score{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px;padding:12px 14px;border:1px solid #dce8f1;border-radius:13px;background:linear-gradient(115deg,#edf8f7,#f1f5ff)}
+html[data-harbor-site] .nova-health-score small{display:block;color:#64748b;font-size:9px;font-weight:800;letter-spacing:.1em}
+html[data-harbor-site] .nova-health-score strong{display:block;margin-top:3px;color:#183b54;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+html[data-harbor-site] .nova-health-score span{padding:6px 9px;border-radius:999px;background:#fff;color:#315b70;font-size:11px;font-weight:800}
