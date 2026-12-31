@@ -188,6 +188,40 @@ $('inspectorAccounts').onchange=e=>{if(e.target.value)void inspectLookup(e.targe
  else{++inspectorRequest;clear('inspectorInfo');$('inspectorReload').disabled=true;}};
 $('inspectorReload').onclick=()=>{if($('inspectorAccounts').value)void inspectLookup($('inspectorAccounts').value);};
 
+
+/* Nova Evolution Center: reads local, bounded diagnostics only. */
+function renderNovaEvolution(){
+ const api=window.PackNova;
+ const state=$('novaEvolutionState'),metrics=$('novaEvolutionMetrics'),issues=$('novaEvolutionIssues'),events=$('novaEvolutionEvents');
+ if(!api||typeof api.healthSnapshot!=='function'){
+  state.textContent='Engine unavailable';state.className='nova-state warn';
+  metrics.replaceChildren();const p=node('p','Nova engine is not loaded on this page.','muted');metrics.append(p);return;
+ }
+ const snap=api.healthSnapshot(),conn=snap.connection||{},stateLabel=snap.state||'unknown';
+ state.textContent=stateLabel.charAt(0).toUpperCase()+stateLabel.slice(1);
+ state.className='nova-state '+(stateLabel==='healthy'?'good':stateLabel==='offline'?'bad':'warn');
+ metrics.replaceChildren();
+ const cards=[
+  ['System state',stateLabel],
+  ['Realtime',snap.realtime||'unknown'],
+  ['Connection',conn.online===false?'Offline':(conn.tier||'unknown')+' · '+(conn.effectiveType||'network unknown')],
+  ['Tracked issues',fmt((snap.issueCounts||[]).reduce((n,x)=>n+Number(x.count||0),0))]
+ ];
+ cards.forEach(([label,value])=>{const card=node('div');card.append(node('small',label),node('strong',value));metrics.append(card)});
+ issues.replaceChildren();
+ const counts=(snap.issueCounts||[]).slice(0,8);
+ if(!counts.length)issues.append(node('p','No recurring issue categories recorded in this tab.','muted'));
+ counts.forEach(item=>{const row=node('div',undefined,'nova-issue-row');row.append(node('strong',item.id),node('span',fmt(item.count)));issues.append(row)});
+ events.replaceChildren();
+ const recent=(snap.recentEvents||[]).slice().reverse().slice(0,12);
+ if(!recent.length)events.append(node('li','No health events recorded yet.','muted'));
+ recent.forEach(event=>{const li=node('li');const when=Number(event.at)?new Date(event.at).toLocaleTimeString():'Time unavailable';li.append(node('strong',event.type||'event'),node('span',(event.detail||'')+' · '+when));events.append(li)});
+}
+$('novaEvolutionRefresh').onclick=renderNovaEvolution;
+renderNovaEvolution();
+const novaEvolutionTimer=setInterval(()=>{if(authorized&&!document.hidden)renderNovaEvolution()},3000);
+window.addEventListener('pagehide',()=>clearInterval(novaEvolutionTimer));
+
 packSpookyWirePreview($('packSpookyLab'));
 $('refresh').onclick=refresh;$('retry').onclick=refresh;$('export').onclick=exportData;$('checkDeploy').onclick=checkDeploy;
 timer=setInterval(()=>{if(authorized&&$('auto').checked&&!document.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized&&$('auto').checked)refresh()});window.addEventListener('pagehide',()=>{clearInterval(timer);closeInspector();});refresh();
