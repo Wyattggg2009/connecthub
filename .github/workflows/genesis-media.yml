@@ -21,3 +21,4 @@ jobs:
       - run: node tests/nova-call-quality.test.cjs
       - run: node tests/nova-call-diagnostics.test.cjs
       - run: node tests/nova-recovery-stages.test.cjs
+      - run: node tests/nova-connection-diagnosis.test.cjs
