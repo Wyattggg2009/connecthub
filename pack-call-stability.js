@@ -15,8 +15,19 @@ function stableHistoryRead(){try{const v=JSON.parse(localStorage.getItem(STABLE_
 function stableHistoryRecord(event,detail=''){
  try{const items=stableHistoryRead();items.unshift({time:Date.now(),event:String(event).slice(0,48),detail:String(detail).slice(0,140)});localStorage.setItem(STABLE_HISTORY_KEY,JSON.stringify(items.slice(0,30)));stableHistoryRender()}catch{}
 }
+function stablePatternInsight(items,now=Date.now()){
+ const recent=(Array.isArray(items)?items:[]).filter(x=>x&&Number.isFinite(x.time)&&x.time<=now&&now-x.time<=7*86400000);
+ const count=(event)=>recent.filter(x=>x.event===event).length;
+ const interruptions=count('Connection interrupted'),offline=count('Device offline'),retries=count('Recovery attempt');
+ const device=recent.filter(x=>/Microphone disconnected|Camera disconnected|device unavailable/i.test(String(x.detail||''))).length;
+ if(device>=2)return {title:'Repeated device interruptions',message:'A camera or microphone has disconnected repeatedly. Check the device cable, battery, browser permission and selected device before the next call.',kind:'device'};
+ if(offline>=2)return {title:'Repeated network dropouts',message:'This device has gone offline more than once recently. Check Wi-Fi stability or try another trusted network; Nova cannot diagnose the router or school network policy directly.',kind:'network'};
+ if(interruptions>=3||retries>=5)return {title:'Recurring call instability',message:'Recent calls show repeated interruptions or recovery attempts. Try a steadier network and pause large uploads or downloads. If this happens only on one network, its firewall or policy may be involved.',kind:'network'};
+ if(interruptions>=1||retries>=2)return {title:'Some connection trouble detected',message:'Nova has seen a recent interruption. Keep video on Auto or Data Saver and let Nova monitor the next call.',kind:'watch'};
+ return {title:'No recurring problem detected',message:'Nova has not found a repeated connection or device issue in the recent local history.',kind:'healthy'};
+}
 function stableHistoryRender(){
- const list=stable$('callNovaHistoryList');if(!list)return;const items=stableHistoryRead();list.replaceChildren();
+ const list=stable$('callNovaHistoryList');const items=stableHistoryRead();const insight=stablePatternInsight(items);const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=insight.title+' — '+insight.message;if(!list)return;list.replaceChildren();
  if(!items.length){const li=document.createElement('li');li.textContent='No connection events recorded yet.';list.append(li);return}
  for(const item of items){const li=document.createElement('li'),time=document.createElement('time'),detail=document.createElement('span');time.dateTime=new Date(item.time).toISOString();time.textContent=new Date(item.time).toLocaleString();detail.textContent=' · '+item.event+(item.detail?' — '+item.detail:'');li.append(time,detail);list.append(li)}
 }
@@ -146,7 +157,7 @@ async function stableDiagnostics(c){
   hyperSample(c,stats,pair);
   const fmt=(v,scale,suffix)=>Number.isFinite(v)?Math.round(v*scale)+suffix:'—';
   const audio=c.stream?.getAudioTracks()[0];
-  const localCandidate=stats.get(pair?.localCandidateId),remoteCandidate=stats.get(pair?.remoteCandidateId);\n  const diagnosis=stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,navigator.onLine,c.turnServers);\n  const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
+  const localCandidate=stats.get(pair?.localCandidateId),remoteCandidate=stats.get(pair?.remoteCandidateId);\n  const diagnosis=stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,navigator.onLine,c.turnServers);\n  const pattern=stablePatternInsight(stableHistoryRead());\n  const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=pattern.title+' — '+pattern.message;\n  const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
   const technical='Connection: '+(pc.connectionState||pc.iceConnectionState)+' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState);
   e.textContent=diagnosis+' '+health+' '+technical;
  }catch{if(stableLive(c))e.textContent='Nova could not read network statistics in this browser. The call may still work normally.'}
