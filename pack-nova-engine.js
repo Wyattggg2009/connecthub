@@ -110,8 +110,20 @@
     paintStatus();
   }
 
-  window.addEventListener('online', refreshStatus);
-  window.addEventListener('offline', refreshStatus);
+  // Capture only error categories, never exception messages, URLs, or user content.
+  window.addEventListener('error', event => {
+    const name = event?.error?.name || 'runtime-error';
+    reportIssue('runtime', name);
+    refreshStatus();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event?.reason;
+    const name = reason?.name || reason?.code || 'unhandled-rejection';
+    reportIssue('async', name);
+    refreshStatus();
+  });
+  window.addEventListener('online', () => { recordHealth('network', 'online'); refreshStatus(); });
+  window.addEventListener('offline', () => { recordHealth('network', 'offline'); refreshStatus(); });
   if (network?.addEventListener) network.addEventListener('change', refreshStatus);
   else if (network?.addListener) network.addListener(refreshStatus);
 
