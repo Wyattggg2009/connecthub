@@ -65,7 +65,57 @@ async function stableRecoverDevice(c,kind,endedTrack){
 // Local per-account device preference; only explicit selections are remembered.
 function stableDevicePrefs(){try{return user?JSON.parse(localStorage.getItem('pack-call-devices41:'+user.id)||'{}'):{} }catch{return {}}}
 function stableRemember(kind,id){if(!user)return;try{const d=stableDevicePrefs();d[kind]=id||'';localStorage.setItem('pack-call-devices41:'+user.id,JSON.stringify(d))}catch{}}
-async function stableDiagnostics(c){if(!stableLive(c))return;const e=stable$('callNetwork41'),r=c.recovery;if(!e||!r||r.diagnosticsBusy)return;r.diagnosticsBusy=true;const pc=c.pc;try{const stats=await pc.getStats();if(!stableLive(c))return;let pair=null,transport=null,remoteAudio=null,remoteVideo=null,localAudio=null;stats.forEach(x=>{if(x.type==='transport'&&x.selectedCandidatePairId)transport=x;if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')pair=x;if(x.type==='remote-inbound-rtp'){if((x.kind||x.mediaType)==='audio')remoteAudio=x;else if((x.kind||x.mediaType)==='video')remoteVideo=x}if(x.type==='inbound-rtp'&&(x.kind||x.mediaType)==='audio'&&!x.isRemote)localAudio=x});if(transport)pair=stats.get(transport.selectedCandidatePairId)||pair;hyperSample(c,stats,pair);const fmt=(v,scale,suffix)=>Number.isFinite(v)?Math.round(v*scale)+suffix:'—';const audio=c.stream?.getAudioTracks()[0];e.textContent='Connection: '+(pc.connectionState||pc.iceConnectionState)+ ' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState); }catch{if(stableLive(c))e.textContent='Network statistics unavailable in this browser.'}finally{r.diagnosticsBusy=false}}
+function stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c){
+ if(!stableLive(c))return 'Call ended.';
+ if(!audio||audio.readyState==='ended')return 'Microphone unavailable. Check your selected microphone in Devices.';
+ if(audio.muted)return 'Microphone is temporarily interrupted. Check the device connection and browser permissions.';
+ if(audio.enabled===false)return 'Your microphone is muted.';
+ const rtt=pair?.currentRoundTripTime;
+ const lossValues=[remoteAudio?.fractionLost,remoteVideo?.fractionLost].filter(Number.isFinite);
+ const loss=lossValues.length?Math.max(...lossValues):null;
+ const jitter=Number.isFinite(localAudio?.jitter)?localAudio.jitter*1000:null;
+ const bandwidth=pair?.availableOutgoingBitrate;
+ if(!pair)return 'No active network path is selected yet. Nova is still checking the connection.';
+ if(Number.isFinite(rtt)&&rtt>.55)return 'High network delay is affecting the call. Try moving closer to Wi-Fi or pausing other downloads.';
+ if(Number.isFinite(loss)&&loss>.10)return 'Network packets are being lost. Move closer to your router or switch to a steadier network.';
+ if(Number.isFinite(jitter)&&jitter>45)return 'Your connection is unstable. Try a stronger Wi-Fi signal; Nova is protecting voice first.';
+ if(Number.isFinite(bandwidth)&&bandwidth>0&&bandwidth<180000)return 'Very limited upload bandwidth. Nova is reducing video to help keep audio connected.';
+ if(Number.isFinite(rtt)&&rtt>.25)return 'Network delay is elevated. Audio should remain prioritized while Nova adjusts video.';
+ if(Number.isFinite(loss)&&loss>.03)return 'Some network packets are being lost. Nova is monitoring the call and adjusting video.';
+ if(Number.isFinite(jitter)&&jitter>25)return 'Audio timing is uneven. A steadier Wi-Fi connection may improve sound.';
+ if(Number.isFinite(bandwidth)&&bandwidth>0&&bandwidth<900000)return 'Upload bandwidth is limited. Nova is balancing video quality to protect the call.';
+ if(c.video&&!c.stream?.getVideoTracks().some(t=>t.readyState==='live'))return 'Camera is unavailable. Check Devices or reconnect the camera.';
+ return 'Connection looks healthy. Nova is monitoring audio and video.';
+}
+async function stableDiagnostics(c){
+ if(!stableLive(c))return;
+ const e=stable$('callNetwork41'),r=c.recovery;
+ if(!e||!r||r.diagnosticsBusy)return;
+ r.diagnosticsBusy=true;
+ const pc=c.pc;
+ try{
+  const stats=await pc.getStats();
+  if(!stableLive(c))return;
+  let pair=null,transport=null,remoteAudio=null,remoteVideo=null,localAudio=null;
+  stats.forEach(x=>{
+   if(x.type==='transport'&&x.selectedCandidatePairId)transport=x;
+   if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')pair=x;
+   if(x.type==='remote-inbound-rtp'){
+    if((x.kind||x.mediaType)==='audio')remoteAudio=x;
+    else if((x.kind||x.mediaType)==='video')remoteVideo=x;
+   }
+   if(x.type==='inbound-rtp'&&(x.kind||x.mediaType)==='audio'&&!x.isRemote)localAudio=x;
+  });
+  if(transport)pair=stats.get(transport.selectedCandidatePairId)||pair;
+  hyperSample(c,stats,pair);
+  const fmt=(v,scale,suffix)=>Number.isFinite(v)?Math.round(v*scale)+suffix:'—';
+  const audio=c.stream?.getAudioTracks()[0];
+  const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
+  const technical='Connection: '+(pc.connectionState||pc.iceConnectionState)+' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState);
+  e.textContent=health+' '+technical;
+ }catch{if(stableLive(c))e.textContent='Nova could not read network statistics in this browser. The call may still work normally.'}
+ finally{r.diagnosticsBusy=false}
+}
 async function stableMediaExplain(error){
   if(error?.name==='NotAllowedError'||error?.name==='PermissionDeniedError'||error?.name==='SecurityError')
     return Error('Camera or microphone access is blocked. Allow Pack to use the device in your browser site settings, then try again. On a managed school device, an administrator may block access.');
