@@ -31,6 +31,7 @@ const code=[
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
 ...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
 ...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenPresentation','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
+fs.readFileSync(path.join(root,'pack-nova-engine.js'),'utf8'),
 "packCallWireView();"
 ].join('\n');
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8')
@@ -198,9 +199,11 @@ const server=http.createServer((req,res)=>{
    await stableTick(call);
    const healthyTier=stableNetworkTier({currentRoundTripTime:.06,availableOutgoingBitrate:12000000},null,null,{jitter:.003,packetsLost:0,packetsReceived:1200});
    const weakTier=stableNetworkTier({currentRoundTripTime:.7,availableOutgoingBitrate:120000},null,null,{jitter:.08,packetsLost:20,packetsReceived:100});
-   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended,healthyTier,weakTier,weakAudioBitrate:stableAudioBitrate(weakTier)};
+   let networkAttempts=0;const delivered=await window.PackNova.retry(async()=>{networkAttempts++;if(networkAttempts<3)throw new TypeError('Failed to fetch');return 'delivered'},{retries:3,baseDelay:100,maxDelay:100});
+   let permissionAttempts=0;try{await window.PackNova.retry(async()=>{permissionAttempts++;const error=new Error('Permission denied');error.code='42501';throw error},{retries:3,baseDelay:100,maxDelay:100})}catch{}
+   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended,healthyTier,weakTier,weakAudioBitrate:stableAudioBitrate(weakTier),networkRetry:delivered==='delivered'&&networkAttempts===3,permissionNotRetried:permissionAttempts===1};
  });
- assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true,healthyTier:'ultra',weakTier:'survival',weakAudioBitrate:24000});
+ assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true,healthyTier:'ultra',weakTier:'survival',weakAudioBitrate:24000,networkRetry:true,permissionNotRetried:true});
  console.log('GENESIS LOCAL MEDIA '+JSON.stringify({...result,remoteFace:'passed',samsungFallback:'passed',fullscreen:'passed',phoneBar:'passed',recovery:'passed'}));
  await ctx.close();
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.rmSync(directory,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
