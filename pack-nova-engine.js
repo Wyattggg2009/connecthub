@@ -6,6 +6,40 @@
 
   const network = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
   let realtime = 'starting';
+  const healthEvents = [];
+  const errorCounts = Object.create(null);
+  const MAX_HEALTH_EVENTS = 80;
+  let lastHealthChange = Date.now();
+
+  function recordHealth(type, detail) {
+    const safeType = String(type || 'event').slice(0, 32);
+    const safeDetail = String(detail || '').slice(0, 48);
+    healthEvents.push({ at: Date.now(), type: safeType, detail: safeDetail });
+    if (healthEvents.length > MAX_HEALTH_EVENTS) healthEvents.splice(0, healthEvents.length - MAX_HEALTH_EVENTS);
+    lastHealthChange = Date.now();
+  }
+
+  function reportIssue(area, code) {
+    const key = String(area || 'app').replace(/[^a-z0-9_-]/gi, '').slice(0, 24) || 'app';
+    const issue = String(code || 'unknown').replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'unknown';
+    const id = key + ':' + issue;
+    errorCounts[id] = (errorCounts[id] || 0) + 1;
+    recordHealth('issue', id);
+    return { id, count: errorCounts[id] };
+  }
+
+  function healthSnapshot() {
+    const counts = Object.keys(errorCounts).map(id => ({ id, count: errorCounts[id] })).sort((a, b) => b.count - a.count);
+    return {
+      state: !navigator.onLine ? 'offline' : realtime === 'live' ? 'healthy' : realtime === 'recovering' ? 'recovering' : 'degraded',
+      connection: connectionInfo(),
+      realtime,
+      issueCounts: counts,
+      recentEvents: healthEvents.slice(-20).map(event => ({ ...event })),
+      lastChange: lastHealthChange
+    };
+  }
+
 
   function connectionInfo() {
     const online = navigator.onLine !== false;
@@ -44,7 +78,8 @@
       try {
         return await task(attempt + 1);
       } catch (error) {
-        if (attempt >= retries || !isTransient(error)) throw error;
+        if (attempt >= retries || !isTransient(error)) { reportIssue('request', error?.name || error?.code || 'failed'); throw error; }
+        reportIssue('request', 'transient-retry');
         const delay = Math.min(maxDelay, baseDelay * Math.pow(2, attempt));
         if (typeof opts.onRetry === 'function') {
           try { opts.onRetry(attempt + 1, error, delay); } catch (_) {}
@@ -65,7 +100,9 @@
   }
 
   function setRealtime(state) {
-    realtime = state === true || state === 'live' ? 'live' : state === 'recovering' ? 'recovering' : 'polling';
+    const next = state === true || state === 'live' ? 'live' : state === 'recovering' ? 'recovering' : 'polling';
+    if (next !== realtime) recordHealth('realtime', realtime + '->' + next);
+    realtime = next;
     paintStatus();
   }
 
@@ -83,6 +120,8 @@
     isTransient,
     retry,
     setRealtime,
-    refreshStatus
+    refreshStatus,
+    reportIssue,
+    healthSnapshot
   });
 })();
