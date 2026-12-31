@@ -29,7 +29,7 @@ const code=[
 ...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
 ...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
-...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
+...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenPresentation','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
 "packCallWireView();"
 ].join('\n');
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8')
