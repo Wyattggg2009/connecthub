@@ -19,3 +19,4 @@ jobs:
       - run: node tests/genesis_media.cjs
       - run: node tests/nova-device-recovery.test.cjs
       - run: node tests/nova-call-quality.test.cjs
+      - run: node tests/nova-call-diagnostics.test.cjs
