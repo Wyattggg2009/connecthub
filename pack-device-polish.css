@@ -82,3 +82,31 @@ html[data-harbor-site][data-pack-device="chromebook"] body #chat #messageForm te
 @media(prefers-reduced-motion:reduce){
  html[data-pack-device] *,html[data-pack-device] *:before,html[data-pack-device] *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+/* Flip handset: compact, legible controls with no decorative payload. */
+html[data-flip] body{font:14px/1.4 Arial,sans-serif;background:#0b1b2a;color:#f4f8fc}
+html[data-flip] .commandHeader{background:#11263a;border-bottom:1px solid #294a67}
+html[data-flip] .commandBrand strong{font-size:18px;letter-spacing:-.02em}
+html[data-flip] .commandBrand small{color:#b6cde2}
+html[data-flip] .loginCard{border:1px solid #34516d;background:#13283d;border-radius:12px}
+html[data-flip] .navTiles button{background:#172f49;border:1px solid #345878;border-radius:8px;min-height:36px}
+html[data-flip] .navTiles button.auroraSelected{background:#214d70;border-color:#8acbff}
+html[data-flip] .navActions button{background:#172f49;border-color:#345878}
+html[data-flip] .primaryButton{background:#6bb8ff;border-color:#6bb8ff;color:#09213a}
+html[data-flip] button:focus,html[data-flip] a:focus,html[data-flip] input:focus,html[data-flip] textarea:focus,html[data-flip] select:focus{outline:3px solid #ffd36b!important;outline-offset:1px}
+html[data-flip] .messages{border-color:#34516d;background:#091725}
+html[data-flip] .bubble{border-color:#34516d;background:#172f49}
+html[data-flip] .bubble.mine{background:#17496a;border-color:#4e8bb6}
+html[data-flip] .consoleIcon,html[data-flip] .packVectorIcon{display:none!important}
+@media(max-width:360px){
+ html[data-flip] main,html[data-flip] .commandInner{max-width:100%;width:100%;padding-left:7px;padding-right:7px}
+ html[data-flip] .navTiles button,html[data-flip] #app[data-console-page] .navTiles button,html[data-flip] .navActions button{width:48%;min-height:38px;margin:2px 1%;font-size:12px}
+ html[data-flip] .navTiles button{text-align:left;padding:5px 7px}
+ html[data-flip] .dashTiles button{width:48%;min-height:54px}
+ html[data-flip] .dashTiles strong{font-size:20px}
+ html[data-flip] .messages{height:44vh;min-height:105px}
+}
+@media(max-height:420px){
+ html[data-flip] .messages{height:34vh;min-height:80px}
+ html[data-flip] .commandInner{padding-top:3px;padding-bottom:3px}
+ html[data-flip] main{padding-top:3px}
+}
