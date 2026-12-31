@@ -11,10 +11,10 @@ const states={
 const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.png':'image/png'};
 function staticMarkup(name,base){
  let html=fs.readFileSync(path.join(root,name),'utf8')
-  .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,'')
-  .replace(/<meta\\b(?=[^>]*\\bhttp-equiv\\s*=\\s*["']?refresh\\b)[^>]*>/gi,'')
-  .replace(/<base\\b[^>]*>/gi,'');
- return html.replace(/<head\\b[^>]*>/i,head=>head+'<base href="'+base+'/">');
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+  .replace(/<meta\b(?=[^>]*\bhttp-equiv\s*=\s*["']?refresh\b)[^>]*>/gi,'')
+  .replace(/<base\b[^>]*>/gi,'');
+ return html.replace(/<head\b[^>]*>/i,head=>head+'<base href="'+base+'/">');
 }
 async function loadStatic(page,name,base){await page.setContent(staticMarkup(name,base),{waitUntil:'load'});}
 const server=http.createServer((req,res)=>{
