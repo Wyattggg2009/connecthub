@@ -310,3 +310,14 @@ html[data-harbor-site] .nova-health-score{display:flex;align-items:center;justif
 html[data-harbor-site] .nova-health-score small{display:block;color:#64748b;font-size:9px;font-weight:800;letter-spacing:.1em}
 html[data-harbor-site] .nova-health-score strong{display:block;margin-top:3px;color:#183b54;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
 html[data-harbor-site] .nova-health-score span{padding:6px 9px;border-radius:999px;background:#fff;color:#315b70;font-size:11px;font-weight:800}
+
+/* Nova health score: transparent point-by-point explanation */
+html[data-harbor-site] .nova-health-breakdown{margin:-3px 0 12px;padding:10px 12px;border:1px solid #e5edf5;border-radius:12px;background:#fff}
+html[data-harbor-site] .nova-health-breakdown>small{display:block;margin-bottom:7px;color:#8290a4;font-size:9px;font-weight:800;letter-spacing:.1em}
+html[data-harbor-site] .nova-health-breakdown ol{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+html[data-harbor-site] .nova-health-breakdown li{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#52647d;font-size:11px;line-height:1.4}
+html[data-harbor-site] .nova-health-breakdown li strong{flex:none;color:#315b70;font-variant-numeric:tabular-nums}
+html[data-harbor-site] .nova-health-breakdown li strong:not(:empty){font-weight:800}
+html[data-harbor-site] .nova-health-breakdown .nova-health-total{margin-top:5px;padding-top:7px;border-top:1px solid #e8eef5;color:#243b53;font-weight:800}
+html[data-harbor-site] .nova-health-breakdown .nova-health-total strong{color:#1769a0}
+html[data-harbor-site] .nova-health-breakdown>p{margin:8px 0 0;color:#8290a4;font-size:10px;line-height:1.45}
