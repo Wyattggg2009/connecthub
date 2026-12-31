@@ -147,7 +147,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#genesisTheme option').count(),10);
   await page.locator('#genesisExperience').selectOption('community');
   await page.locator('#genesisApplyPreset').click();
-  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','groups','notifications','apps','profile']);
+  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','groups','notifications','apps','profile','friends']);
   await page.locator('#genesisExperience').selectOption('personal');
   await page.locator('#genesisApplyPreset').click();
   for(const id of ['genesis','porcelain','cobalt','amethyst','titanium','ocean','forest','sunset','obsidian','cloud']){
@@ -158,7 +158,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'compact');
   await page.locator('#genesisNavEditor').evaluate(e=>e.closest('details').open=true);
   await page.getByLabel('Navigation position 3').selectOption('notifications');
-  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','calls','notifications','apps','profile']);
+  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','calls','notifications','apps','profile','friends']);
   await page.locator('#auroraThemeClose').click();
   await page.reload();
   await page.locator('#genesisWelcome').waitFor();
