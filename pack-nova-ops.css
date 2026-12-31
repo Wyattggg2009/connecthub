@@ -1,0 +1,36 @@
+/* Nova unified admin + developer workspace. All rules stay inside the developer section. */
+#developerCenter{margin:34px 0 12px;padding:clamp(16px,2.6vw,30px);border:1px solid #e3e8f1;border-radius:24px;background:#f5f7fb;color:#182438;box-shadow:0 12px 34px rgba(28,48,82,.07);scroll-margin-top:18px}
+#developerCenter *{box-sizing:border-box}#developerCenter [hidden]{display:none!important}
+#developerCenter .novaDevHeading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 22px}
+#developerCenter .novaDevHeading h2{margin:4px 0;font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}
+#developerCenter .novaDevHeading p{margin:4px 0;color:#718096}
+#developerCenter .novaDevEyebrow{font-size:11px;font-weight:850;letter-spacing:.13em;color:#0866ff!important}
+#developerCenter .novaDevPill,#developerCenter .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #dfe7f2;border-radius:99px;background:#fff;color:#53647b;font-size:13px;font-weight:750}
+#developerCenter .panel,#developerCenter .metric{min-width:0;padding:19px;border:1px solid #e3e8f1;border-radius:18px;background:#fff;color:#182438;box-shadow:0 4px 14px rgba(28,48,82,.035)}
+#developerCenter .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin:16px 0}
+#developerCenter .metric small{display:block;color:#718096}
+#developerCenter .metric strong{display:block;margin:8px 0;font-size:clamp(24px,3vw,32px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#developerCenter .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+#developerCenter .sectionTitle,#developerCenter .ops-health-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#developerCenter h2,#developerCenter h3{color:#182438}
+#developerCenter p,#developerCenter .muted,#developerCenter small{color:#718096}
+#developerCenter a{color:#0866ff;text-underline-offset:3px}
+#developerCenter button,#developerCenter select,#developerCenter input:not([type=checkbox]),#developerCenter textarea{font:inherit;color:#24354c;background:#f6f8fb;border:1px solid #dfe6ef;border-radius:11px;padding:9px 12px;min-height:40px}
+#developerCenter button{cursor:pointer;font-weight:700;transition:transform .16s ease,background .16s ease,border-color .16s ease}
+#developerCenter button:hover{background:#eaf2ff;border-color:#bcd3fa}#developerCenter button:active{transform:translateY(1px) scale(.985)}#developerCenter button:disabled{opacity:.55;cursor:not-allowed}
+#developerCenter :is(button,a,input,select):focus-visible{outline:3px solid rgba(8,102,255,.22);outline-offset:2px}
+#developerCenter .ops-sections{position:sticky;top:8px;z-index:4;display:flex;gap:7px;flex-wrap:wrap;padding:9px;margin:0 0 20px;border:1px solid #e3e8f1;border-radius:15px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px)}
+#developerCenter .ops-sections a{padding:8px 12px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:750}#developerCenter .ops-sections a:hover{background:#eaf2ff}
+#developerCenter .ops-area{margin:16px 0}#developerCenter .detail{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e8edf4}#developerCenter .detail strong{text-align:right;overflow-wrap:anywhere}
+#developerCenter .good{color:#13835b!important}#developerCenter .warn{color:#a86a12!important}#developerCenter .bad{color:#c33b4c!important}
+#developerCenter .alert{margin:8px 0;padding:12px 14px;border:1px solid #f0d49a;border-radius:12px;background:#fff8e9;color:#805313}
+#developerCenter .meter{width:100%;height:10px;accent-color:#0866ff}#developerCenter .chart{min-height:110px;overflow:hidden}
+#developerCenter .links,#developerCenter .ops-tools{display:flex;flex-wrap:wrap;gap:10px}#developerCenter .ops-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#developerCenter .ops-primary{background:#0866ff;color:white;border-color:#0866ff}#developerCenter .ops-primary:hover{background:#0058e8;color:white}
+#developerCenter .ops-section-heading{margin-bottom:12px}#developerCenter .inspectorHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#developerCenter dialog{max-width:min(680px,calc(100vw - 24px));max-height:88dvh;overflow:auto;border:1px solid #dfe6ef;border-radius:20px;background:#fff;color:#182438;padding:20px;box-shadow:0 24px 80px rgba(15,35,65,.22)}
+#developerCenter dialog::backdrop{background:rgba(18,32,52,.42);backdrop-filter:blur(3px)}
+#developerCenter .inspectorFields{display:flex;align-items:end;gap:10px;flex-wrap:wrap}#developerCenter .inspectorFields label{flex:1;min-width:180px}
+#developerCenter .inspectorFields input,#developerCenter .inspectorFields select{display:block;width:100%;margin-top:5px}
+#developerCenter .ops-health-heading{margin-bottom:14px}#developerCenter .legend{display:flex;gap:12px;flex-wrap:wrap}#developerCenter footer{padding:18px 0;color:#718096}
+@media(max-width:760px){#developerCenter .layout{grid-template-columns:1fr}#developerCenter .novaDevHeading{display:block}#developerCenter .novaDevPill{margin-top:10px}#developerCenter .ops-sections{position:static}#developerCenter{padding:14px;border-radius:18px}}
