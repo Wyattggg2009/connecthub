@@ -149,6 +149,27 @@ function stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,online,turnC
  if(local==='srflx'||remote==='srflx')return 'Call is using a direct internet path. Network delay and packet-loss readings show how steady it is.';
  return 'A network path is active. Nova is monitoring its delay, packet loss and available bandwidth.';
 }
+function stableNetworkTrend(samples){
+ const rows=(Array.isArray(samples)?samples:[]).filter(x=>x&&Number.isFinite(x.time)&&Number.isFinite(x.score)).slice(-8);
+ if(rows.length<4)return {title:'Building connection history',message:'Nova needs a few more live samples before it can tell whether this call is improving or worsening.',kind:'waiting'};
+ const mid=Math.floor(rows.length/2),avg=a=>a.reduce((n,x)=>n+x.score,0)/a.length;
+ const earlier=avg(rows.slice(0,mid)),later=avg(rows.slice(mid)),delta=earlier-later;
+ if(delta>=12)return {title:'Connection is improving',message:'Recent call measurements are better than the earlier samples.',kind:'improving'};
+ if(delta<=-12)return {title:'Connection is getting worse',message:'Recent call measurements have declined. Try steadier Wi-Fi or reduce video quality.',kind:'worsening'};
+ return {title:'Connection is holding steady',message:'Recent call measurements have not changed significantly.',kind:'steady'};
+}
+function stableNetworkScore(pair,remoteAudio,remoteVideo,localAudio,outVideo){
+ const rtt=Number.isFinite(pair?.currentRoundTripTime)?pair.currentRoundTripTime*1000:null;
+ const loss=[remoteAudio?.fractionLost,remoteVideo?.fractionLost].filter(Number.isFinite);
+ const lost=loss.length?Math.max(...loss)*100:null;
+ const jitter=Number.isFinite(localAudio?.jitter)?localAudio.jitter*1000:null;
+ let score=100;
+ if(rtt!==null)score-=Math.min(40,Math.max(0,rtt-80)*.08);
+ if(lost!==null)score-=Math.min(35,lost*3);
+ if(jitter!==null)score-=Math.min(25,Math.max(0,jitter-10)*.5);
+ if(outVideo?.qualityLimitationReason==='cpu')score-=15;
+ return Math.max(0,Math.min(100,Math.round(score)));
+}
 function stableNetworkInsight({online=true,pair=null,localCandidate=null,remoteCandidate=null,outVideo=null,remoteAudio=null,remoteVideo=null,localAudio=null}={}){
  if(online===false)return {kind:'offline',title:'Device offline',message:'Your device has no network connection. Nova will pause retries until it returns.'};
  const state=pair?'connected':'no-path';
@@ -218,12 +239,16 @@ async function stableDiagnostics(c){
   const localCandidate=stats.get(pair?.localCandidateId),remoteCandidate=stats.get(pair?.remoteCandidateId);
   const diagnosis=stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,navigator.onLine,c.turnServers);
   const networkInsight=stableNetworkInsight({online:navigator.onLine,pair,localCandidate,remoteCandidate,outVideo,remoteAudio,remoteVideo,localAudio});
+  r.networkSamples=Array.isArray(r.networkSamples)?r.networkSamples:[];
+  r.networkSamples.push({time:Date.now(),score:stableNetworkScore(pair,remoteAudio,remoteVideo,localAudio,outVideo)});
+  r.networkSamples=r.networkSamples.slice(-8);
+  const trend=stableNetworkTrend(r.networkSamples);
   if(r.lastNetworkInsight!==networkInsight.kind){r.lastNetworkInsight=networkInsight.kind;stableHistoryRecord('Nova diagnosis',networkInsight.title);}
   const pattern=stablePatternInsight(stableHistoryRead());
   const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=pattern.title+' — '+pattern.message;
   const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
   const technical='Connection: '+(pc.connectionState||pc.iceConnectionState)+' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState);
-  e.textContent=diagnosis+' '+health+' '+technical;const diagnosisText=stable$('callNovaDiagnosisText');if(diagnosisText)diagnosisText.textContent=networkInsight.title+'. '+networkInsight.message+' '+diagnosis+' '+health;stableDiagnosticCenter(c);
+  e.textContent=diagnosis+' '+health+' '+technical;const diagnosisText=stable$('callNovaDiagnosisText');if(diagnosisText)diagnosisText.textContent=networkInsight.title+'. '+networkInsight.message+' Trend: '+trend.title+'. '+trend.message+' '+diagnosis+' '+health;stableDiagnosticCenter(c);
  }catch{if(stableLive(c))e.textContent='Nova could not read network statistics in this browser. The call may still work normally.'}
  finally{r.diagnosticsBusy=false}
 }
