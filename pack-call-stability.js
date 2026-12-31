@@ -60,9 +60,24 @@ function stableDashboardRender(c=call){
  set('callNovaEvents',String(recent));
  const samples=Array.isArray(r?.networkSamples)?r.networkSamples:[];
  const latest=samples.length?samples[samples.length-1].score:null;
- const healthScore=stableNovaHealthScore(latest,items);
+ const health=stableNovaHealthBreakdown(latest,items);
+ const healthScore=health.score;
  set('callNovaHealthScore',String(healthScore)+'/100');
- set('callNovaHealthLabel',stableNovaHealthLabel(healthScore));
+ set('callNovaHealthLabel',health.label);
+ const factors=stable$('callNovaHealthFactors');
+ if(factors){
+  factors.replaceChildren();
+  for(const factor of health.factors){
+   const li=document.createElement('li'),name=document.createElement('span'),value=document.createElement('strong');
+   name.textContent=factor.label;
+   value.textContent=(factor.points>0?'+':'')+factor.points;
+   li.append(name,value);factors.append(li);
+  }
+  const total=document.createElement('li'),name=document.createElement('span'),value=document.createElement('strong');
+  name.textContent='Final score'+(health.clamped?' (bounded to 0–100)':'');
+  value.textContent=healthScore+'/100';
+  total.className='nova-health-total';total.append(name,value);factors.append(total);
+ }
  set('callNovaDecision',r?.lastMode?'Currently applying '+r.lastMode+' video quality':insight.kind==='device'?'Check selected camera or microphone':insight.kind==='network'?'Using voice-first Data Saver':'Monitoring connection automatically');
  root.dataset.health=insight.kind;
  stableDiagnosticCenter(c);
@@ -158,16 +173,26 @@ function stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,online,turnC
  if(local==='srflx'||remote==='srflx')return 'Call is using a direct internet path. Network delay and packet-loss readings show how steady it is.';
  return 'A network path is active. Nova is monitoring its delay, packet loss and available bandwidth.';
 }
-function stableNovaHealthScore(networkScore,items,now=Date.now()){
- const recent=(Array.isArray(items)?items:[]).filter(x=>x&&Number.isFinite(x.time)&&now-x.time<=86400000);
+function stableNovaHealthBreakdown(networkScore,items,now=Date.now()){
+ const recent=(Array.isArray(items)?items:[]).filter(x=>x&&Number.isFinite(x.time)&&x.time<=now&&now-x.time<=86400000);
  const failures=recent.filter(x=>x.event==='Nova recovery failed').length;
  const successes=recent.filter(x=>x.event==='Nova recovery success').length;
  const interruptions=recent.filter(x=>x.event==='Connection interrupted').length;
  const deviceIssues=recent.filter(x=>/device unavailable|Microphone disconnected|Camera disconnected/i.test(String(x.detail||''))).length;
- let score=Number.isFinite(networkScore)?networkScore:75;
- score-=Math.min(24,failures*8)+Math.min(18,interruptions*6)+Math.min(12,deviceIssues*6);
- score+=Math.min(8,successes*2);
- return Math.max(0,Math.min(100,Math.round(score)));
+ const base=Number.isFinite(networkScore)?Math.max(0,Math.min(100,networkScore)):75;
+ const factors=[
+  {label:Number.isFinite(networkScore)?'Current network estimate':'Network baseline (waiting for live stats)',points:Math.round(base)},
+  {label:'Failed recoveries ('+failures+')',points:-Math.min(24,failures*8)},
+  {label:'Connection interruptions ('+interruptions+')',points:-Math.min(18,interruptions*6)},
+  {label:'Device issues ('+deviceIssues+')',points:-Math.min(12,deviceIssues*6)},
+  {label:'Successful recoveries ('+successes+')',points:Math.min(8,successes*2)}
+ ];
+ const raw=factors.reduce((sum,f)=>sum+f.points,0);
+ const score=Math.max(0,Math.min(100,Math.round(raw)));
+ return {score,label:stableNovaHealthLabel(score),base,raw,factors,clamped:score!==Math.round(raw)};
+}
+function stableNovaHealthScore(networkScore,items,now=Date.now()){
+ return stableNovaHealthBreakdown(networkScore,items,now).score;
 }
 function stableNovaHealthLabel(score){
  return score>=85?'Excellent':score>=70?'Good':score>=50?'Fair':'Needs attention';
