@@ -1,102 +1,24 @@
-/* PACK NOVA — new visual system for The Pack.
-   Presentation layer only. Existing Harbor identifiers remain for compatibility. */
-
-/* Palette: graphite / midnight with aurora teal, blue and violet. */
+/* PACK NOVA — one fixed Messenger-inspired visual system.
+   Light, calm surfaces with clear blue accents and familiar chat bubbles. */
 html[data-harbor-site] {
-  --nova-bg: #09131d;
-  --nova-panel: #101e2a;
-  --nova-panel-raised: #172b39;
-  --nova-panel-hover: #1e3b48;
-  --nova-line: #2b4855;
-  --nova-text: #eff8f8;
-  --nova-muted: #9eb5bd;
-  --nova-teal: #51dec9;
-  --nova-blue: #65b9ee;
-  --nova-violet: #a58bf5;
-  --nova-danger: #ffb8c0;
-  --nova-gradient: linear-gradient(112deg, #51dec9 0%, #65b9ee 56%, #a58bf5 100%);
-  --nova-gradient-soft: linear-gradient(112deg, rgba(81,222,201,.15), rgba(101,185,238,.12) 58%, rgba(165,139,245,.12));
-  --nova-shadow: 0 20px 54px rgba(0,0,0,.24);
-  --nova-shadow-soft: 0 9px 28px rgba(0,0,0,.15);
-  --nova-radius: 18px;
-  --nova-radius-lg: 25px;
-  --nova-speed: 180ms cubic-bezier(.2,.75,.25,1);
-  --ps-bg: var(--nova-bg);
-  --ps-panel: var(--nova-panel);
-  --ps-raised: var(--nova-panel-raised);
-  --ps-hover: var(--nova-panel-hover);
-  --ps-line: var(--nova-line);
-  --ps-text: var(--nova-text);
-  --ps-muted: var(--nova-muted);
-  --ps-green: var(--nova-teal);
-  --ps-on: #06211e;
-  --ps-danger: var(--nova-danger);
-  --ps-danger-bg: #4a2831;
-  --ps-good-bg: #183d3b;
-  --harbor-paper: var(--nova-bg);
-  --harbor-inbox: var(--nova-panel);
-  --harbor-white: #142634;
-  --harbor-ink: var(--nova-text);
-  --harbor-quiet: var(--nova-muted);
-  --harbor-rule: var(--nova-line);
-  --harbor-mint: #1c4948;
-  --harbor-focus: var(--nova-teal);
-  --harbor-rust: #f0a18a;
-  --harbor-link: #78ead8;
-  --harbor-soft-pressed: #1b3945;
-  --hws-paper: var(--nova-bg);
-  --hws-ink: var(--nova-text);
-  --hws-quiet: var(--nova-muted);
-  --hws-panel: #142634;
-  --hws-soft: var(--nova-panel);
-  --hws-line: var(--nova-line);
-  --hws-accent: var(--nova-teal);
-  --hws-selected: #1c4948;
-  --hws-inset: var(--nova-panel-raised);
-  --pack-rail: 104px;
-  --pack-contacts: clamp(278px, 24vw, 350px);
-  color-scheme: dark;
-}
-
-html[data-harbor-site][data-hub-theme=ocean] {
-  --nova-teal: #38bdf8;
-  --nova-blue: #60a5fa;
-  --nova-violet: #818cf8;
-  --nova-gradient: linear-gradient(112deg,#38bdf8 0%,#60a5fa 56%,#818cf8 100%);
-  --nova-gradient-soft: linear-gradient(112deg,rgba(56,189,248,.15),rgba(96,165,250,.12) 58%,rgba(129,140,248,.12));
-}
-html[data-harbor-site][data-hub-theme=forest] {
-  --nova-teal: #55d6a0;
-  --nova-blue: #65c7bd;
-  --nova-violet: #b4c977;
-  --nova-gradient: linear-gradient(112deg,#55d6a0 0%,#65c7bd 56%,#b4c977 100%);
-  --nova-gradient-soft: linear-gradient(112deg,rgba(85,214,160,.15),rgba(101,199,189,.12) 58%,rgba(180,201,119,.12));
-}
-html[data-harbor-site][data-hub-theme=rose] {
-  --nova-teal: #fb78a9;
-  --nova-blue: #c08df5;
-  --nova-violet: #77c6ef;
-  --nova-gradient: linear-gradient(112deg,#fb78a9 0%,#c08df5 56%,#77c6ef 100%);
-  --nova-gradient-soft: linear-gradient(112deg,rgba(251,120,169,.15),rgba(192,141,245,.12) 58%,rgba(119,198,239,.12));
-}
-html[data-harbor-site][data-hub-theme=light] {
-  --nova-teal: #087d78;
-  --nova-blue: #277eb7;
-  --nova-violet: #7259c5;
-  --nova-gradient: linear-gradient(112deg,#087d78 0%,#277eb7 56%,#7259c5 100%);
-  --nova-gradient-soft: linear-gradient(112deg,rgba(8,125,120,.12),rgba(39,126,183,.09) 58%,rgba(114,89,197,.09));
-}
-html[data-harbor-site]:is([data-harbor-tone=light],[data-pack-tone=light],[data-hub-theme=light]) {
-  --nova-bg: #f2f7f8;
+  --nova-bg: #f5f7fb;
   --nova-panel: #ffffff;
-  --nova-panel-raised: #eaf2f4;
-  --nova-panel-hover: #dcebed;
-  --nova-line: #d0dfe3;
-  --nova-text: #17313b;
-  --nova-muted: #617b83;
-  --nova-danger: #9d3544;
-  --nova-shadow: 0 18px 44px rgba(31,65,75,.10);
-  --nova-shadow-soft: 0 8px 22px rgba(31,65,75,.07);
+  --nova-panel-raised: #f1f4f9;
+  --nova-panel-hover: #eaf1ff;
+  --nova-line: #e3e8f1;
+  --nova-text: #182438;
+  --nova-muted: #718096;
+  --nova-teal: #0866ff;
+  --nova-blue: #3992ff;
+  --nova-violet: #7657e8;
+  --nova-danger: #d94357;
+  --nova-gradient: linear-gradient(112deg, #0866ff 0%, #328cff 62%, #7657e8 100%);
+  --nova-gradient-soft: linear-gradient(112deg, rgba(8,102,255,.10), rgba(118,87,232,.07));
+  --nova-shadow: 0 18px 46px rgba(28,48,82,.11);
+  --nova-shadow-soft: 0 5px 18px rgba(28,48,82,.055);
+  --nova-radius: 17px;
+  --nova-radius-lg: 23px;
+  --nova-speed: 170ms cubic-bezier(.2,.7,.2,1);
   --ps-bg: var(--nova-bg);
   --ps-panel: var(--nova-panel);
   --ps-raised: var(--nova-panel-raised);
@@ -104,34 +26,37 @@ html[data-harbor-site]:is([data-harbor-tone=light],[data-pack-tone=light],[data-
   --ps-line: var(--nova-line);
   --ps-text: var(--nova-text);
   --ps-muted: var(--nova-muted);
-  --ps-green: var(--nova-teal);
+  --ps-green: #159b68;
   --ps-on: #ffffff;
   --ps-danger: var(--nova-danger);
-  --ps-danger-bg: #f9e6e8;
-  --ps-good-bg: #e1f2ee;
+  --ps-danger-bg: #fde9ec;
+  --ps-good-bg: #e4f6ee;
   --harbor-paper: var(--nova-bg);
   --harbor-inbox: var(--nova-panel-raised);
   --harbor-white: #ffffff;
   --harbor-ink: var(--nova-text);
   --harbor-quiet: var(--nova-muted);
   --harbor-rule: var(--nova-line);
-  --harbor-mint: #d9f0eb;
-  --harbor-focus: var(--nova-teal);
-  --harbor-rust: #9b4b37;
-  --harbor-link: var(--nova-teal);
-  --harbor-soft-pressed: #e1f0ed;
+  --harbor-mint: #e0edff;
+  --harbor-focus: #0866ff;
+  --harbor-rust: #bd563f;
+  --harbor-link: #0866ff;
+  --harbor-soft-pressed: #e8f0ff;
   --hws-paper: var(--nova-bg);
   --hws-ink: var(--nova-text);
   --hws-quiet: var(--nova-muted);
   --hws-panel: #ffffff;
   --hws-soft: var(--nova-panel-raised);
   --hws-line: var(--nova-line);
-  --hws-accent: var(--nova-teal);
-  --hws-selected: #d9f0eb;
-  --hws-inset: #edf4f5;
+  --hws-accent: #0866ff;
+  --hws-selected: #e3edff;
+  --hws-inset: #edf2f8;
+  --pack-rail: 80px;
+  --pack-contacts: clamp(280px, 25vw, 360px);
   color-scheme: light;
 }
 
+/* Shared page frame. */
 /* Shared page frame. */
 html[data-harbor-site] body {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -799,4 +724,170 @@ html[data-pack-performance=lite][data-harbor-site] body :is(.adminCard,.denCard,
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+
+/* Messenger-inspired finish: one bright, consistent skin across every Pack surface. */
+html[data-harbor-site] { color-scheme: light !important; }
+html[data-harbor-site] body {
+  color-scheme: light !important;
+  background: var(--nova-bg) !important;
+  color: var(--nova-text) !important;
+}
+html[data-harbor-site] body #app,
+html[data-harbor-site] body #app > main {
+  background: var(--nova-bg) !important;
+}
+html[data-harbor-site] body #app > aside,
+html[data-harbor-site] body #app > aside .desktopContacts,
+html[data-harbor-site] body #app > aside .desktopRail {
+  background: #fff !important;
+  color: var(--nova-text) !important;
+}
+html[data-harbor-site] body #app > aside,
+html[data-harbor-site] body #app > aside .desktopRail {
+  border-color: var(--nova-line) !important;
+}
+html[data-harbor-site] body #auroraRail > button { color: #748198 !important; }
+html[data-harbor-site] body #auroraRail > button:hover {
+  color: #0866ff !important;
+  background: #f0f5ff !important;
+}
+html[data-harbor-site] body #auroraRail > button[aria-current=page],
+html[data-harbor-site] body #auroraRail > button[aria-pressed=true],
+html[data-harbor-site] body #auroraRail > button.active {
+  color: #0866ff !important;
+  background: #eaf2ff !important;
+  border-color: #d8e6ff !important;
+}
+html[data-harbor-site] body .desktopContacts .ngContactTitle { border-color: var(--nova-line) !important; }
+html[data-harbor-site] body .desktopContacts #contacts .contact {
+  border-color: transparent !important;
+  transition: background-color var(--nova-speed), transform var(--nova-speed), border-color var(--nova-speed);
+}
+html[data-harbor-site] body .desktopContacts #contacts .contact:hover {
+  background: #f3f6fb !important;
+  transform: translateX(2px);
+}
+html[data-harbor-site] body .desktopContacts #contacts .contact.selected {
+  background: #eaf2ff !important;
+  border-color: #d8e6ff !important;
+}
+html[data-harbor-site] body #welcome,
+html[data-harbor-site] body #welcome #genesisWelcome {
+  background: linear-gradient(135deg,#fff 0%,#f1f6ff 100%) !important;
+  color: var(--nova-text) !important;
+}
+html[data-harbor-site] body #welcome #genesisWelcome { border-color: #e1e9f5 !important; }
+html[data-harbor-site] body #welcome #genesisWelcome :is(h1,h2,h3,p,strong,small) { color: var(--nova-text); }
+html[data-harbor-site] body #welcome #genesisWelcome p,
+html[data-harbor-site] body #welcome .ngWelcomeStats small { color: var(--nova-muted) !important; }
+html[data-harbor-site] body #welcome .ngWelcomeStats > button,
+html[data-harbor-site] body #welcome .ngWelcomeStats > div,
+html[data-harbor-site] body #welcome #auroraPinned button {
+  background: #fff !important;
+  color: var(--nova-text) !important;
+  border-color: var(--nova-line) !important;
+}
+html[data-harbor-site] body #chat > header,
+html[data-harbor-site] body #groupChat > header {
+  background: rgba(255,255,255,.96) !important;
+  border-color: var(--nova-line) !important;
+}
+html[data-harbor-site] body #messages,
+html[data-harbor-site] body #groupMessages {
+  background: #f7f9fc !important;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+html[data-harbor-site] body #messages .bubble,
+html[data-harbor-site] body #groupMessages .bubble {
+  background: #e9eef5 !important;
+  color: #1b293d !important;
+  border: 0 !important;
+  border-radius: 19px 19px 19px 6px !important;
+  box-shadow: none !important;
+  line-height: 1.48;
+}
+html[data-harbor-site] body #messages .mine .bubble,
+html[data-harbor-site] body #groupMessages .mine .bubble {
+  background: #0866ff !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 19px 19px 6px 19px !important;
+  box-shadow: 0 3px 10px rgba(8,102,255,.14) !important;
+}
+html[data-harbor-site] body #messageForm,
+html[data-harbor-site] body #groupSend {
+  background: #fff !important;
+  border-color: var(--nova-line) !important;
+}
+html[data-harbor-site] body #messageForm textarea,
+html[data-harbor-site] body #groupText {
+  color: #1b293d !important;
+  background: #f1f4f8 !important;
+  border: 1px solid transparent !important;
+  border-radius: 23px !important;
+  box-shadow: none !important;
+}
+html[data-harbor-site] body #messageForm textarea:focus,
+html[data-harbor-site] body #groupText:focus {
+  background: #fff !important;
+  border-color: #9ec2ff !important;
+  box-shadow: 0 0 0 3px rgba(8,102,255,.10) !important;
+}
+html[data-harbor-site] body #messageForm button[type=submit],
+html[data-harbor-site] body #groupSend button[type=submit] {
+  color: #fff !important;
+  background: #0866ff !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 12px rgba(8,102,255,.18) !important;
+}
+html[data-harbor-site] body #chat > header :is(#voice,#video) {
+  color: #0866ff !important;
+  background: #edf4ff !important;
+  border-color: #dce9ff !important;
+}
+html[data-harbor-site] body .packMobileNav {
+  background: rgba(255,255,255,.97) !important;
+  border-color: var(--nova-line) !important;
+  box-shadow: 0 -5px 18px rgba(27,48,82,.06) !important;
+}
+html[data-harbor-site] body .packMobileNav :is(button,a) {
+  color: #77849a !important;
+  transition: color var(--nova-speed), background-color var(--nova-speed), transform var(--nova-speed);
+}
+html[data-harbor-site] body .packMobileNav :is(button,a)[aria-current=page],
+html[data-harbor-site] body .packMobileNav :is(button,a)[aria-pressed=true] {
+  color: #0866ff !important;
+  background: #eaf2ff !important;
+}
+html[data-harbor-site] body :is(dialog,.hubDialog,#auroraLauncher,#packWorkspace) {
+  color-scheme: light !important;
+  color: var(--nova-text) !important;
+  background: #fff !important;
+  border-color: var(--nova-line) !important;
+}
+html[data-harbor-site] body .packBoot {
+  color: var(--nova-text) !important;
+  background: radial-gradient(ellipse at 50% 25%,#eaf2ff,transparent 42%),#f5f7fb !important;
+}
+html[data-harbor-site] body #auroraTheme .auroraDashTitle { border-color: var(--nova-line) !important; }
+html[data-harbor-site] body #auroraTheme .novaFixedAppearance,
+html[data-harbor-site] body #auroraTheme #harborAppearanceControls { display: none !important; }
+html[data-harbor-site] body :is(button,a,input,select,textarea) {
+  transition-timing-function: cubic-bezier(.2,.7,.2,1);
+}
+html[data-harbor-site] body :is(button:not(:disabled),a.button):active { transform: translateY(1px) scale(.985); }
+html[data-harbor-site] body #auroraTheme,
+html[data-harbor-site] body #auroraLauncher {
+  max-height: min(90dvh,760px);
+  overscroll-behavior: contain;
+}
+@media (max-width: 720px) {
+  html[data-harbor-site] body #messages,
+  html[data-harbor-site] body #groupMessages { background: #f7f9fc !important; }
+  html[data-harbor-site] body #chat > header { background: #fff !important; }
+  html[data-harbor-site] body .packMobileNav { padding-bottom: max(4px,env(safe-area-inset-bottom)); }
 }
