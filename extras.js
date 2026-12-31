@@ -27,8 +27,8 @@ async function extraSend(){
    const path=me+'/'+dest+'/'+crypto.randomUUID(),type=file.type.split(';')[0];
    await retry(async()=>{
     if(user?.id!==me||ngOwner!==me||session!==ngRecentGeneration)throw Error('Session changed');
-    const result=await db.storage.from('ch-media').upload(path,file,{contentType:type,upsert:true});
-    if(result.error)throw result.error;
+    const result=await db.storage.from('ch-media').upload(path,file,{contentType:type,upsert:false});
+    if(result.error){const status=Number(result.error.statusCode||result.error.status);if(status!==409&&!/already exists|resource exists/i.test(result.error.message||''))throw result.error;return {recovered:true}}
     return result.data;
    },{retries:2,baseDelay:400,maxDelay:1600,onRetry:n=>paint('Connection is slow. Retrying attachment '+n+'/2…')});
    fields={...fields,attachment_path:path,attachment_name:file.name.slice(0,180),attachment_type:type};
