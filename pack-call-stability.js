@@ -10,15 +10,28 @@ const stableConnected=c=>{
 const stableVideoConstraints=(id='',quality='auto')=>({...(id?{deviceId:{exact:id}}:{facingMode:{ideal:'user'}}),width:{ideal:quality==='low'?320:1280},height:{ideal:quality==='low'?240:720},frameRate:{ideal:quality==='low'?12:30,max:30}});
 const stableAudioConstraints=id=>({...(id?{deviceId:{exact:id}}:{}),echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:.02}});
 function stablePreferOpus(c){try{const codecs=RTCRtpReceiver.getCapabilities?.('audio')?.codecs||[];if(!codecs.some(x=>x.mimeType.toLowerCase()==='audio/opus'))return;const ordered=[...codecs.filter(x=>x.mimeType.toLowerCase()==='audio/opus'),...codecs.filter(x=>x.mimeType.toLowerCase()!=='audio/opus')];for(const t of c.pc.getTransceivers())if(t.sender.track?.kind==='audio')t.setCodecPreferences?.(ordered)}catch{}}
+function stableStage(c,stage,message=''){
+ const r=c?.recovery;
+ if(!stableLive(c)||!r||r.closed)return false;
+ if(stage==='restored'&&!stableConnected(c))return false;
+ if(stage==='reconnecting'&&!['connecting','recovering'].includes(c.phase))return false;
+ const e=stable$('callRecovery');
+ if(!e)return false;
+ r.stage=stage;
+ e.dataset.stage=stage;
+ e.setAttribute('aria-atomic','true');
+ if(message)e.textContent=message;
+ return true;
+}
 function stableStatus(c,t){if(call===c){stable$('callRecovery').textContent=t}}
-function stablePrepare(c){c.recovery={attempts:0,nonce:null,started:0,busy:false,requestAt:0,downAt:0,offlineAt:0,mode:'auto',lastMode:null,weak:0,good:0,audioBitrate:64000,audioWeak:0,audioGood:0,lastTier:null,lastSample:null,signalBusy:false,signalAgain:false,closed:false,mediaBusy:false,deviceRecoveryAttempts:{audio:0,video:0},deviceRecoveryBusy:{audio:false,video:false}};stable$('callVideoQuality').value='auto';stable$('callRecovery').textContent='';stable$('callRepair').disabled=true;const e=stable$('callNetwork41');if(e)e.textContent='Waiting for call connection…'}
-function stableClear(c){const r=c.recovery;if(!r)return;r.closed=true;clearInterval(r.timer);clearTimeout(r.mediaTimer);if(c.pc){c.pc.oniceconnectionstatechange=null;c.pc.onconnectionstatechange=null}for(const t of c.stream?.getTracks()||[])t.onended=null;stable$('callRepair').disabled=true}
+function stablePrepare(c){c.recovery={attempts:0,nonce:null,started:0,busy:false,requestAt:0,downAt:0,offlineAt:0,mode:'auto',lastMode:null,weak:0,good:0,audioBitrate:64000,audioWeak:0,audioGood:0,lastTier:null,lastSample:null,signalBusy:false,signalAgain:false,closed:false,mediaBusy:false,deviceRecoveryAttempts:{audio:0,video:0},deviceRecoveryBusy:{audio:false,video:false}};stable$('callVideoQuality').value='auto';stable$('callRecovery').textContent='';stable$('callRecovery').dataset.stage='idle';c.recovery.stage='idle';stable$('callRepair').disabled=true;const e=stable$('callNetwork41');if(e)e.textContent='Waiting for call connection…'}
+function stableClear(c){const r=c.recovery;if(!r)return;r.closed=true;r.stage='idle';const recoveryEl=stable$('callRecovery');if(recoveryEl){recoveryEl.textContent='';recoveryEl.dataset.stage='idle'}clearInterval(r.timer);clearTimeout(r.mediaTimer);if(c.pc){c.pc.oniceconnectionstatechange=null;c.pc.onconnectionstatechange=null}for(const t of c.stream?.getTracks()||[])t.onended=null;stable$('callRepair').disabled=true}
 function stableTrack(c,t){
   packBgBind(c,t);
   t.onended=()=>{
     if(call!==c||!c.stream?.getTracks().includes(t)||c.recovery?.closed)return;
     const kind=t.kind;
-    stableStatus(c,(kind==='video'?'Camera':'Microphone')+' disconnected. Nova is checking for another device…');
+    stableStage(c,'diagnosing',(kind==='video'?'Camera':'Microphone')+' disconnected. Nova is checking for another device…');
     stable$('callRepair').disabled=false;
     stableRecoverDevice(c,kind,t).catch(()=>{});
   };
@@ -46,10 +59,11 @@ async function stableRecoverDevice(c,kind,endedTrack){
       stableStatus(c,(kind==='video'?'Camera':'Microphone')+' was off when it disconnected. Use Devices to restore it when ready.');
       return false;
     }
+    stableStage(c,'optimizing','Nova found another '+(kind==='video'?'camera':'microphone')+' and is switching to it…');
     await pcReplace(kind,replacement.deviceId,{recovery:true,quiet:true});
     if(!stableLive(c))return false;
     r.deviceRecoveryAttempts[kind]=0;
-    stableStatus(c,(kind==='video'?'Camera':'Microphone')+' restored by Nova.');
+    if(stableConnected(c))stableStage(c,'restored',(kind==='video'?'Camera':'Microphone')+' restored by Nova.');else stableStatus(c,(kind==='video'?'Camera':'Microphone')+' restored by Nova.');
     return true;
   }catch(error){
     if(!stableLive(c))return false;
@@ -158,23 +172,23 @@ async function stableMedia(c){
   return stream;
 }
 function stableAttach(c){const pc=c.pc,r=c.recovery;stable$('callRepair').disabled=false;for(const t of c.stream.getTracks())stableTrack(c,t);pc.onconnectionstatechange=()=>stableState(c);pc.oniceconnectionstatechange=()=>stableState(c);r.timer=setInterval(()=>{if(!stableLive(c))return;stableTick(c).catch(()=>{});stableQuality(c).catch(()=>{});stableDiagnostics(c).catch(()=>{})},2000);if(typeof ngPrefs!=='undefined'&&ngPrefs.lowData){r.mode='low';stable$('callVideoQuality').value='low'}stableApplyQuality(c,r.mode==='low'?'low':'normal').catch(()=>{});stableAudioPriority(c).catch(()=>{})}
-function stableState(c){if(!stableLive(c))return;const r=c.recovery,pc=c.pc;if(stableConnected(c)){const first=!c.connectedAt;c.connectedAt=c.connectedAt||Date.now();c.phase='connected';clearTimeout(c.timeout);stopRing(c);r.downAt=0;if(!r.busy&&!r.nonce){r.attempts=0;stableStatus(c,'');callStatus('Connected')}if(first){if(c.hyper)c.hyper.connected=performance.now();stableAudioPriority(c).catch(()=>{});pcDevices().then(()=>{if(call===c)stable$('callDevices').hidden=true}).catch(()=>{})}packBgPlay(c);return}if(!c.saved||!['connecting','connected','recovering'].includes(c.phase))return;if(['failed','disconnected'].includes(pc.connectionState)||['failed','disconnected'].includes(pc.iceConnectionState)){r.downAt=r.downAt||Date.now();c.phase='recovering';clearTimeout(c.timeout);callStatus('Connection interrupted — recovering…');stableStatus(c,'Trying to keep this call connected.');if(pc.connectionState==='failed'||pc.iceConnectionState==='failed')stableTick(c).catch(()=>{})}}
+function stableState(c){if(!stableLive(c))return;const r=c.recovery,pc=c.pc;if(stableConnected(c)){const first=!c.connectedAt;c.connectedAt=c.connectedAt||Date.now();c.phase='connected';clearTimeout(c.timeout);stopRing(c);r.downAt=0;if(!r.busy&&!r.nonce){r.attempts=0;if(r.downAt||r.stage==='reconnecting'||r.stage==='diagnosing'||r.stage==='waiting')stableStage(c,'restored','Connection restored. Nova is monitoring call quality.');else if(r.stage!=='restored')stableStage(c,'idle','');callStatus('Connected')}if(first){if(c.hyper)c.hyper.connected=performance.now();stableAudioPriority(c).catch(()=>{});pcDevices().then(()=>{if(call===c)stable$('callDevices').hidden=true}).catch(()=>{})}packBgPlay(c);return}if(!c.saved||!['connecting','connected','recovering'].includes(c.phase))return;if(['failed','disconnected'].includes(pc.connectionState)||['failed','disconnected'].includes(pc.iceConnectionState)){r.downAt=r.downAt||Date.now();c.phase='recovering';clearTimeout(c.timeout);callStatus('Connection interrupted — recovering…');stableStage(c,'diagnosing','Connection interrupted. Nova is diagnosing the call…');if(pc.connectionState==='failed'||pc.iceConnectionState==='failed')stableTick(c).catch(()=>{})}}
 async function stableSignalPoll(c){if(!stableLive(c)||!c.saved)return;try{await readEvents(c)}catch{}}
-async function stableRestart(c,manual=false){if(!stableLive(c)||!c.saved||navigator.onLine===false||!['connecting','connected','recovering'].includes(c.phase))return;const pc=c.pc,r=c.recovery,now=Date.now();if(r.busy||r.nonce||now-r.requestAt<3000)return;if(r.attempts>=6){stableStatus(c,'Nova tried six automatic recovery passes. Use Reconnect or redial.');if(!manual)return;r.attempts=0}r.requestAt=now;r.attempts++;r.downAt=r.downAt||now;c.phase='recovering';clearTimeout(c.timeout);callStatus('Reconnecting…');stableStatus(c,'Recovery attempt '+r.attempts+' of 6');if(c.direction==='in'){try{await event(c,'restart_request',{})}catch(e){stableStatus(c,'Could not contact the caller. Checking connection again…')}return}r.busy=true;const nonce=crypto.randomUUID();try{hyperStop(c);if(!stableLive(c))return;if(pc.signalingState==='have-local-offer')await pc.setLocalDescription({type:'rollback'});if(!stableLive(c)||pc.signalingState!=='stable')throw Error('Signaling busy');await packTurnPrefetch();await packTurnApply(c,6500);if(!stableLive(c)||pc.signalingState!=='stable')return;await pc.setLocalDescription(await pc.createOffer({iceRestart:true}));await gather(pc);if(!stableLive(c))return;r.nonce=nonce;r.started=Date.now();const desc=pc.localDescription;await event(c,'restart_offer',{type:'offer',sdp:desc.sdp,nonce})}catch(e){if(stableLive(c)){r.nonce=null;stableStatus(c,'Recovery attempt failed; retrying if needed.')}}finally{r.busy=false}}
-async function stableEvent(c,ev){const r=c.recovery,pc=c.pc;if(!stableLive(c)||!r||!['connecting','connected','recovering'].includes(c.phase))return;if(ev.kind==='restart_request'&&c.direction==='out'){stableRestart(c).catch(()=>{});return}const p=ev.payload;if(!p||typeof p.nonce!=='string'||typeof p.sdp!=='string')return;if(ev.kind==='restart_offer'&&c.direction==='in'){if(r.busy)return;r.busy=true;r.downAt=r.downAt||Date.now();c.phase='recovering';clearTimeout(c.timeout);callStatus('Reconnecting…');try{hyperStop(c);if(!stableLive(c))return;await packTurnPrefetch();await packTurnApply(c,6500);if(!stableLive(c))return;await pc.setRemoteDescription({type:'offer',sdp:p.sdp});if(!stableLive(c))return;await pc.setLocalDescription(await pc.createAnswer());await gather(pc);if(!stableLive(c))return;await event(c,'restart_answer',{type:'answer',sdp:pc.localDescription.sdp,nonce:p.nonce});r.requestAt=Date.now();stableState(c)}catch(e){if(stableLive(c))stableStatus(c,'Could not answer recovery offer. Waiting for retry.')}finally{r.busy=false;if(stableConnected(c))stableState(c)}return}if(ev.kind==='restart_answer'&&c.direction==='out'&&r.nonce===p.nonce&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription({type:'answer',sdp:p.sdp});if(!stableLive(c))return;r.nonce=null;r.started=0;stableState(c)}}
+async function stableRestart(c,manual=false){if(!stableLive(c)||!c.saved||navigator.onLine===false||!['connecting','connected','recovering'].includes(c.phase))return;const pc=c.pc,r=c.recovery,now=Date.now();if(r.busy||r.nonce||now-r.requestAt<3000)return;if(r.attempts>=6){stableStatus(c,'Nova tried six automatic recovery passes. Use Reconnect or redial.');if(!manual)return;r.attempts=0}r.requestAt=now;r.attempts++;r.downAt=r.downAt||now;c.phase='recovering';clearTimeout(c.timeout);callStatus('Reconnecting…');stableStage(c,'reconnecting','Nova is reconnecting · attempt '+r.attempts+' of 6');if(c.direction==='in'){try{await event(c,'restart_request',{})}catch(e){stableStatus(c,'Could not contact the caller. Checking connection again…')}return}r.busy=true;const nonce=crypto.randomUUID();try{hyperStop(c);if(!stableLive(c))return;if(pc.signalingState==='have-local-offer')await pc.setLocalDescription({type:'rollback'});if(!stableLive(c)||pc.signalingState!=='stable')throw Error('Signaling busy');await packTurnPrefetch();await packTurnApply(c,6500);if(!stableLive(c)||pc.signalingState!=='stable')return;await pc.setLocalDescription(await pc.createOffer({iceRestart:true}));await gather(pc);if(!stableLive(c))return;r.nonce=nonce;r.started=Date.now();const desc=pc.localDescription;await event(c,'restart_offer',{type:'offer',sdp:desc.sdp,nonce})}catch(e){if(stableLive(c)){r.nonce=null;stableStatus(c,'Recovery attempt failed; retrying if needed.')}}finally{r.busy=false}}
+async function stableEvent(c,ev){const r=c.recovery,pc=c.pc;if(!stableLive(c)||!r||!['connecting','connected','recovering'].includes(c.phase))return;if(ev.kind==='restart_request'&&c.direction==='out'){stableRestart(c).catch(()=>{});return}const p=ev.payload;if(!p||typeof p.nonce!=='string'||typeof p.sdp!=='string')return;if(ev.kind==='restart_offer'&&c.direction==='in'){if(r.busy)return;r.busy=true;r.downAt=r.downAt||Date.now();c.phase='recovering';clearTimeout(c.timeout);callStatus('Reconnecting…');stableStage(c,'reconnecting','Nova is responding to a connection recovery request…');try{hyperStop(c);if(!stableLive(c))return;await packTurnPrefetch();await packTurnApply(c,6500);if(!stableLive(c))return;await pc.setRemoteDescription({type:'offer',sdp:p.sdp});if(!stableLive(c))return;await pc.setLocalDescription(await pc.createAnswer());await gather(pc);if(!stableLive(c))return;await event(c,'restart_answer',{type:'answer',sdp:pc.localDescription.sdp,nonce:p.nonce});r.requestAt=Date.now();stableState(c)}catch(e){if(stableLive(c))stableStatus(c,'Could not answer recovery offer. Waiting for retry.')}finally{r.busy=false;if(stableConnected(c))stableState(c)}return}if(ev.kind==='restart_answer'&&c.direction==='out'&&r.nonce===p.nonce&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription({type:'answer',sdp:p.sdp});if(!stableLive(c))return;r.nonce=null;r.started=0;stableState(c)}}
 async function stableTick(c){
   if(!stableLive(c)||!c.saved)return;
   const r=c.recovery,pc=c.pc,now=Date.now();
   if(navigator.onLine===false){
     r.offlineAt=r.offlineAt||now;
-    stableStatus(c,'Your device is offline. Nova will pause reconnect attempts and resume when the network returns.');
+    stableStage(c,'waiting','Your device is offline. Nova will pause reconnect attempts and resume when the network returns.');
     callStatus('Waiting for network…');
     return;
   }
   if(r.offlineAt){
     if(r.downAt)r.downAt+=now-Math.max(r.offlineAt,r.downAt);
     r.offlineAt=0;
-    stableStatus(c,'Network detected again. Nova is checking the call and will reconnect if needed.');
+    stableStage(c,'diagnosing','Network detected again. Nova is checking the call and will reconnect if needed.');
   }
   if(r.busy||c.connectedAt&&now<(c.bgAudio?.resumeUntil||0))return;
   if(r.nonce&&now-r.started>18000){
