@@ -2,7 +2,7 @@
    Presentation only. Keeps existing navigation, account, message and call behavior.
    Default Genesis palette follows Harbor light/dark mode; named alternate themes are preserved. */
 
-html[data-pack-skin] {
+html[data-pack-skin][data-pack-skin] {
   --slick-radius: 18px;
   --slick-radius-lg: 24px;
   --slick-shadow: 0 18px 48px rgba(0, 0, 0, .22);
@@ -14,7 +14,7 @@ html[data-pack-skin] {
 }
 
 /* Fresh default skin. Other named themes keep their own colors. */
-html[data-pack-skin]:is([data-genesis-theme=genesis], :not([data-genesis-theme])):is([data-harbor-tone=dark], :not([data-harbor-tone])) {
+html[data-pack-skin][data-pack-skin]:is([data-genesis-theme=genesis], :not([data-genesis-theme])):is([data-harbor-tone=dark], :not([data-harbor-tone])) {
   color-scheme: dark;
   --ps-bg: #09131c;
   --ps-panel: #101e29;
@@ -50,7 +50,7 @@ html[data-pack-skin]:is([data-genesis-theme=genesis], :not([data-genesis-theme])
   --hws-inset: #172a36;
 }
 
-html[data-pack-skin]:is([data-genesis-theme=genesis], :not([data-genesis-theme]))[data-harbor-tone=light] {
+html[data-pack-skin][data-pack-skin]:is([data-genesis-theme=genesis], :not([data-genesis-theme]))[data-harbor-tone=light] {
   color-scheme: light;
   --ps-bg: #f3f7f8;
   --ps-panel: #ffffff;
@@ -87,7 +87,7 @@ html[data-pack-skin]:is([data-genesis-theme=genesis], :not([data-genesis-theme])
 }
 
 /* Overall canvas and typography */
-html[data-pack-skin] body {
+html[data-pack-skin][data-pack-skin] body {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: -.012em;
   background:
@@ -97,67 +97,67 @@ html[data-pack-skin] body {
   color: var(--ps-text) !important;
 }
 
-html[data-pack-skin] body :is(h1, h2, h3, h4) {
+html[data-pack-skin][data-pack-skin] body :is(h1, h2, h3, h4) {
   letter-spacing: -.035em;
 }
 
-html[data-pack-skin] body :is(button, input, select, textarea, a) {
+html[data-pack-skin][data-pack-skin] body :is(button, input, select, textarea, a) {
   -webkit-tap-highlight-color: transparent;
 }
 
-html[data-pack-skin] body :is(button, a, input, select, textarea, summary):focus-visible {
+html[data-pack-skin][data-pack-skin] body :is(button, a, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--slick-focus) !important;
   outline-offset: 3px;
 }
 
 /* Surfaces */
-html[data-pack-skin] body :is(.panel, .adminCard, .denCard, .studioCard, .worldCard, .mailCard, .reachCard, .surveyCard, .arenaGameCard, .arenaMatch, .arenaPlayer, .consoleHero, .hostBanner, .contactDashboard, .labFrame, .demoHeader, .demoCompose, .ngSearchResult, .ngAnnouncement, .musicCard) {
+html[data-pack-skin][data-pack-skin] body :is(.panel, .adminCard, .denCard, .studioCard, .worldCard, .mailCard, .reachCard, .surveyCard, .arenaGameCard, .arenaMatch, .arenaPlayer, .consoleHero, .hostBanner, .contactDashboard, .labFrame, .demoHeader, .demoCompose, .ngSearchResult, .ngAnnouncement, .musicCard) {
   border-radius: var(--slick-radius) !important;
   box-shadow: var(--slick-shadow-soft);
 }
 
-html[data-pack-skin] body :is(.adminCard, .denCard, .studioCard, .worldCard, .mailCard, .reachCard, .surveyCard, .arenaGameCard, .arenaMatch, .arenaPlayer) {
+html[data-pack-skin][data-pack-skin] body :is(.adminCard, .denCard, .studioCard, .worldCard, .mailCard, .reachCard, .surveyCard, .arenaGameCard, .arenaMatch, .arenaPlayer) {
   border-color: var(--ps-line) !important;
 }
 
-html[data-pack-skin] body :is(dialog, .hubDialog, .callWindow, #auroraLauncher, #radioPanel, #watchPanel, #packWorkspace) {
+html[data-pack-skin][data-pack-skin] body :is(dialog, .hubDialog, .callWindow, #auroraLauncher, #radioPanel, #watchPanel, #packWorkspace) {
   border: 1px solid var(--ps-line) !important;
   border-radius: var(--slick-radius-lg) !important;
   box-shadow: var(--slick-shadow);
 }
 
-html[data-pack-skin] body dialog::backdrop {
+html[data-pack-skin][data-pack-skin] body dialog::backdrop {
   background: rgba(3, 10, 15, .68);
   backdrop-filter: blur(7px);
 }
 
-html[data-pack-skin] body :is(.adminCard, .denCard, .studioCard, .worldCard, .mailCard, .reachCard, .surveyCard, .arenaGameCard, .arenaMatch) :is(h2, h3) {
+html[data-pack-skin][data-pack-skin] body :is(.adminCard, .denCard, .studioCard, .worldCard, .mailCard, .reachCard, .surveyCard, .arenaGameCard, .arenaMatch) :is(h2, h3) {
   letter-spacing: -.03em;
 }
 
 /* Controls */
-html[data-pack-skin] body :is(button, .adminLink, a.button) {
+html[data-pack-skin][data-pack-skin] body :is(button, .adminLink, a.button) {
   border-radius: 14px;
   transition: background var(--slick-motion), border-color var(--slick-motion), color var(--slick-motion), transform var(--slick-motion), box-shadow var(--slick-motion);
 }
 
-html[data-pack-skin] body button:not(:disabled):active,
-html[data-pack-skin] body a.button:active {
+html[data-pack-skin][data-pack-skin] body button:not(:disabled):active,
+html[data-pack-skin][data-pack-skin] body a.button:active {
   transform: translateY(1px) scale(.99);
 }
 
-html[data-pack-skin] body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) {
+html[data-pack-skin][data-pack-skin] body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) {
   border-radius: 14px !important;
   border-color: var(--ps-line) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
 }
 
-html[data-pack-skin] body :is(input, select, textarea):focus {
+html[data-pack-skin][data-pack-skin] body :is(input, select, textarea):focus {
   border-color: var(--ps-green) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ps-green) 15%, transparent);
 }
 
-html[data-pack-skin] body :is(.primary, button.primary, button[type=submit], #messageForm button[type=submit], #groupSend button[type=submit]) {
+html[data-pack-skin][data-pack-skin] body :is(.primary, button.primary, button[type=submit], #messageForm button[type=submit], #groupSend button[type=submit]) {
   background: var(--slick-gradient) !important;
   border: 0 !important;
   color: #06201d !important;
@@ -165,39 +165,39 @@ html[data-pack-skin] body :is(.primary, button.primary, button[type=submit], #me
   box-shadow: 0 7px 20px rgba(72, 222, 199, .16);
 }
 
-html[data-pack-skin] body :is(.primary, button.primary, button[type=submit], #messageForm button[type=submit], #groupSend button[type=submit]):hover {
+html[data-pack-skin][data-pack-skin] body :is(.primary, button.primary, button[type=submit], #messageForm button[type=submit], #groupSend button[type=submit]):hover {
   filter: brightness(1.06) saturate(1.05);
   box-shadow: 0 10px 25px rgba(72, 222, 199, .22);
 }
 
 /* Desktop shell and navigation */
-html[data-pack-skin] body #app > aside {
+html[data-pack-skin][data-pack-skin] body #app > aside {
   border-right: 1px solid var(--ps-line) !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--ps-panel) 96%, var(--ps-green) 4%), var(--ps-panel)) !important;
 }
 
-html[data-pack-skin] body #auroraRail {
+html[data-pack-skin][data-pack-skin] body #auroraRail {
   gap: 7px;
   padding: 16px 12px;
 }
 
-html[data-pack-skin] body #auroraRail .brand {
+html[data-pack-skin][data-pack-skin] body #auroraRail .brand {
   padding: 8px 8px 18px;
   margin-bottom: 7px;
 }
 
-html[data-pack-skin] body #auroraRail .brand .logo,
-html[data-pack-skin] body .brand .logo {
+html[data-pack-skin][data-pack-skin] body #auroraRail .brand .logo,
+html[data-pack-skin][data-pack-skin] body .brand .logo {
   border-radius: 15px;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ps-green) 35%, transparent), 0 8px 22px rgba(0,0,0,.16);
 }
 
-html[data-pack-skin] body #auroraRail .brand strong,
-html[data-pack-skin] body .brand strong {
+html[data-pack-skin][data-pack-skin] body #auroraRail .brand strong,
+html[data-pack-skin][data-pack-skin] body .brand strong {
   letter-spacing: -.04em;
 }
 
-html[data-pack-skin] body #auroraRail > button {
+html[data-pack-skin][data-pack-skin] body #auroraRail > button {
   min-height: 46px;
   padding: 11px 13px;
   border-radius: 14px;
@@ -206,67 +206,67 @@ html[data-pack-skin] body #auroraRail > button {
   font-weight: 620;
 }
 
-html[data-pack-skin] body #auroraRail > button:hover {
+html[data-pack-skin][data-pack-skin] body #auroraRail > button:hover {
   background: var(--ps-hover) !important;
   border-color: var(--ps-line);
   color: var(--ps-text);
 }
 
-html[data-pack-skin] body #auroraRail > button[aria-current=page],
-html[data-pack-skin] body #auroraRail > button[aria-pressed=true],
-html[data-pack-skin] body #auroraRail > button.active,
-html[data-pack-skin] body #auroraRail > button.selected {
+html[data-pack-skin][data-pack-skin] body #auroraRail > button[aria-current=page],
+html[data-pack-skin][data-pack-skin] body #auroraRail > button[aria-pressed=true],
+html[data-pack-skin][data-pack-skin] body #auroraRail > button.active,
+html[data-pack-skin][data-pack-skin] body #auroraRail > button.selected {
   background: var(--slick-gradient-soft) !important;
   border-color: color-mix(in srgb, var(--ps-green) 46%, var(--ps-line)) !important;
   color: var(--ps-text) !important;
 }
 
-html[data-pack-skin] body #app .desktopContacts {
+html[data-pack-skin][data-pack-skin] body #app .desktopContacts {
   background: var(--ps-panel) !important;
   border-right: 1px solid var(--ps-line);
 }
 
-html[data-pack-skin] body #contacts .contact {
+html[data-pack-skin][data-pack-skin] body #contacts .contact {
   border-radius: 14px;
   padding: 9px 10px;
   transition: background var(--slick-motion), border-color var(--slick-motion);
 }
 
-html[data-pack-skin] body #contacts .contact:hover {
+html[data-pack-skin][data-pack-skin] body #contacts .contact:hover {
   background: var(--ps-hover) !important;
 }
 
-html[data-pack-skin] body #contacts .contact.selected {
+html[data-pack-skin][data-pack-skin] body #contacts .contact.selected {
   background: var(--slick-gradient-soft) !important;
   border-color: color-mix(in srgb, var(--ps-green) 48%, var(--ps-line)) !important;
 }
 
-html[data-pack-skin] body .packMobileNav {
+html[data-pack-skin][data-pack-skin] body .packMobileNav {
   background: color-mix(in srgb, var(--ps-panel) 94%, transparent) !important;
   border-top: 1px solid var(--ps-line) !important;
   box-shadow: 0 -10px 30px rgba(0,0,0,.12);
   backdrop-filter: blur(14px);
 }
 
-html[data-pack-skin] body .packMobileNav :is(button, a) {
+html[data-pack-skin][data-pack-skin] body .packMobileNav :is(button, a) {
   border-radius: 13px;
   color: var(--ps-muted);
   transition: background var(--slick-motion), color var(--slick-motion);
 }
 
-html[data-pack-skin] body .packMobileNav :is(button, a):active {
+html[data-pack-skin][data-pack-skin] body .packMobileNav :is(button, a):active {
   background: var(--slick-gradient-soft) !important;
   color: var(--ps-text);
 }
 
 /* Home / welcome */
-html[data-pack-skin] body #welcome {
+html[data-pack-skin][data-pack-skin] body #welcome {
   background:
     radial-gradient(ellipse at 50% 12%, rgba(72, 222, 199, .06), transparent 56%),
     var(--ps-bg) !important;
 }
 
-html[data-pack-skin] body #auroraHeader {
+html[data-pack-skin][data-pack-skin] body #auroraHeader {
   width: min(100%, 1120px);
   margin: 0 auto 18px;
   padding: 18px 0 16px !important;
@@ -274,7 +274,7 @@ html[data-pack-skin] body #auroraHeader {
   position: relative;
 }
 
-html[data-pack-skin] body #auroraHeader::after {
+html[data-pack-skin][data-pack-skin] body #auroraHeader::after {
   content: "";
   position: absolute;
   height: 2px;
@@ -285,13 +285,13 @@ html[data-pack-skin] body #auroraHeader::after {
   background: var(--slick-gradient);
 }
 
-html[data-pack-skin] body #auroraHeader h1 {
+html[data-pack-skin][data-pack-skin] body #auroraHeader h1 {
   font-size: clamp(25px, 3vw, 36px);
   font-weight: 780;
   letter-spacing: -.055em;
 }
 
-html[data-pack-skin] body #welcome .ngWelcomeStats > button {
+html[data-pack-skin][data-pack-skin] body #welcome .ngWelcomeStats > button {
   border: 1px solid var(--ps-line) !important;
   border-radius: 17px !important;
   background: var(--ps-panel) !important;
@@ -299,22 +299,22 @@ html[data-pack-skin] body #welcome .ngWelcomeStats > button {
   min-height: 82px;
 }
 
-html[data-pack-skin] body #welcome .ngWelcomeStats > button:hover {
+html[data-pack-skin][data-pack-skin] body #welcome .ngWelcomeStats > button:hover {
   border-color: var(--ps-green) !important;
   transform: translateY(-2px);
 }
 
-html[data-pack-skin] body #welcome .ngWelcomeStats strong {
+html[data-pack-skin][data-pack-skin] body #welcome .ngWelcomeStats strong {
   font-size: clamp(22px, 3vw, 30px);
   letter-spacing: -.05em;
 }
 
-html[data-pack-skin] body #welcome .auroraDashTitle {
+html[data-pack-skin][data-pack-skin] body #welcome .auroraDashTitle {
   border-bottom: 1px solid var(--ps-line);
   padding-bottom: 10px;
 }
 
-html[data-pack-skin] body #welcome .auroraDashGrid button {
+html[data-pack-skin][data-pack-skin] body #welcome .auroraDashGrid button {
   border-radius: 18px !important;
   min-height: 112px;
   background: linear-gradient(145deg, var(--ps-panel), color-mix(in srgb, var(--ps-panel) 88%, var(--ps-green) 12%)) !important;
@@ -323,13 +323,13 @@ html[data-pack-skin] body #welcome .auroraDashGrid button {
   transition: transform var(--slick-motion), border-color var(--slick-motion), box-shadow var(--slick-motion);
 }
 
-html[data-pack-skin] body #welcome .auroraDashGrid button:hover {
+html[data-pack-skin][data-pack-skin] body #welcome .auroraDashGrid button:hover {
   transform: translateY(-3px);
   border-color: var(--ps-green) !important;
   box-shadow: var(--slick-shadow);
 }
 
-html[data-pack-skin] body #welcome .desktopWelcomeActions > * {
+html[data-pack-skin][data-pack-skin] body #welcome .desktopWelcomeActions > * {
   border-radius: 17px !important;
   border: 1px solid var(--ps-line) !important;
   background: var(--ps-panel) !important;
@@ -338,33 +338,33 @@ html[data-pack-skin] body #welcome .desktopWelcomeActions > * {
 }
 
 /* Conversation */
-html[data-pack-skin] body #chat > header,
-html[data-pack-skin] body #groupChat > header {
+html[data-pack-skin][data-pack-skin] body #chat > header,
+html[data-pack-skin][data-pack-skin] body #groupChat > header {
   background: color-mix(in srgb, var(--ps-panel) 96%, transparent) !important;
   border-bottom: 1px solid var(--ps-line) !important;
   backdrop-filter: blur(12px);
 }
 
-html[data-pack-skin] body #messages,
-html[data-pack-skin] body #groupMessages {
+html[data-pack-skin][data-pack-skin] body #messages,
+html[data-pack-skin][data-pack-skin] body #groupMessages {
   gap: 13px;
   scroll-behavior: smooth;
 }
 
-html[data-pack-skin] body #messages:not([data-wallpaper]) .bubble,
-html[data-pack-skin] body #messages[data-wallpaper=default] .bubble,
-html[data-pack-skin] body #groupMessages:not([data-wallpaper]) .bubble,
-html[data-pack-skin] body #groupMessages[data-wallpaper=default] .bubble {
+html[data-pack-skin][data-pack-skin] body #messages:not([data-wallpaper]) .bubble,
+html[data-pack-skin][data-pack-skin] body #messages[data-wallpaper=default] .bubble,
+html[data-pack-skin][data-pack-skin] body #groupMessages:not([data-wallpaper]) .bubble,
+html[data-pack-skin][data-pack-skin] body #groupMessages[data-wallpaper=default] .bubble {
   background: var(--ps-raised) !important;
   border: 1px solid var(--ps-line) !important;
   border-radius: 18px 18px 18px 6px !important;
   box-shadow: 0 4px 14px rgba(0,0,0,.07);
 }
 
-html[data-pack-skin] body #messages:not([data-wallpaper]) .mine .bubble,
-html[data-pack-skin] body #messages[data-wallpaper=default] .mine .bubble,
-html[data-pack-skin] body #groupMessages:not([data-wallpaper]) .mine .bubble,
-html[data-pack-skin] body #groupMessages[data-wallpaper=default] .mine .bubble {
+html[data-pack-skin][data-pack-skin] body #messages:not([data-wallpaper]) .mine .bubble,
+html[data-pack-skin][data-pack-skin] body #messages[data-wallpaper=default] .mine .bubble,
+html[data-pack-skin][data-pack-skin] body #groupMessages:not([data-wallpaper]) .mine .bubble,
+html[data-pack-skin][data-pack-skin] body #groupMessages[data-wallpaper=default] .mine .bubble {
   background: var(--slick-gradient) !important;
   color: #06201d !important;
   border: 0 !important;
@@ -372,58 +372,58 @@ html[data-pack-skin] body #groupMessages[data-wallpaper=default] .mine .bubble {
   box-shadow: 0 7px 18px rgba(72, 222, 199, .13);
 }
 
-html[data-pack-skin] body #messageForm,
-html[data-pack-skin] body #groupSend {
+html[data-pack-skin][data-pack-skin] body #messageForm,
+html[data-pack-skin][data-pack-skin] body #groupSend {
   border-top: 1px solid var(--ps-line) !important;
   background: var(--ps-panel) !important;
   padding-top: 12px;
 }
 
-html[data-pack-skin] body #messageForm textarea,
-html[data-pack-skin] body #groupText {
+html[data-pack-skin][data-pack-skin] body #messageForm textarea,
+html[data-pack-skin][data-pack-skin] body #groupText {
   border-radius: 16px !important;
   background: var(--ps-raised) !important;
   min-height: 44px;
 }
 
-html[data-pack-skin] body #messageForm button[type=submit] {
+html[data-pack-skin][data-pack-skin] body #messageForm button[type=submit] {
   min-width: 48px;
   min-height: 46px;
   border-radius: 15px !important;
 }
 
 /* Dialogs and call surfaces */
-html[data-pack-skin] body :is(.callWindow, .gc49Card, .callDevices, .packCallCard) {
+html[data-pack-skin][data-pack-skin] body :is(.callWindow, .gc49Card, .callDevices, .packCallCard) {
   border: 1px solid var(--ps-line);
   border-radius: 20px;
   box-shadow: var(--slick-shadow-soft);
 }
 
-html[data-pack-skin] body :is(.callWindow, .gc49Card) {
+html[data-pack-skin][data-pack-skin] body :is(.callWindow, .gc49Card) {
   background: var(--ps-panel) !important;
   color: var(--ps-text) !important;
 }
 
-html[data-pack-skin] body :is(.callWindow .stage, .mirrorStage, #gc49Local) {
+html[data-pack-skin][data-pack-skin] body :is(.callWindow .stage, .mirrorStage, #gc49Local) {
   border-radius: 17px;
   overflow: hidden;
 }
 
 /* Workspace pages */
-html[data-pack-skin] body :is(.denNav, .studioNav, .packAdminSidebar) {
+html[data-pack-skin][data-pack-skin] body :is(.denNav, .studioNav, .packAdminSidebar) {
   border-right: 1px solid var(--ps-line) !important;
 }
 
-html[data-pack-skin] body :is(.denMain > header, .studioHeader, .adminHeader, .packAdminHeader, .packAdminIntro) {
+html[data-pack-skin][data-pack-skin] body :is(.denMain > header, .studioHeader, .adminHeader, .packAdminHeader, .packAdminIntro) {
   border-bottom-color: var(--ps-line) !important;
 }
 
-html[data-pack-skin] body :is(.denNav nav a, .studioNav a, .packAdminSidebar a, .navLink, .adminLink) {
+html[data-pack-skin][data-pack-skin] body :is(.denNav nav a, .studioNav a, .packAdminSidebar a, .navLink, .adminLink) {
   border-radius: 13px !important;
   transition: background var(--slick-motion), border-color var(--slick-motion), color var(--slick-motion);
 }
 
-html[data-pack-skin] body :is(.denNav nav a:hover, .studioNav a:hover, .packAdminSidebar a:hover, .navLink:hover, .adminLink:hover) {
+html[data-pack-skin][data-pack-skin] body :is(.denNav nav a:hover, .studioNav a:hover, .packAdminSidebar a:hover, .navLink:hover, .adminLink:hover) {
   background: var(--ps-hover) !important;
   border-color: var(--ps-line) !important;
   color: var(--ps-text) !important;
@@ -440,32 +440,32 @@ html[data-pack-performance=lite] body :is(.adminCard, .denCard, .studioCard, .wo
 }
 
 @media (max-width: 720px) {
-  html[data-pack-skin] body #auroraHeader {
+  html[data-pack-skin][data-pack-skin] body #auroraHeader {
     padding: 10px 0 12px !important;
     margin-bottom: 12px;
   }
-  html[data-pack-skin] body .packMobileNav {
+  html[data-pack-skin][data-pack-skin] body .packMobileNav {
     padding-top: 7px;
   }
-  html[data-pack-skin] body .packMobileNav :is(button, a) {
+  html[data-pack-skin][data-pack-skin] body .packMobileNav :is(button, a) {
     min-height: 48px;
     font-weight: 620;
   }
-  html[data-pack-skin] body #messageForm,
-  html[data-pack-skin] body #groupSend {
+  html[data-pack-skin][data-pack-skin] body #messageForm,
+  html[data-pack-skin][data-pack-skin] body #groupSend {
     padding-bottom: max(9px, env(safe-area-inset-bottom));
   }
-  html[data-pack-skin] body #messages,
-  html[data-pack-skin] body #groupMessages {
+  html[data-pack-skin][data-pack-skin] body #messages,
+  html[data-pack-skin][data-pack-skin] body #groupMessages {
     padding-left: 12px;
     padding-right: 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-pack-skin] body *,
-  html[data-pack-skin] body *::before,
-  html[data-pack-skin] body *::after {
+  html[data-pack-skin][data-pack-skin] body *,
+  html[data-pack-skin][data-pack-skin] body *::before,
+  html[data-pack-skin][data-pack-skin] body *::after {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
