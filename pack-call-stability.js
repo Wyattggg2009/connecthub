@@ -18,7 +18,20 @@ function stableTrack(c,t){packBgBind(c,t);t.onended=()=>{if(call===c&&c.stream?.
 function stableDevicePrefs(){try{return user?JSON.parse(localStorage.getItem('pack-call-devices41:'+user.id)||'{}'):{} }catch{return {}}}
 function stableRemember(kind,id){if(!user)return;try{const d=stableDevicePrefs();d[kind]=id||'';localStorage.setItem('pack-call-devices41:'+user.id,JSON.stringify(d))}catch{}}
 async function stableDiagnostics(c){if(!stableLive(c))return;const e=stable$('callNetwork41'),r=c.recovery;if(!e||!r||r.diagnosticsBusy)return;r.diagnosticsBusy=true;const pc=c.pc;try{const stats=await pc.getStats();if(!stableLive(c))return;let pair=null,transport=null,remoteAudio=null,remoteVideo=null,localAudio=null;stats.forEach(x=>{if(x.type==='transport'&&x.selectedCandidatePairId)transport=x;if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')pair=x;if(x.type==='remote-inbound-rtp'){if((x.kind||x.mediaType)==='audio')remoteAudio=x;else if((x.kind||x.mediaType)==='video')remoteVideo=x}if(x.type==='inbound-rtp'&&(x.kind||x.mediaType)==='audio'&&!x.isRemote)localAudio=x});if(transport)pair=stats.get(transport.selectedCandidatePairId)||pair;hyperSample(c,stats,pair);const fmt=(v,scale,suffix)=>Number.isFinite(v)?Math.round(v*scale)+suffix:'—';const audio=c.stream?.getAudioTracks()[0];e.textContent='Connection: '+(pc.connectionState||pc.iceConnectionState)+ ' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState); }catch{if(stableLive(c))e.textContent='Network statistics unavailable in this browser.'}finally{r.diagnosticsBusy=false}}
-async function stableMedia(c){
+async function stableMediaExplain(error){
+  if(error?.name==='NotAllowedError'||error?.name==='PermissionDeniedError'||error?.name==='SecurityError')
+    return Error('Camera or microphone access is blocked. Allow Pack to use the device in your browser site settings, then try again. On a managed school device, an administrator may block access.');
+  if(error?.name==='NotFoundError'||error?.name==='DevicesNotFoundError')
+    return Error('No camera or microphone was found. Connect a device or check that one is available, then try again.');
+  if(error?.name==='NotReadableError'||error?.name==='TrackStartError')
+    return Error('The camera or microphone is busy or unavailable. Close other apps or tabs using it, then try again.');
+  if(error?.name==='OverconstrainedError')
+    return Error('The selected camera or microphone does not support the requested settings. Open Devices and choose another device.');
+  if(error?.name==='AbortError')
+    return Error('The camera or microphone could not start. Try selecting the device again.');
+  return error instanceof Error?error:Error('Camera or microphone could not start. Check browser permissions and device availability.');
+}
+function stableMedia(c){
   const media=navigator.mediaDevices;
   if(!media?.getUserMedia)throw Error('Camera and microphone require HTTPS and a supported browser.');
   const prefs=stableDevicePrefs(),quality=ngPrefs?.lowData?'low':'auto';
