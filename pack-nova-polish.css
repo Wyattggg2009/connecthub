@@ -321,3 +321,14 @@ html[data-harbor-site] .nova-health-breakdown li strong:not(:empty){font-weight:
 html[data-harbor-site] .nova-health-breakdown .nova-health-total{margin-top:5px;padding-top:7px;border-top:1px solid #e8eef5;color:#243b53;font-weight:800}
 html[data-harbor-site] .nova-health-breakdown .nova-health-total strong{color:#1769a0}
 html[data-harbor-site] .nova-health-breakdown>p{margin:8px 0 0;color:#8290a4;font-size:10px;line-height:1.45}
+
+/* Nova actionable connection recommendations */
+html[data-harbor-site] .nova-recommendation{margin:10px 0 0;padding:12px 13px;border:1px solid #e0eaf2;border-radius:13px;background:#f8fbff;color:#263b54}
+html[data-harbor-site] .nova-recommendation>div{display:grid;gap:4px}
+html[data-harbor-site] .nova-recommendation small{color:#8290a4;font-size:9px;font-weight:850;letter-spacing:.12em}
+html[data-harbor-site] .nova-recommendation strong{font-size:13px;line-height:1.35;color:#214563}
+html[data-harbor-site] .nova-recommendation p{margin:7px 0;color:#5d6f84;font-size:11px;line-height:1.45}
+html[data-harbor-site] .nova-recommendation ol{display:grid;gap:4px;margin:0;padding-left:19px;color:#52647d;font-size:11px;line-height:1.45}
+html[data-harbor-site] .nova-recommendation[data-kind=network],html[data-harbor-site] .nova-recommendation[data-kind=offline]{border-color:#f0dfc4;background:#fffaf2}
+html[data-harbor-site] .nova-recommendation[data-kind=device]{border-color:#f0d8d6;background:#fff8f7}
+html[data-harbor-site] .nova-recommendation[data-kind=healthy],html[data-harbor-site] .nova-recommendation[data-kind=improving]{border-color:#d8ece3;background:#f5fbf8}
