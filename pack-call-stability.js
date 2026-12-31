@@ -116,7 +116,7 @@ function stableNetworkTier(pair,remote,out,audio){
  return 'normal';
 }
 async function stableQuality(c){
- if(!stableConnected(c)||c.share)return;
+ if(!stableConnected(c))return;
  const r=c.recovery;
  if(r.qualityBusy)return;
  r.qualityBusy=true;
@@ -144,7 +144,7 @@ async function stableQuality(c){
    if(r.audioGood>=5){await stableAudioPriority(c,desiredAudio);r.audioGood=0}
   }else{r.audioWeak=0;r.audioGood=0}
   if(!stableLive(c))return;
-  if(!c.video){stableStatus(c,'Nova Auto · voice prioritized · '+tier+' network');return}
+  if(!c.video||c.share){stableStatus(c,'Nova Auto · voice prioritized · '+tier+' network');return}
   if(r.mode!=='auto'){await stableApplyQuality(c,r.mode);return}
   const cur=PACK_VIDEO_ORDER.indexOf(r.lastMode||'normal'),goal=PACK_VIDEO_ORDER.indexOf(tier);
   let target=r.lastMode||'normal';
