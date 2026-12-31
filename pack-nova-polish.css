@@ -262,3 +262,11 @@ html[data-harbor-group] body #groupWelcome h1,html[data-harbor-group] body #grou
  #friend50Panel form button{width:100%}
  #friend50Open{font-size:.88rem}
 }
+
+/* Nova call recovery stages: compact, accessible status cues. */
+html[data-harbor-site] body #callRecovery[data-stage]:not([data-stage="idle"]){display:block;max-width:100%;margin:8px 0;padding:9px 12px;border:1px solid #dce8f8;border-radius:12px;background:#f5f8ff;color:#38516f;font-size:12px;line-height:1.45;font-weight:650}
+html[data-harbor-site] body #callRecovery[data-stage="diagnosing"]{border-left:3px solid #7b91b2}
+html[data-harbor-site] body #callRecovery[data-stage="optimizing"]{border-left:3px solid #8b78df}
+html[data-harbor-site] body #callRecovery[data-stage="reconnecting"]{border-left:3px solid #e1a13b;background:#fffaf0}
+html[data-harbor-site] body #callRecovery[data-stage="waiting"]{border-left:3px solid #d18a42;background:#fff8ef}
+html[data-harbor-site] body #callRecovery[data-stage="restored"]{border-left:3px solid #26a879;background:#effaf5;color:#24664f}
