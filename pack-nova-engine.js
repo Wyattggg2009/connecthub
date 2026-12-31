@@ -28,6 +28,29 @@
     return { id, count: errorCounts[id] };
   }
 
+  function recommendations() {
+    const info = connectionInfo();
+    const out = [];
+    if (!info.online) out.push({ level: 'critical', title: 'Device is offline', action: 'Reconnect to Wi-Fi or mobile data. Your unsent text stays in the composer.' });
+    if (info.tier === 'conserve') out.push({ level: 'info', title: 'Data saver active', action: 'Keep background media and large uploads paused until the connection improves.' });
+    if (info.tier === 'limited') out.push({ level: 'info', title: 'Connection is limited', action: 'Prefer text and compressed media; avoid repeated call retries.' });
+    if (realtime !== 'live' && info.online) out.push({ level: 'warning', title: 'Realtime is not confirmed', action: 'Nova will use the existing sync and reconnect path. Refresh only if syncing remains stuck.' });
+    if (!out.length) out.push({ level: 'good', title: 'No action needed', action: 'Connection and realtime look healthy in this tab.' });
+    return out;
+  }
+
+  function runSelfCheck() {
+    const info = connectionInfo();
+    const checks = [
+      { name: 'Network', ok: info.online, detail: info.online ? 'Browser reports online' : 'Browser reports offline' },
+      { name: 'Secure context', ok: window.isSecureContext === true, detail: window.isSecureContext ? 'Secure browser context' : 'Some device APIs may be unavailable' },
+      { name: 'Realtime', ok: realtime === 'live', detail: realtime === 'live' ? 'Realtime subscription confirmed' : 'Realtime state: ' + realtime },
+      { name: 'Service worker support', ok: 'serviceWorker' in navigator, detail: 'serviceWorker' in navigator ? 'Supported by this browser' : 'Not supported by this browser' }
+    ];
+    recordHealth('self-check', checks.filter(x => !x.ok).length ? 'attention-needed' : 'passed');
+    return { at: Date.now(), state: checks.every(x => x.ok) ? 'healthy' : checks.some(x => !x.ok && x.name === 'Network') ? 'offline' : 'attention', checks, recommendations: recommendations() };
+  }
+
   function healthSnapshot() {
     const counts = Object.keys(errorCounts).map(id => ({ id, count: errorCounts[id] })).sort((a, b) => b.count - a.count);
     return {
@@ -36,6 +59,7 @@
       realtime,
       issueCounts: counts,
       recentEvents: healthEvents.slice(-20).map(event => ({ ...event })),
+      recommendations: recommendations(),
       lastChange: lastHealthChange
     };
   }
@@ -134,6 +158,8 @@
     setRealtime,
     refreshStatus,
     reportIssue,
-    healthSnapshot
+    healthSnapshot,
+    recommendations,
+    runSelfCheck
   });
 })();
