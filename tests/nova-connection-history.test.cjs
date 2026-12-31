@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const js=fs.readFileSync(require('node:path').join(__dirname,'..','pack-call-stability.js'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+assert.match(js,/STABLE_HISTORY_KEY='pack\.nova\.connection-history\.v1'/);
+assert.match(js,/items\.slice\(0,30\)/);
+assert.match(js,/localStorage\.setItem\(STABLE_HISTORY_KEY/);
+assert.match(js,/stableHistoryRecord\('Recovery attempt'/);
+assert.match(js,/stableHistoryRecord\('Device offline'/);
+assert.match(js,/stableHistoryRecord\('Network returned'/);
+assert.match(html,/id="callNovaHistory"/);
+assert.match(html,/id="callNovaHistoryList"/);
+assert.match(html,/id="callNovaHistoryClear"/);
+console.log('Nova connection history source tests passed');
