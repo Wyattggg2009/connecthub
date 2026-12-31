@@ -9,6 +9,14 @@ const states={
  'groups.html':['groupApp','groupChat','gc49Panel'], 'den.html':['denApp'],'admin.html':['adminContent'],'studio.html':['studioApp','vaultOpen'],'arena.html':['arenaApp','game'],'world.html':['worldLobby','worldPlay'],'bond.html':['bondApp'],'fun.html':['funApp'],'console.html':['app','pinPanel','mirrorPanel'],'dev.html':['workspace'],'test-lab.html':['labWorkspace'],'benchmark.html':['benchWorkspace'],'bunny-kingdom.html':['game']
 };
 const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.svg':'image/svg+xml','.png':'image/png'};
+function staticMarkup(name,base){
+ let html=fs.readFileSync(path.join(root,name),'utf8')
+  .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,'')
+  .replace(/<meta\\b(?=[^>]*\\bhttp-equiv\\s*=\\s*["']?refresh\\b)[^>]*>/gi,'')
+  .replace(/<base\\b[^>]*>/gi,'');
+ return html.replace(/<head\\b[^>]*>/i,head=>head+'<base href="'+base+'/">');
+}
+async function loadStatic(page,name,base){await page.setContent(staticMarkup(name,base),{waitUntil:'load'});}
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+u.pathname);
  if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end()}
@@ -20,13 +28,13 @@ const server=http.createServer((req,res)=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
  browser=await chromium.launch({headless:true});const ctx=await browser.newContext({serviceWorkers:'block'});await ctx.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());const page=await ctx.newPage();
  for(const name of pages){
-  await page.goto(base+'/'+name);const dialogs=await page.locator('dialog[id]').evaluateAll(es=>es.map(e=>e.id).filter(id=>id!=='packIdle'));
+  await loadStatic(page,name,base);const dialogs=await page.locator('dialog[id]').evaluateAll(es=>es.map(e=>e.id).filter(id=>id!=='packIdle'));
   const variants=['initial',...new Set([...(states[name]||[]),...dialogs])];
   for(const [width,height] of viewports){
    await page.setViewportSize({width,height});
    for(const state of variants){
     // Reload fixtures to reset every DOM mutation. Never submit or reveal real data.
-    await page.goto(base+'/'+name,{waitUntil:'load'});
+    await loadStatic(page,name,base);
     const row=await page.evaluate(({state,name,width,height})=>{
      const $=id=>document.getElementById(id);
      for(const id of ['packBoot','auroraMaintenance'])if($(id))$(id).hidden=true;
