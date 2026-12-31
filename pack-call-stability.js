@@ -79,6 +79,18 @@ async function stableRecoverDevice(c,kind,endedTrack){
 // Local per-account device preference; only explicit selections are remembered.
 function stableDevicePrefs(){try{return user?JSON.parse(localStorage.getItem('pack-call-devices41:'+user.id)||'{}'):{} }catch{return {}}}
 function stableRemember(kind,id){if(!user)return;try{const d=stableDevicePrefs();d[kind]=id||'';localStorage.setItem('pack-call-devices41:'+user.id,JSON.stringify(d))}catch{}}
+function stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,online,turnConfigured){
+ if(online===false)return 'Device is offline. Nova has paused reconnect attempts until the network returns.';
+ const state=pc?.iceConnectionState||pc?.connectionState||'unknown';
+ if(state==='failed'&&!pair)return turnConfigured===false?'No connection path was established. A relay server is not configured, and this network may restrict direct calling.':'No connection path was established. A firewall or network policy may be restricting calling; Nova cannot identify the exact rule.';
+ if(state==='disconnected'&&!pair)return 'The call lost its network path. Nova is checking whether it can reconnect.';
+ if(!pair)return 'No active network path is selected yet. Nova is still checking the connection.';
+ const local=localCandidate?.candidateType||'unknown',remote=remoteCandidate?.candidateType||'unknown';
+ if(local==='relay'||remote==='relay')return 'Call is using a relay path. This can help on restricted networks, though it may add delay.';
+ if(local==='host'&&remote==='host')return 'Call is using a direct local-network path. If the other person is on another network, Nova may need another route.';
+ if(local==='srflx'||remote==='srflx')return 'Call is using a direct internet path. Network delay and packet-loss readings show how steady it is.';
+ return 'A network path is active. Nova is monitoring its delay, packet loss and available bandwidth.';
+}
 function stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c){
  if(!stableLive(c))return 'Call ended.';
  if(!audio||audio.readyState==='ended')return 'Microphone unavailable. Check your selected microphone in Devices.';
@@ -124,9 +136,9 @@ async function stableDiagnostics(c){
   hyperSample(c,stats,pair);
   const fmt=(v,scale,suffix)=>Number.isFinite(v)?Math.round(v*scale)+suffix:'—';
   const audio=c.stream?.getAudioTracks()[0];
-  const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
+  const localCandidate=stats.get(pair?.localCandidateId),remoteCandidate=stats.get(pair?.remoteCandidateId);\n  const diagnosis=stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,navigator.onLine,c.turnServers);\n  const health=stableCallHealth(pair,remoteAudio,remoteVideo,localAudio,audio,c);
   const technical='Connection: '+(pc.connectionState||pc.iceConnectionState)+' · ICE: '+pc.iceConnectionState+' · Path: '+(stats.get(pair?.localCandidateId)?.candidateType||'not selected')+' · Relay: '+(c.turnServers?'available':'unavailable')+' · RTT: '+fmt(pair?.currentRoundTripTime,1000,' ms')+' · Outbound capacity: '+fmt(pair?.availableOutgoingBitrate,0.001,' kb/s')+' · Remote audio loss: '+fmt(remoteAudio?.fractionLost,100,'%')+' · Remote video loss: '+fmt(remoteVideo?.fractionLost,100,'%')+' · Audio jitter: '+fmt(localAudio?.jitter,1000,' ms')+' · Audio packets lost: '+fmt(localAudio?.packetsLost,1,'')+' · Mic: '+(!audio?'unavailable':!audio.enabled?'muted':audio.muted?'interrupted':audio.readyState);
-  e.textContent=health+' '+technical;
+  e.textContent=diagnosis+' '+health+' '+technical;
  }catch{if(stableLive(c))e.textContent='Nova could not read network statistics in this browser. The call may still work normally.'}
  finally{r.diagnosticsBusy=false}
 }
