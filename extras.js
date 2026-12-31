@@ -16,8 +16,9 @@ async function extraSend(){
  if(navigator.onLine===false){ngSaveDraft();throw Error('You are offline. Your text remains in the composer; reconnect to send.')}
  btn.disabled=true;btn.setAttribute('aria-busy','true');
  const paint=t=>{if(user?.id===me&&ngRecentGeneration===session&&peer?.id===dest&&status){status.textContent=t;status.hidden=!t}};
- const retry=window.PackNova?.retry||((task)=>task());
- const transient=window.PackNova?.isTransient||(()=>false);
+ const nova=typeof window!=='undefined'?window.PackNova:null;
+ const retry=nova?.retry||((task)=>task());
+ const transient=nova?.isTransient||(()=>false);
  ngSaveDraft();paint(file?'Preparing attachment…':'Sending…');
  try{
   let fields={recipient:dest,body:body||'Attachment',silent};
