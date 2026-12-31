@@ -891,3 +891,51 @@ html[data-harbor-site] body #auroraLauncher {
   html[data-harbor-site] body #chat > header { background: #fff !important; }
   html[data-harbor-site] body .packMobileNav { padding-bottom: max(4px,env(safe-area-inset-bottom)); }
 }
+
+
+/* Nova location: calm, map-first cards; scoped to avoid other dialogs. */
+#locDialog.locDialog{--loc-blue:#0866ff;--loc-ink:#172033;--loc-muted:#687386;--loc-line:#e2e7ef;box-sizing:border-box;width:min(680px,calc(100% - 24px));max-width:680px;max-height:calc(100dvh - 24px);padding:22px;background:#fff;color:var(--loc-ink);border:1px solid var(--loc-line);border-radius:26px;box-shadow:0 24px 70px #16274735;overflow:auto}
+#locDialog .locDialogTop{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-22px;background:#fff;z-index:2;padding:10px 0}
+#locDialog h2{font-size:26px;letter-spacing:-.04em;margin:4px 0}
+#locDialog h3{font-size:17px;margin:0 0 5px}
+#locDialog p{line-height:1.5;margin:0;color:var(--loc-muted)}
+#locDialog .locEyebrow{color:var(--loc-blue);font-size:11px;font-weight:750;letter-spacing:.08em}
+#locDialog .locIntro,#locDialog .locPrivacyNote{margin:12px 0 18px;font-size:13px}
+#locDialog .locSharePanel,#locDialog .locControlPanel,#locDialog .locMapPanel,#locDialog .locSection{background:#fff;border:1px solid var(--loc-line);border-radius:20px;padding:16px;margin:12px 0}
+#locDialog .locPanelHeading,#locDialog .locSectionTop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#locDialog .locPanelHeading p,#locDialog .locSectionTop p{font-size:13px}
+#locDialog .locPanelIcon,#locDialog .locAvatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#e8f0ff;color:var(--loc-blue);font-size:20px;font-weight:700}
+#locDialog .locSectionCopy{flex:1}
+#locDialog .locCount,#locDialog .locModePill{border-radius:999px;background:#eef2f7;padding:5px 10px;font-size:11px;font-weight:750;white-space:nowrap}
+#locDialog .locModePill.isLive{background:#e3f7ec;color:#08783e}
+#locDialog .locShareForm,#locDialog .locFormGrid{display:grid;gap:12px}
+#locDialog .locFormGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#locDialog label{display:grid;gap:6px;font-size:13px;font-weight:650}
+#locDialog select,#locDialog button{min-height:42px;border-radius:12px;font:inherit}
+#locDialog select{width:100%;min-width:0;border:1px solid var(--loc-line);background:#f8faff;color:var(--loc-ink);padding:8px}
+#locDialog button{cursor:pointer}
+#locDialog .primary{background:var(--loc-blue);color:#fff;border:0;padding:10px 16px;font-weight:700}
+#locDialog .locShareButton{width:100%;min-height:48px}
+#locDialog .locNoticeRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#locDialog .locNoticeRow small,#locDialog .locFreshness small{display:block;color:var(--loc-muted);font-weight:400}
+#locDialog .locStatus{font-size:13px;margin-top:10px;color:var(--loc-blue)}
+#locDialog .locControlCopy{margin-bottom:12px}
+#locDialog .locActions,#locDialog .locCardActions,#locDialog .locMapControls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#locDialog .locMapControls select{flex:1 1 160px}
+#locDialog .locMapBox{margin-top:12px;min-height:230px;border-radius:16px;overflow:hidden;background:#eef3f7;border:1px solid var(--loc-line)}
+#locDialog .locMapBox iframe{display:block;width:100%;height:310px;border:0}
+#locDialog .locMapBox>small{display:block;padding:8px 12px;font-size:11px}
+#locDialog .locMapPlaceholder{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:16px}
+#locDialog .locMapPlaceholder>span{font-size:36px;color:var(--loc-blue)}
+#locDialog .locMapPlaceholder small{color:var(--loc-muted)}
+#locDialog .locCard{padding:14px;border:1px solid var(--loc-line);border-radius:16px;margin-top:10px}
+#locDialog .locCardHeading{display:flex;align-items:center;gap:10px}
+#locDialog .locIdentity{flex:1;min-width:0}
+#locDialog .locIdentity strong,#locDialog .locIdentity small{display:block;overflow-wrap:anywhere}
+#locDialog .locIdentity small,#locDialog .locMeta,#locDialog .locAccuracy{color:var(--loc-muted);font-size:12px}
+#locDialog .locMeta{display:flex;gap:8px;margin:12px 0}
+#locDialog .locFreshness{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+#locDialog .locExternalLink{color:var(--loc-blue);align-self:center;font-size:13px}
+#locDialog .locEmpty{font-size:13px;color:var(--loc-muted);padding:12px 0}
+#locDialog :focus-visible{outline:3px solid #79aaff;outline-offset:3px}
+@media(max-width:600px){#locDialog.locDialog{width:100%;max-height:94dvh;margin:auto 0 0;padding:18px;border-radius:24px 24px 0 0}#locDialog .locDialogTop{top:-18px}#locDialog .locMapBox iframe{height:270px}#locDialog .locFormGrid{grid-template-columns:1fr}#locDialog .locCardActions>*{flex:1}}
