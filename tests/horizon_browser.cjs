@@ -112,7 +112,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#genesisConnectClose').click();
   await page.locator('#genesisEntertainmentBtn').evaluate(e=>e.click());
   await page.locator('#genesisEntertainment[open]').waitFor();
-  assert.equal(await page.locator('#genesisEntertainmentGrid button').count(),6);
+  assert.deepEqual(await page.locator('#genesisEntertainmentGrid button').allTextContents(),['Games','3D World','Arcade']);
   await page.locator('#genesisEntertainmentClose').click();
   await page.locator('#sameRoomDockApps').click();
   await page.locator('#auroraLauncher[open]').waitFor();
