@@ -34,8 +34,21 @@ function stableSelfHealingProfile(items,lowData=false){
  if(insight.kind==='watch')return {mode:'auto',audioBitrate:48000,reason:'Recent call interruptions detected. Nova is using automatic quality with extra voice protection.'};
  return {mode:'auto',audioBitrate:64000,reason:'Nova is using automatic quality and monitoring the connection.'};
 }
+function stableDashboardRender(c=call){
+ const root=stable$('callNovaDashboard');if(!root)return;
+ const items=stableHistoryRead(),insight=stablePatternInsight(items),r=c?.recovery;
+ const mode=r?.mode||'auto',tier=r?.lastTier||'waiting',stage=r?.stage||'idle';
+ const recent=items.filter(x=>Date.now()-x.time<=86400000).length;
+ const set=(id,value)=>{const e=stable$(id);if(e)e.textContent=value};
+ set('callNovaMode',mode==='auto'?'Automatic':mode==='low'?'Data Saver':mode.toUpperCase());
+ set('callNovaNetwork',tier==='waiting'?'Waiting for call':tier.charAt(0).toUpperCase()+tier.slice(1));
+ set('callNovaRecovery',stage==='idle'?'Standing by':stage.charAt(0).toUpperCase()+stage.slice(1));
+ set('callNovaEvents',String(recent));
+ set('callNovaDecision',r?.lastMode?'Currently applying '+r.lastMode+' video quality':insight.kind==='device'?'Check selected camera or microphone':insight.kind==='network'?'Using voice-first Data Saver':'Monitoring connection automatically');
+ root.dataset.health=insight.kind;
+}
 function stableHistoryRender(){
- const list=stable$('callNovaHistoryList');const items=stableHistoryRead();const insight=stablePatternInsight(items);const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=insight.title+' — '+insight.message;if(!list)return;list.replaceChildren();
+ const list=stable$('callNovaHistoryList');const items=stableHistoryRead();const insight=stablePatternInsight(items);const insightEl=stable$('callNovaInsight');if(insightEl)insightEl.textContent=insight.title+' — '+insight.message;stableDashboardRender();if(!list)return;list.replaceChildren();
  if(!items.length){const li=document.createElement('li');li.textContent='No connection events recorded yet.';list.append(li);return}
  for(const item of items){const li=document.createElement('li'),time=document.createElement('time'),detail=document.createElement('span');time.dateTime=new Date(item.time).toISOString();time.textContent=new Date(item.time).toLocaleString();detail.textContent=' · '+item.event+(item.detail?' — '+item.detail:'');li.append(time,detail);list.append(li)}
 }
@@ -216,7 +229,7 @@ async function stableMedia(c){
   }
   return stream;
 }
-function stableAttach(c){const pc=c.pc,r=c.recovery;stable$('callRepair').disabled=false;for(const t of c.stream.getTracks())stableTrack(c,t);pc.onconnectionstatechange=()=>stableState(c);pc.oniceconnectionstatechange=()=>stableState(c);r.timer=setInterval(()=>{if(!stableLive(c))return;stableTick(c).catch(()=>{});stableQuality(c).catch(()=>{});stableDiagnostics(c).catch(()=>{})},2000);const profile=stableSelfHealingProfile(stableHistoryRead(),typeof ngPrefs!=='undefined'&&!!ngPrefs.lowData);if(profile.mode==='low'){r.mode='low';stable$('callVideoQuality').value='low'}else{r.mode='auto';stable$('callVideoQuality').value='auto'}r.audioBitrate=profile.audioBitrate;stableStatus(c,profile.reason);stableApplyQuality(c,profile.mode==='low'?'low':'normal').catch(()=>{});stableAudioPriority(c,profile.audioBitrate).catch(()=>{})}
+function stableAttach(c){const pc=c.pc,r=c.recovery;stable$('callRepair').disabled=false;for(const t of c.stream.getTracks())stableTrack(c,t);pc.onconnectionstatechange=()=>stableState(c);pc.oniceconnectionstatechange=()=>stableState(c);r.timer=setInterval(()=>{if(!stableLive(c))return;stableTick(c).catch(()=>{});stableQuality(c).catch(()=>{});stableDiagnostics(c).catch(()=>{})},2000);const profile=stableSelfHealingProfile(stableHistoryRead(),typeof ngPrefs!=='undefined'&&!!ngPrefs.lowData);if(profile.mode==='low'){r.mode='low';stable$('callVideoQuality').value='low'}else{r.mode='auto';stable$('callVideoQuality').value='auto'}r.audioBitrate=profile.audioBitrate;stableStatus(c,profile.reason);stableDashboardRender(c);stableApplyQuality(c,profile.mode==='low'?'low':'normal').catch(()=>{});stableAudioPriority(c,profile.audioBitrate).catch(()=>{})}
 function stableState(c){if(!stableLive(c))return;const r=c.recovery,pc=c.pc;if(stableConnected(c)){const first=!c.connectedAt;c.connectedAt=c.connectedAt||Date.now();c.phase='connected';stableHistoryRecord('Call connected','Media path established');clearTimeout(c.timeout);stopRing(c);r.downAt=0;if(!r.busy&&!r.nonce){r.attempts=0;r.exhaustedNotice=false;if(r.downAt||r.stage==='reconnecting'||r.stage==='diagnosing'||r.stage==='waiting')stableStage(c,'restored','Connection restored. Nova is monitoring call quality.');else if(r.stage!=='restored')stableStage(c,'idle','');callStatus('Connected')}if(first){if(c.hyper)c.hyper.connected=performance.now();stableAudioPriority(c).catch(()=>{});pcDevices().then(()=>{if(call===c)stable$('callDevices').hidden=true}).catch(()=>{})}packBgPlay(c);return}if(!c.saved||!['connecting','connected','recovering'].includes(c.phase))return;if(['failed','disconnected'].includes(pc.connectionState)||['failed','disconnected'].includes(pc.iceConnectionState)){r.downAt=r.downAt||Date.now();stableHistoryRecord('Connection interrupted',pc.connectionState+' / ICE '+pc.iceConnectionState);c.phase='recovering';clearTimeout(c.timeout);callStatus('Connection interrupted — recovering…');stableStage(c,'diagnosing','Connection interrupted. Nova is diagnosing the call…');if(pc.connectionState==='failed'||pc.iceConnectionState==='failed')stableTick(c).catch(()=>{})}}
 async function stableSignalPoll(c){if(!stableLive(c)||!c.saved)return;try{await readEvents(c)}catch{}}
 async function stableRestart(c,manual=false){if(!stableLive(c)||!c.saved||navigator.onLine===false||!['connecting','connected','recovering'].includes(c.phase))return;const pc=c.pc,r=c.recovery,now=Date.now();if(r.busy||r.nonce||now-r.requestAt<3000)return;if(r.attempts>=6){if(!r.exhaustedNotice){r.exhaustedNotice=true;stableStatus(c,'Nova paused automatic retries after six attempts to avoid wasting data. Use Reconnect or redial when your network is ready.')}if(!manual)return;r.attempts=0;r.exhaustedNotice=false}r.requestAt=now;r.attempts++;stableHistoryRecord('Recovery attempt',r.attempts+' of 6');r.downAt=r.downAt||now;c.phase='recovering';clearTimeout(c.timeout);callStatus('Reconnecting…');stableStage(c,'reconnecting','Nova is reconnecting · attempt '+r.attempts+' of 6');if(c.direction==='in'){try{await event(c,'restart_request',{})}catch(e){stableStatus(c,'Could not contact the caller. Checking connection again…')}return}r.busy=true;const nonce=crypto.randomUUID();try{hyperStop(c);if(!stableLive(c))return;if(pc.signalingState==='have-local-offer')await pc.setLocalDescription({type:'rollback'});if(!stableLive(c)||pc.signalingState!=='stable')throw Error('Signaling busy');await packTurnPrefetch();await packTurnApply(c,6500);if(!stableLive(c)||pc.signalingState!=='stable')return;await pc.setLocalDescription(await pc.createOffer({iceRestart:true}));await gather(pc);if(!stableLive(c))return;r.nonce=nonce;r.started=Date.now();const desc=pc.localDescription;await event(c,'restart_offer',{type:'offer',sdp:desc.sdp,nonce})}catch(e){if(stableLive(c)){r.nonce=null;stableStatus(c,'Recovery attempt failed; retrying if needed.')}}finally{r.busy=false}}
@@ -322,7 +335,7 @@ async function stableQuality(c){
   });
   if(transport)pair=stats.get(transport.selectedCandidatePairId)||pair;
   const tier=stableNetworkTier(pair,remoteVideo,outVideo,inAudio);
-  if(r.lastTier!==tier){r.lastTier=tier;stableStatus(c,'Nova Auto · voice first · '+tier+' network')}
+  if(r.lastTier!==tier){r.lastTier=tier;stableStatus(c,'Nova Auto · voice first · '+tier+' network');stableDashboardRender(c)}
   const desiredAudio=stableAudioBitrate(tier),currentAudio=r.audioBitrate||64000;
   if(desiredAudio<currentAudio){
    r.audioWeak++;r.audioGood=0;
