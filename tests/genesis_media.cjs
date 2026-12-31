@@ -97,7 +97,7 @@ const server=http.createServer((req,res)=>{
    await wait('Shared screen preview and remote face', () => {
      const preview=$('screenPreview');
      const shareBounds=preview.getBoundingClientRect(),faceBounds=remote.getBoundingClientRect();
-     return preview.srcObject===display&&preview.videoWidth&&remote.videoWidth&&shareBounds.width>faceBounds.width&&shareBounds.right<=faceBounds.left+1;
+     return preview.srcObject===display&&preview.videoWidth&&remote.videoWidth&&shareBounds.width>faceBounds.width&&shareBounds.height>faceBounds.height&&faceBounds.left>=shareBounds.left-1&&faceBounds.top>=shareBounds.top-1&&faceBounds.right<=shareBounds.right+1&&faceBounds.bottom<=shareBounds.bottom+1;
    });
    const sample = document.createElement('canvas');
    sample.width = 160;
