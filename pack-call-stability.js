@@ -182,7 +182,7 @@ function stableCallDiagnosis(pc,pair,localCandidate,remoteCandidate,online,turnC
 function stableNovaRecommendation({items=[],samples=[],healthScore=75,online=true,mode='auto',now=Date.now()}={}){
  const recent=(Array.isArray(items)?items:[]).filter(x=>x&&Number.isFinite(x.time)&&x.time<=now&&now-x.time<=86400000);
  const failures=recent.filter(x=>x.event==='Nova recovery failed').length;
- const deviceIssues=recent.filter(x=>/device unavailable|Microphone disconnected|Camera disconnected/i.test(String(x.detail||''))).length;
+ const deviceIssues=recent.filter(x=>/device unavailable|Microphone disconnected|Camera disconnected/i.test(String(x.event||'')+' '+String(x.detail||''))).length;
  const interruptions=recent.filter(x=>x.event==='Connection interrupted').length;
  const trend=stableNetworkTrend(samples);
  if(online===false)return {title:'Reconnect your device first',detail:'Your device appears offline. Nova will wait for the network before retrying.',steps:['Reconnect to Wi-Fi or mobile data.','When online, return to the call and let Nova check the route.'],kind:'offline'};
@@ -223,8 +223,8 @@ function stableNetworkTrend(samples){
  if(rows.length<4)return {title:'Building connection history',message:'Nova needs a few more live samples before it can tell whether this call is improving or worsening.',kind:'waiting'};
  const mid=Math.floor(rows.length/2),avg=a=>a.reduce((n,x)=>n+x.score,0)/a.length;
  const earlier=avg(rows.slice(0,mid)),later=avg(rows.slice(mid)),delta=earlier-later;
- if(delta>=12)return {title:'Connection is improving',message:'Recent call measurements are better than the earlier samples.',kind:'improving'};
- if(delta<=-12)return {title:'Connection is getting worse',message:'Recent call measurements have declined. Try steadier Wi-Fi or reduce video quality.',kind:'worsening'};
+ if(delta>=12)return {title:'Connection is getting worse',message:'Recent call measurements have declined. Try steadier Wi-Fi or reduce video quality.',kind:'worsening'};
+ if(delta<=-12)return {title:'Connection is improving',message:'Recent call measurements are better than the earlier samples.',kind:'improving'};
  return {title:'Connection is holding steady',message:'Recent call measurements have not changed significantly.',kind:'steady'};
 }
 function stableNetworkScore(pair,remoteAudio,remoteVideo,localAudio,outVideo){
