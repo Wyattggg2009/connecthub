@@ -286,7 +286,21 @@ async function extraScreenStop(c) {
     }
   }
 }
-function extraWire(){extraWireForward();photoPaste($('message'),extraChoose);button('attachBtn',()=>$('filePicker').click());$('filePicker').onchange=safe(()=>extraChoose($('filePicker').files[0]));button('clearAttachment',()=>{extraFile=null;$('filePicker').value='';extraComposer()});button('cancelReply',()=>{extraReply=null;extraComposer()});button('voiceNote',extraRecordVoice);button('savedLibrary',()=>extraLibrary('saved'));button('sharedLibrary',()=>extraLibrary('files'));for(const [id,d] of [['closeLibrary','libraryDialog'],['closeMedia','mediaDialog'],['closeReact','reactionDialog'],['cancelEditMessage','editMessageDialog']])button(id,()=>$(d).close());form('editMessageForm',async()=>{const id=$('editMessageDialog').dataset.id,body=$('editMessageValue').value.trim();if(!body)return;const r=check(await db.from('ch_messages').update({body}).eq('id',id).select().single());applyMessageUpdate(r);if($('editMessageDialog').open&&$('editMessageDialog').dataset.id===id)$('editMessageDialog').close()});button('screenShare',extraScreen)}
+function extraWire(){extraWireForward();photoPaste($('message'),extraChoose);button('attachBtn',()=>$('filePicker').click());$('filePicker').onchange=safe(()=>extraChoose($('filePicker').files[0]));button('clearAttachment',()=>{extraFile=null;$('filePicker').value='';extraComposer()});button('cancelReply',()=>{extraReply=null;extraComposer()});button('voiceNote',extraRecordVoice);button('savedLibrary',()=>extraLibrary('saved'));button('sharedLibrary',()=>extraLibrary('files'));for(const [id,d] of [['closeLibrary','libraryDialog'],['closeMedia','mediaDialog'],['closeReact','reactionDialog'],['cancelEditMessage','editMessageDialog']])button(id,()=>$(d).close());form('editMessageForm',async()=>{
+ const id=$('editMessageDialog').dataset.id,body=$('editMessageValue').value.trim();
+ const actor=user?.id,contact=peer?.id,generation=ngRecentGeneration;
+ if(!actor||!contact)throw Error('Open a conversation before editing a message.');
+ if(!body)throw Error('A message cannot be empty.');
+ if(body.length>4000)throw Error('Messages can contain up to 4,000 characters.');
+ const original=messages.get(id);
+ if(!original||original.sender!==actor||original.recipient!==contact||original.removed||(original.expires_at&&Date.parse(original.expires_at)<=Date.now()))throw Error('This message is no longer available to edit.');
+ const result=await db.from('ch_messages').update({body}).eq('id',id).eq('sender',actor).eq('recipient',contact).eq('removed',false).select().single();
+ const saved=check(result);
+ if(user?.id!==actor||peer?.id!==contact||ngRecentGeneration!==generation)return;
+ if(saved.sender!==actor||saved.recipient!==contact)throw Error('The message identity could not be verified.');
+ applyMessageUpdate(saved);
+ if($('editMessageDialog').open&&$('editMessageDialog').dataset.id===id)$('editMessageDialog').close();
+});button('screenShare',extraScreen)}
 
 let packForwardText='';
 function packForward(m){if(!contacts.length)throw Error('No contacts available');packForwardText=m.body;const s=$('forwardContact');s.replaceChildren(...contacts.map(c=>new Option(c.display_name,c.id)));$('forwardPreview').textContent=m.body;$('forwardDialog').showModal()}
