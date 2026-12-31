@@ -40,7 +40,7 @@
     const baseDelay = Math.max(100, Math.min(1500, Number(opts.baseDelay) || 350));
     const maxDelay = Math.max(baseDelay, Math.min(5000, Number(opts.maxDelay) || 1800));
     for (let attempt = 0; ; attempt++) {
-      if (navigator.onLine === false) throw new Error('You are offline. Your draft is محفوظ locally; reconnect to send.');
+      if (navigator.onLine === false) throw new Error('You are offline. Your text remains in the composer; reconnect to send.');
       try {
         return await task(attempt + 1);
       } catch (error) {
