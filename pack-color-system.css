@@ -16,6 +16,7 @@ html[data-harbor-site][data-pack-skin] {
   --pack-color-primary: #0866ff;
   --pack-color-primary-hover: #0758db;
   --pack-color-primary-soft: #eaf2ff;
+  --pack-color-secondary: #6653d7;
   --pack-color-on-primary: #ffffff;
   --pack-color-focus: #0758db;
   --pack-color-success: #087443;
@@ -43,10 +44,10 @@ html[data-harbor-site][data-pack-skin] {
   --nova-muted: var(--pack-color-muted);
   --nova-teal: var(--pack-color-primary);
   --nova-blue: var(--pack-color-primary-hover);
-  --nova-violet: #6653d7;
+  --nova-violet: var(--pack-color-secondary);
   --nova-danger: var(--pack-color-danger);
-  --nova-gradient: linear-gradient(112deg, #0758db 0%, #0866ff 58%, #6653d7 100%);
-  --nova-gradient-soft: linear-gradient(112deg, rgba(8,102,255,.10), rgba(102,83,215,.08));
+  --nova-gradient: linear-gradient(112deg, var(--pack-color-primary-hover) 0%, var(--pack-color-primary) 58%, var(--pack-color-secondary) 100%);
+  --nova-gradient-soft: linear-gradient(112deg, color-mix(in srgb, var(--pack-color-primary) 10%, transparent), color-mix(in srgb, var(--pack-color-secondary) 8%, transparent));
   --nova-shadow: var(--pack-color-shadow);
   --nova-shadow-soft: var(--pack-color-shadow-soft);
   --nova-radius: var(--pack-color-radius);
