@@ -1,0 +1,76 @@
+/* Pack Nova — cohesive Messenger-inspired visual polish.
+   Presentation-only overrides: no feature, data, or navigation behavior changes. */
+:root{
+  --nova-ink:#172338;--nova-muted:#718096;--nova-line:#e7edf5;
+  --nova-blue:#1769f5;--nova-blue-soft:#edf4ff;--nova-canvas:#f5f7fb;
+  --nova-card:#fff;--nova-radius:18px;
+}
+html[data-harbor-site] body{background:var(--nova-canvas);color:var(--nova-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+html[data-harbor-site] body #app{background:var(--nova-canvas)}
+html[data-harbor-site] body #app>aside{background:#fff!important;border-right:1px solid var(--nova-line)!important}
+html[data-harbor-site] body #app>aside .desktopRail{background:#f8faff!important;border-right:1px solid var(--nova-line)!important}
+html[data-harbor-site] body #app>aside .desktopContacts{background:#fff!important}
+html[data-harbor-site] body .desktopRail .brand{padding:10px 8px 18px}
+html[data-harbor-site] body .desktopRail .brand .logo{border-radius:13px;overflow:hidden;box-shadow:0 5px 15px #1769f51c}
+html[data-harbor-site] body .desktopRail .brand strong{font-size:17px;letter-spacing:-.04em}
+html[data-harbor-site] body .desktopRail .brand small{color:#8290a5;font-weight:800;letter-spacing:.16em}
+html[data-harbor-site] body #auroraRail>button{display:flex;align-items:center;gap:10px;min-height:43px;margin:2px 0;padding:10px 12px;border:1px solid transparent;border-radius:12px;color:#65748b!important;font-weight:650;transition:background .18s,border-color .18s,color .18s,transform .18s}
+html[data-harbor-site] body #auroraRail>button:hover{background:#edf4ff!important;color:var(--nova-blue)!important}
+html[data-harbor-site] body #auroraRail>button.active,html[data-harbor-site] body #auroraRail>button[aria-current=page]{background:#eaf2ff!important;border-color:#dbe8ff!important;color:var(--nova-blue)!important}
+html[data-harbor-site] body .desktopContacts .ngContactTitle{padding:5px 3px 13px;border-bottom:1px solid var(--nova-line)}
+html[data-harbor-site] body .desktopContacts .ngContactTitle h1{font-size:23px;font-weight:780;letter-spacing:-.055em;color:var(--nova-ink)}
+html[data-harbor-site] body .desktopContacts .sectionTitle{margin:10px 2px 2px;color:#8390a4;font-size:10px;letter-spacing:.13em;font-weight:800}
+html[data-harbor-site] body .genesisInboxSearch{min-height:43px;border:1px solid #e9eef5!important;border-radius:13px!important;background:#f5f7fb!important}
+html[data-harbor-site] body .genesisInboxSearch input{background:transparent!important;color:var(--nova-ink)!important}
+html[data-harbor-site] body #contacts .contact{min-height:65px;padding:9px 10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:14px!important}
+html[data-harbor-site] body #contacts .contact.selected{background:#edf4ff!important;border-color:#dce9ff!important}
+html[data-harbor-site] body #contacts .contact .avatar{width:43px;height:43px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #e9eef6}
+html[data-harbor-site] body #contacts .contactText{font-weight:700;color:#243249}
+html[data-harbor-site] body #contacts .contact small{color:#8793a6}
+html[data-harbor-site] body #welcome{background:radial-gradient(ellipse at 50% 12%,#eaf2ff 0,transparent 42%),#f7f9fc!important;padding:clamp(18px,4vw,48px)}
+html[data-harbor-site] body #genesisWelcome{width:min(920px,100%);padding:clamp(20px,4vw,36px)!important;border:1px solid #e6edf7!important;border-radius:24px!important;background:#fff!important;box-shadow:0 12px 40px #233b6010}
+html[data-harbor-site] body #genesisWelcome .genesisMark{border-radius:17px;box-shadow:0 8px 22px #1769f51c}
+html[data-harbor-site] body #genesisWelcome h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.055em;font-weight:800}
+html[data-harbor-site] body #genesisWelcome p{color:#738198}
+html[data-harbor-site] body #genesisWelcome .genesisActions button{min-height:42px;padding:10px 15px;border-radius:12px;font-weight:700}
+html[data-harbor-site] body #genesisFindFriends{background:var(--nova-blue)!important;color:#fff!important}
+html[data-harbor-site] body #welcome .ngWelcomeStats>button,html[data-harbor-site] body #welcome .ngWelcomeStats>div{border:1px solid var(--nova-line)!important;border-radius:15px!important;background:#fff!important}
+html[data-harbor-site] body #chat,html[data-harbor-site] body #groupChat{background:#fff}
+html[data-harbor-site] body #chat>header,html[data-harbor-site] body #groupChat>header{min-height:68px;border-bottom:1px solid var(--nova-line)!important;background:#fff!important;padding-inline:clamp(12px,2vw,26px)}
+html[data-harbor-site] body #chat>header #peerAvatar{width:42px;height:42px;border-radius:50%}
+html[data-harbor-site] body #chat>header .grow strong{font-size:15px;font-weight:760;color:var(--nova-ink)}
+html[data-harbor-site] body #chat>header .grow small{color:#8290a4}
+html[data-harbor-site] body #messages,html[data-harbor-site] body #groupMessages{background:#f7f9fc!important;padding-block:20px!important}
+html[data-harbor-site] body #messages .bubble,html[data-harbor-site] body #groupMessages .bubble{padding:11px 15px!important;border-radius:19px 19px 19px 6px!important;background:#e9eef5!important;color:#25344b!important;box-shadow:none!important}
+html[data-harbor-site] body #messages .mine .bubble,html[data-harbor-site] body #groupMessages .mine .bubble{border-radius:19px 19px 6px 19px!important;background:linear-gradient(135deg,#2878fa,#1261e8)!important;color:#fff!important;box-shadow:0 4px 12px #1769f51c!important}
+html[data-harbor-site] body #messageForm,html[data-harbor-site] body #groupSend{background:#fff!important;border-top:1px solid var(--nova-line)!important;padding:12px clamp(10px,2vw,24px)!important}
+html[data-harbor-site] body #messageForm textarea,html[data-harbor-site] body #groupText{min-height:46px;border:1px solid transparent!important;border-radius:16px!important;background:#f1f4f8!important;padding:12px 15px!important}
+html[data-harbor-site] body #messageForm textarea:focus,html[data-harbor-site] body #groupText:focus{border-color:#a9c8ff!important;background:#fff!important;box-shadow:0 0 0 3px #1769f514!important}
+html[data-harbor-site] body #messageForm button[type=submit],html[data-harbor-site] body #groupSend button[type=submit]{min-width:46px;min-height:44px;border-radius:14px!important;background:var(--nova-blue)!important;color:#fff!important}
+html[data-harbor-site] body #chat>header :is(#voice,#video,#ngContactOpen,#locChatOpen){min-height:42px;border-radius:12px!important;background:#edf4ff!important;color:var(--nova-blue)!important;border:1px solid #deebff!important}
+html[data-harbor-site] body .packAccountMenu{border-top:1px solid var(--nova-line)!important}
+html[data-harbor-site] body .packAccountMenu>summary{font-weight:700;color:#53637b}
+html[data-harbor-site] body .packMobileNav{grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#fff!important;border-top:1px solid var(--nova-line)!important;box-shadow:0 -8px 24px #233b600c!important;padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
+html[data-harbor-site] body .packMobileNav :is(button,a){min-height:48px;border-radius:12px!important;color:#78869b!important;font-size:11px;font-weight:650}
+html[data-harbor-site] body .packMobileNav :is(button,a)[aria-current=page],html[data-harbor-site] body .packMobileNav :is(button,a)[aria-pressed=true]{background:#edf4ff!important;color:var(--nova-blue)!important}
+html[data-harbor-site] body :is(dialog,.hubDialog,#auroraLauncher,#packWorkspace){border:1px solid var(--nova-line)!important;border-radius:22px!important;box-shadow:0 24px 80px #152b4b30!important}
+html[data-harbor-site] body :is(button,a,input,select,textarea):focus-visible{outline:3px solid #1769f54a!important;outline-offset:2px}
+html[data-harbor-site] body :is(button,a){transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s}
+@media(min-width:721px){
+ html[data-harbor-site] body #app>aside{grid-template-columns:164px minmax(0,1fr)!important}
+ html[data-harbor-site] body .desktopRail{padding:16px 10px!important}
+ html[data-harbor-site] body .desktopContacts{padding:18px 13px!important}
+ html[data-harbor-site] body #welcome{justify-content:center}
+}
+@media(max-width:720px){
+ html[data-harbor-site] body #app>aside{background:#fff!important;padding:10px 12px 8px!important}
+ html[data-harbor-site] body #app>aside .brand{padding:4px 2px 10px!important}
+ html[data-harbor-site] body #app>aside .brand .logo{border-radius:13px}
+ html[data-harbor-site] body .desktopContacts .ngContactTitle h1{font-size:25px}
+ html[data-harbor-site] body #contacts .contact{min-height:67px}
+ html[data-harbor-site] body #welcome{padding:14px}
+ html[data-harbor-site] body #genesisWelcome{border-radius:19px!important}
+ html[data-harbor-site] body #chat>header{min-height:58px;padding:7px 8px!important}
+ html[data-harbor-site] body #messages{padding:13px 11px!important}
+}
+@media(prefers-reduced-motion:reduce){html[data-harbor-site] body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
