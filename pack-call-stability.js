@@ -542,6 +542,64 @@ async function stableQuality(c){
   }
  }finally{r.qualityBusy=false}
 }
+async function stableNovaPreflight(){
+ const button=stable$('callNovaPreflightRun'),output=stable$('callNovaPreflightResults');
+ if(button){button.disabled=true;button.textContent='Checking…'}
+ if(output)output.textContent='Checking browser and connection readiness…';
+ const checks=[];
+ const addCheck=(label,ok,detail)=>checks.push({label,ok,detail});
+ try{
+  const secure=window.isSecureContext===true;
+  addCheck('Secure connection',secure,secure?'This page is in a secure browser context.':'Camera and microphone access generally require HTTPS or localhost.');
+  const online=navigator.onLine!==false;
+  addCheck('Internet connection',online,online?'Browser reports that it is online.':'Browser reports that it is offline.');
+  const media=navigator.mediaDevices;
+  const supported=!!media?.getUserMedia;
+  addCheck('Media API',supported,supported?'Browser exposes camera and microphone capture.':'This browser or page does not expose camera/microphone capture.');
+  if(media?.enumerateDevices){
+   try{
+    const devices=await media.enumerateDevices();
+    const mics=devices.filter(d=>d.kind==='audioinput').length,cameras=devices.filter(d=>d.kind==='videoinput').length;
+    addCheck('Microphone detected',mics>0,mics?mics+' microphone input(s) detected.':'No microphone input is currently listed.');
+    addCheck('Camera detected',cameras>0,cameras?cameras+' camera(s) detected.':'No camera is currently listed; audio-only calls may still work.');
+   }catch{addCheck('Device listing',false,'The browser would not allow device enumeration.')}
+  }
+  if(navigator.permissions?.query){
+   for(const name of ['microphone','camera']){
+    try{
+     const p=await navigator.permissions.query({name});
+     const state=p.state;
+     addCheck(name==='microphone'?'Microphone permission':'Camera permission',state==='granted',state==='granted'?'Permission is granted.':state==='denied'?'Permission is blocked. Change it in browser site settings.':'Permission has not been granted yet; the browser may ask when a call starts.');
+    }catch{addCheck(name==='microphone'?'Microphone permission':'Camera permission',null,'This browser does not report this permission state.')}
+   }
+  }else{
+   addCheck('Permission status',null,'This browser does not expose permission status. It may ask when a call starts.');
+  }
+  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(connection?.effectiveType){
+   addCheck('Connection estimate',true,'Browser estimate: '+connection.effectiveType+(Number.isFinite(connection.downlink)?' · '+connection.downlink+' Mbps down':'')+'. This is an estimate, not a call test.');
+  }else addCheck('Connection estimate',null,'Browser does not expose a connection-type estimate. Nova will measure an active call instead.');
+ }catch(e){addCheck('Preflight',false,'The check could not finish: '+(e?.message||'unknown error'))}
+ if(output){
+  output.replaceChildren();
+  const list=document.createElement('ul');
+  for(const item of checks){
+   const li=document.createElement('li');
+   const mark=item.ok===true?'✓':item.ok===false?'!':'·';
+   li.textContent=mark+' '+item.label+' — '+item.detail;
+   li.dataset.state=item.ok===true?'good':item.ok===false?'warning':'info';
+   list.appendChild(li);
+  }
+  output.appendChild(list);
+  const blocked=checks.some(x=>x.ok===false);
+  const unknown=checks.some(x=>x.ok===null);
+  const summary=document.createElement('p');
+  summary.textContent=blocked?'Some checks need attention. This does not prove the network blocks calls.':unknown?'No blocking issue was detected, but some checks are unavailable.':'Basic checks look ready. A real call is still needed to test the connection.';
+  output.appendChild(summary);
+ }
+ if(button){button.disabled=false;button.textContent='Run preflight again'}
+ return checks;
+}
 function stableWire(){
  const recoverySetting=stable$('callNovaAutoRecovery'),optimizationSetting=stable$('callNovaOptimization'),dataSaverSetting=stable$('callNovaDataSaver') ,networkProfileSetting=stable$('callNovaNetworkProfile');
  const saveSettings=()=>{const prefs=stableSaveNovaPrefs({autoRecovery:recoverySetting?.checked!==false,optimization:optimizationSetting?.value||'balanced',dataSaver:dataSaverSetting?.checked===true,networkProfile:networkProfileSetting?.value||'auto'});const status=stable$('callNovaSettingsStatus');if(status)status.textContent=(prefs.autoRecovery?'Automatic recovery on':'Automatic recovery off')+' · '+prefs.optimization+' · '+(prefs.dataSaver?'Data Saver on':'Data Saver off')+' · '+prefs.networkProfile+' profile';if(call?.recovery){if(prefs.dataSaver){stableHistoryRecord('Nova quality','Data Saver enabled · video target capped at low bandwidth and voice prioritized');stableQuality(call).catch(()=>{})}else stableQuality(call).catch(()=>{});if(!prefs.autoRecovery)stableStatus(call,'Nova automatic recovery is paused by your settings. Manual reconnect remains available.')}};
@@ -550,6 +608,7 @@ function stableWire(){
  if(dataSaverSetting)dataSaverSetting.onchange=saveSettings;
  if(networkProfileSetting)networkProfileSetting.onchange=saveSettings;
  stableNovaSettingsInit();
+ const preflightButton=stable$('callNovaPreflightRun');if(preflightButton)preflightButton.onclick=()=>stableNovaPreflight();
  stable$('callVideoQuality').onchange=()=>{const selected=stable$('callVideoQuality').value;try{localStorage.setItem('pack.call.video-quality.v1',selected)}catch{}if(!call?.recovery)return;call.recovery.mode=selected;call.recovery.lastMode=null;call.recovery.weak=0;call.recovery.good=0;if(selected==='auto')stableQuality(call).catch(()=>{});else stableApplyQuality(call,selected).catch(()=>{});stableDashboardRender(call)};stable$('callRepair').onclick=()=>{const c=call;if(!c?.pc)return;stable$('remoteVideo').play().catch(()=>{});stableRestart(c,true).catch(e=>notice(e.message))};window.addEventListener('online',async()=>{
   const c=call;
   if(!c?.pc)return;
