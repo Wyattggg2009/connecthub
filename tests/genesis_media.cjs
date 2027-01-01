@@ -37,7 +37,7 @@ fs.readFileSync(path.join(root,'pack-nova-engine.js'),'utf8'),
 ].join('\n');
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8')
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
-  .replace('</body>','<video id="remote" autoplay muted playsinline hidden></video><script>'+code+'</script></body>');
+  .replace('</body>','<video id="remote" autoplay muted playsinline hidden></video></body>');
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(source)}
@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':'text/css'});
   fs.createReadStream(file).pipe(res);
 });
-(async()=>{let browser;const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pack-camera-'));try{const videoFixture=writeCameraFixture(directory);await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({args:['--use-fake-device-for-media-stream',`--use-file-for-fake-video-capture=${videoFixture}`,'--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']});const ctx=await browser.newContext({permissions:['camera','microphone'],serviceWorkers:'block'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.setDefaultTimeout(12000);await page.goto(origin+'/');const result=await page.evaluate(async()=>{
+(async()=>{let browser;const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pack-camera-'));try{const videoFixture=writeCameraFixture(directory);await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({args:['--use-fake-device-for-media-stream',`--use-file-for-fake-video-capture=${videoFixture}`,'--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']});const ctx=await browser.newContext({permissions:['camera','microphone'],serviceWorkers:'block'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.setDefaultTimeout(12000);await page.goto(origin+'/');await page.addScriptTag({content:code});const result=await page.evaluate(async()=>{
  const require=(x,m)=>{if(!x)throw Error(m)};const wait=async(label,fn,ms=15000)=>{const end=performance.now()+ms;while(!await fn()){if(performance.now()>end)throw Error(label+' timed out');await new Promise(r=>setTimeout(r,100))}};
  $('ngPreflightDialog').showModal();await ngTestMedia();require(ngPreflight?.getTracks().length===2,'Preflight tracks missing');const pre=ngPreflight.getTracks();ngStopTest();$('ngPreflightDialog').close();require(pre.every(t=>t.readyState==='ended')&&!$('ngTestVideo').srcObject,'Preflight failed to release');
  // Delayed capture after closing the dialog must be discarded, not reattached.
