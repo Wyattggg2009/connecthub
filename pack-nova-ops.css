@@ -107,3 +107,10 @@
  #developerCenter .ops-actions label{white-space:nowrap;font-size:11px}
  #developerCenter .ops-actions button{min-height:36px;padding:7px 9px;font-size:12px}
 }
+
+
+/* Preserve touch-target size when short-screen browser scaling is applied. */
+#developerCenter .ops-sections a {
+  min-height: 48px !important;
+  flex: 0 0 auto;
+}
