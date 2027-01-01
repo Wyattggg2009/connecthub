@@ -24,7 +24,8 @@ function harness({sink=true,select=true}={}){
   callAudioQuick:button('Speaker'),hold:button('Hold'),mute:button('Mute'),
   callDevices:{hidden:true,scrollIntoView:()=>{}},callOutputDevice:{value:''}
  };
- const speaker={speakerphone:false,stream:{getAudioTracks:()=>[{enabled:true,readyState:'live'}]}};
+ const microphone={enabled:true,readyState:'live'};
+ const speaker={speakerphone:false,stream:{getAudioTracks:()=>[microphone]}};
  const nav={mediaDevices:{
   ...(select?{selectAudioOutput:async()=>({deviceId:'speaker-1',label:'Built-in Speakers'})}:{}),
   enumerateDevices:async()=>[{kind:'audiooutput',deviceId:'speaker-2',label:'Built-in Speaker'}]
