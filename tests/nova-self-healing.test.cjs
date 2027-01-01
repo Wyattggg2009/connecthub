@@ -8,6 +8,6 @@ const now=Date.now(),e=(event,detail='')=>({time:now-1000,event,detail});
 const normal=profile([]);assert.equal(normal.mode,'auto');assert.equal(normal.audioBitrate,64000);
 const watch=profile([e('Recovery attempt'),e('Recovery attempt')]);assert.equal(watch.mode,'auto');assert.equal(watch.audioBitrate,48000);
 const network=profile([e('Device offline'),e('Device offline')]);assert.equal(network.mode,'low');assert.equal(network.audioBitrate,32000);
-const devices=profile([e('Camera disconnected'),e('Microphone disconnected')]);assert.equal(devices.mode,'auto');assert.equal(devices.audioBitrate,64000);
+const devices=profile([e('Device interrupted','Camera disconnected'),e('Device interrupted','Microphone disconnected')]);assert.equal(devices.mode,'auto');assert.equal(devices.audioBitrate,64000);
 const saver=profile([],true);assert.equal(saver.mode,'low');assert.equal(saver.audioBitrate,32000);assert.match(saver.reason,/Data Saver is enabled/);
 console.log('Nova self-healing tests passed: healthy, watch, network, device and Data Saver profiles');
