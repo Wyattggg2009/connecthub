@@ -19,6 +19,14 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   assert.equal(await page.locator('#callQuality').isVisible(),true,'Phone call keeps the elapsed timer and call-quality status visible');assert.equal(await page.locator('#callRecovery').isVisible(),false,'Detailed recovery notes stay tucked into connection details');
   const stage=page.locator('.stage'),avatar=page.locator('#callAvatar');
   const [s,a,i,end,details]=await Promise.all([stage.boundingBox(),avatar.boundingBox(),avatar.locator('img').boundingBox(),page.locator('#hangup').boundingBox(),page.locator('summary').boundingBox()]);
+   if(height<=450)console.log('CALL_LANDSCAPE_DIAG '+JSON.stringify(await page.evaluate(()=>({
+     panel:(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {top:r.top,height:r.height,bottom:r.bottom,gap:s.gap,justify:s.justifyContent,padding:s.padding}})($('callPanel').querySelector('.callWindow')),
+     children:[...$('callPanel').querySelector('.callWindow').children].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {id:e.id||e.className,hidden:e.hidden,top:r.top,height:r.height,bottom:r.bottom,display:s.display,margin:s.margin,flex:s.flex,position:s.position}}),
+     summary:(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {top:r.top,height:r.height,bottom:r.bottom,display:s.display,minHeight:s.minHeight}})(document.querySelector('#packVoiceConnectionDetails>summary')),
+     active:(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {top:r.top,height:r.height,bottom:r.bottom,display:s.display,margin:s.margin,padding:s.padding,gap:s.gap}})($('activeControls')),
+     incoming:(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {hidden:e.hidden,top:r.top,height:r.height,bottom:r.bottom,display:s.display,margin:s.margin}})($('incomingControls'))
+   }))));
+
   const compactPhone=width<=359,compactLandscape=height<=450,minStage=compactPhone?100:compactLandscape?140:180,minAvatar=compactPhone?96:compactLandscape?112:120;assert.ok(s.height>=minStage&&a.height===a.width&&a.height>=minAvatar&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i,width,height,compactPhone,compactLandscape,minStage,minAvatar}));
   assert.equal(await avatar.evaluate(e=>getComputedStyle(e).borderRadius),'50%');
   assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width,JSON.stringify({end,details,s,a,height}));
