@@ -134,21 +134,28 @@ function stableStage(c,stage,message=''){
 function stableStatus(c,t){if(call===c){stable$('callRecovery').textContent=t}}
 const STABLE_NOVA_PREFS_KEY='pack.nova.preferences.v1';
 function stableNovaPrefs(){
- const defaults={autoRecovery:true,optimization:'balanced',dataSaver:false};
- try{const saved=JSON.parse(localStorage.getItem(STABLE_NOVA_PREFS_KEY)||'{}');return {autoRecovery:saved.autoRecovery!==false,optimization:['gentle','balanced','aggressive'].includes(saved.optimization)?saved.optimization:'balanced',dataSaver:saved.dataSaver===true}}catch{return defaults}
+ const defaults={autoRecovery:true,optimization:'balanced',dataSaver:false,networkProfile:'auto'};
+ try{const saved=JSON.parse(localStorage.getItem(STABLE_NOVA_PREFS_KEY)||'{}');return {autoRecovery:saved.autoRecovery!==false,optimization:['gentle','balanced','aggressive'].includes(saved.optimization)?saved.optimization:'balanced',dataSaver:saved.dataSaver===true,networkProfile:['auto','wifi','mobile','restricted'].includes(saved.networkProfile)?saved.networkProfile:'auto'}}catch{return defaults}
 }
 function stableSaveNovaPrefs(prefs){
- const safe={autoRecovery:prefs.autoRecovery!==false,optimization:['gentle','balanced','aggressive'].includes(prefs.optimization)?prefs.optimization:'balanced',dataSaver:prefs.dataSaver===true};
+ const safe={autoRecovery:prefs.autoRecovery!==false,optimization:['gentle','balanced','aggressive'].includes(prefs.optimization)?prefs.optimization:'balanced',dataSaver:prefs.dataSaver===true,networkProfile:['auto','wifi','mobile','restricted'].includes(prefs.networkProfile)?prefs.networkProfile:'auto'};
  try{localStorage.setItem(STABLE_NOVA_PREFS_KEY,JSON.stringify(safe))}catch{}
  return safe;
 }
+function stableNovaProfilePolicy(profile,tier){
+ const order=['survival','low','normal','high','full','ultra'];
+ if(profile==='restricted')return {tier:'survival',audioBitrate:24000,cap:'survival',label:'Restricted network'};
+ if(profile==='mobile')return {tier, audioBitrate:Math.min(32000,stableAudioBitrate(tier)),cap:order[Math.min(order.indexOf(tier),1)],label:'Mobile data'};
+ return {tier,audioBitrate:stableAudioBitrate(tier),cap:null,label:profile==='wifi'?'Wi-Fi':'Automatic'};
+}
 function stableNovaSettingsInit(){
- const prefs=stableNovaPrefs(),recovery=stable$('callNovaAutoRecovery'),optimization=stable$('callNovaOptimization'),dataSaver=stable$('callNovaDataSaver');
+ const prefs=stableNovaPrefs(),recovery=stable$('callNovaAutoRecovery'),optimization=stable$('callNovaOptimization'),dataSaver=stable$('callNovaDataSaver'),networkProfile=stable$('callNovaNetworkProfile');
  if(recovery)recovery.checked=prefs.autoRecovery;
  if(optimization)optimization.value=prefs.optimization;
  if(dataSaver)dataSaver.checked=prefs.dataSaver;
+ if(networkProfile)networkProfile.value=prefs.networkProfile;
  const summary=stable$('callNovaSettingsStatus');
- if(summary)summary.textContent=(prefs.autoRecovery?'Automatic recovery on':'Automatic recovery off')+' · '+prefs.optimization+' · '+(prefs.dataSaver?'Data Saver on':'Data Saver off');
+ if(summary)summary.textContent=(prefs.autoRecovery?'Automatic recovery on':'Automatic recovery off')+' · '+prefs.optimization+' · '+(prefs.dataSaver?'Data Saver on':'Data Saver off')+' · '+prefs.networkProfile+' profile';
 }
 function stableQualityPreference(){try{const value=localStorage.getItem('pack.call.video-quality.v1');return ['auto','survival','low','normal','high','full','ultra'].includes(value)?value:'auto'}catch{return 'auto'}}
 function stablePrepare(c){stableNovaSettingsInit();const clearHistory=stable$('callNovaHistoryClear');if(clearHistory)clearHistory.onclick=()=>{try{localStorage.removeItem(STABLE_HISTORY_KEY)}catch{}stableHistoryRender()};const preferred=stableQualityPreference();c.recovery={attempts:0,nonce:null,started:0,busy:false,requestAt:0,downAt:0,offlineAt:0,mode:preferred,lastMode:null,weak:0,good:0,audioBitrate:64000,audioWeak:0,audioGood:0,lastTier:null,lastSample:null,signalBusy:false,signalAgain:false,closed:false,mediaBusy:false,deviceRecoveryAttempts:{audio:0,video:0},deviceRecoveryBusy:{audio:false,video:false}};stable$('callVideoQuality').value=preferred;stable$('callRecovery').textContent='';stable$('callRecovery').dataset.stage='idle';c.recovery.stage='idle';stable$('callRepair').disabled=true;const e=stable$('callNetwork41');if(e)e.textContent='Waiting for call connection…'}
@@ -511,7 +518,7 @@ async function stableQuality(c){
   if(transport)pair=stats.get(transport.selectedCandidatePairId)||pair;
   const tier=stableNetworkTier(pair,remoteVideo,outVideo,inAudio);
   if(r.lastTier!==tier){r.lastTier=tier;stableStatus(c,'Nova Auto · voice first · '+tier+' network');stableDashboardRender(c)}
-  const prefs=stableNovaPrefs(),desiredAudio=prefs.dataSaver?Math.min(32000,stableAudioBitrate(tier)):stableAudioBitrate(tier),currentAudio=r.audioBitrate||64000;
+  const prefs=stableNovaPrefs(),policy=stableNovaProfilePolicy(prefs.networkProfile,tier),desiredAudio=prefs.dataSaver?Math.min(32000,policy.audioBitrate):policy.audioBitrate,currentAudio=r.audioBitrate||64000;
   const optimization=stableNovaPrefs().optimization,downThreshold=optimization==='aggressive'?1:optimization==='gentle'?3:2,upThreshold=optimization==='aggressive'?3:optimization==='gentle'?7:5;
   if(desiredAudio<currentAudio){
    r.audioWeak++;r.audioGood=0;
@@ -522,7 +529,7 @@ async function stableQuality(c){
   }else{r.audioWeak=0;r.audioGood=0}
   if(!stableLive(c))return;
   if(!c.video||c.share){stableStatus(c,prefs.dataSaver?'Nova Data Saver · voice prioritized · video unavailable or shared':'Nova Auto · voice prioritized · '+tier+' network');return}
-  if(prefs.dataSaver){await stableApplyQuality(c,tier==='survival'?'survival':'low');stableStatus(c,'Nova Data Saver · low-bandwidth video · voice prioritized');return}
+  if(prefs.dataSaver||policy.cap){const cap=policy.cap||(tier==='survival'?'survival':'low');await stableApplyQuality(c,cap);stableStatus(c,'Nova '+(prefs.dataSaver?'Data Saver':'Network profile')+' · '+policy.label+' · '+cap+' video · voice prioritized');return}
   if(r.mode!=='auto'){await stableApplyQuality(c,r.mode);return}
   const cur=PACK_VIDEO_ORDER.indexOf(r.lastMode||'normal'),goal=PACK_VIDEO_ORDER.indexOf(tier);
   let target=r.lastMode||'normal';
@@ -536,11 +543,12 @@ async function stableQuality(c){
  }finally{r.qualityBusy=false}
 }
 function stableWire(){
- const recoverySetting=stable$('callNovaAutoRecovery'),optimizationSetting=stable$('callNovaOptimization'),dataSaverSetting=stable$('callNovaDataSaver');
- const saveSettings=()=>{const prefs=stableSaveNovaPrefs({autoRecovery:recoverySetting?.checked!==false,optimization:optimizationSetting?.value||'balanced',dataSaver:dataSaverSetting?.checked===true});const status=stable$('callNovaSettingsStatus');if(status)status.textContent=(prefs.autoRecovery?'Automatic recovery on':'Automatic recovery off')+' · '+prefs.optimization+' · '+(prefs.dataSaver?'Data Saver on':'Data Saver off');if(call?.recovery){if(prefs.dataSaver){stableHistoryRecord('Nova quality','Data Saver enabled · video target capped at low bandwidth and voice prioritized');stableQuality(call).catch(()=>{})}else if(call.recovery.mode==='auto')stableQuality(call).catch(()=>{});else stableApplyQuality(call,call.recovery.mode).catch(()=>{});if(!prefs.autoRecovery)stableStatus(call,'Nova automatic recovery is paused by your settings. Manual reconnect remains available.')}};
+ const recoverySetting=stable$('callNovaAutoRecovery'),optimizationSetting=stable$('callNovaOptimization'),dataSaverSetting=stable$('callNovaDataSaver') ,networkProfileSetting=stable$('callNovaNetworkProfile');
+ const saveSettings=()=>{const prefs=stableSaveNovaPrefs({autoRecovery:recoverySetting?.checked!==false,optimization:optimizationSetting?.value||'balanced',dataSaver:dataSaverSetting?.checked===true,networkProfile:networkProfileSetting?.value||'auto'});const status=stable$('callNovaSettingsStatus');if(status)status.textContent=(prefs.autoRecovery?'Automatic recovery on':'Automatic recovery off')+' · '+prefs.optimization+' · '+(prefs.dataSaver?'Data Saver on':'Data Saver off');if(call?.recovery){if(prefs.dataSaver){stableHistoryRecord('Nova quality','Data Saver enabled · video target capped at low bandwidth and voice prioritized');stableQuality(call).catch(()=>{})}else if(call.recovery.mode==='auto')stableQuality(call).catch(()=>{});else stableApplyQuality(call,call.recovery.mode).catch(()=>{});if(!prefs.autoRecovery)stableStatus(call,'Nova automatic recovery is paused by your settings. Manual reconnect remains available.')}};
  if(recoverySetting)recoverySetting.onchange=saveSettings;
  if(optimizationSetting)optimizationSetting.onchange=saveSettings;
  if(dataSaverSetting)dataSaverSetting.onchange=saveSettings;
+ if(networkProfileSetting)networkProfileSetting.onchange=saveSettings;
  stableNovaSettingsInit();
  stable$('callVideoQuality').onchange=()=>{const selected=stable$('callVideoQuality').value;try{localStorage.setItem('pack.call.video-quality.v1',selected)}catch{}if(!call?.recovery)return;call.recovery.mode=selected;call.recovery.lastMode=null;call.recovery.weak=0;call.recovery.good=0;if(selected==='auto')stableQuality(call).catch(()=>{});else stableApplyQuality(call,selected).catch(()=>{});stableDashboardRender(call)};stable$('callRepair').onclick=()=>{const c=call;if(!c?.pc)return;stable$('remoteVideo').play().catch(()=>{});stableRestart(c,true).catch(e=>notice(e.message))};window.addEventListener('online',async()=>{
   const c=call;
