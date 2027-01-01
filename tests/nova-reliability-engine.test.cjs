@@ -8,7 +8,7 @@ const network={effectiveType:'4g',downlink:8,rtt:80,saveData:false,addEventListe
 const navigator={onLine:true,connection:network,serviceWorker:{}};
 const window={isSecureContext:true,addEventListener:(name,fn)=>{listeners[name]=fn}};
 const document={getElementById:id=>id==='status'?status:null};
-vm.runInNewContext(source,{navigator,window,document});
+vm.runInNewContext(source,{navigator,window,document,TypeError});
 const nova=window.PackNova;
 assert.ok(nova,'Nova reliability API is installed');
 assert.equal(nova.connectionInfo().tier,'normal');
