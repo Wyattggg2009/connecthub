@@ -393,7 +393,6 @@ html[data-harbor-site] #callNovaSettingsStatus{margin:9px 0;color:#176b58;font-s
  }
  body #callPanel.callMini .callTop{flex:0 0 auto;gap:0}
  body #callPanel.callMini .callTop>small,
- body #callPanel.callMini #callMinimize,
  body #callPanel.callMini .callMetrics,
  body #callPanel.callMini #callStats,
  body #callPanel.callMini #callRecovery,
