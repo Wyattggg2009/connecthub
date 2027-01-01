@@ -714,6 +714,20 @@ function packDirectCallPresentation(video){
   local.dataset.packLocalPresentationBound='true';
  }
  panel.dataset.packCallMode=video?'video':'voice';delete panel.dataset.packRemoteVideo;
+ const stage=panel.querySelector('.stage');
+ if(stage){
+  if(!video&&window.innerHeight<=560){
+   stage.style.flex='0 0 110px';
+   stage.style.height='110px';
+   stage.style.minHeight='100px';
+   stage.style.maxHeight='112px';
+  }else{
+   stage.style.removeProperty('flex');
+   stage.style.removeProperty('height');
+   stage.style.removeProperty('min-height');
+   stage.style.removeProperty('max-height');
+  }
+ }
  details.open=false;details.hidden=false;
  if(stats.parentNode!==details)details.append(stats,status);
  status.setAttribute('aria-live','off');
