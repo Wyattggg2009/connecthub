@@ -73,7 +73,7 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{localStorage.setItem('pack-harbor-appearance-v1','{"mode":"dark"}');dispatchEvent(new StorageEvent('storage',{key:'pack-harbor-appearance-v1'}));});
   assert.equal(await page.locator('html').getAttribute('data-harbor-tone'),'dark');
   assert.deepEqual(await page.locator('body').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]),unifiedPalette,'Legacy dark preference cannot override the single Pack theme.');
-  await page.getByRole('navigation',{name:'Developer Center sections'}).getByRole('link',{name:'Accounts',exact:true}).click();
+  await page.locator('#developerCenter .ops-sections a[href="#accountTools"]').click();
   await page.locator('#openAccountInspector').click();await page.waitForSelector('#accountInspector[open]');
   const dialog=await page.locator('#accountInspector').boundingBox();assert.ok(dialog.x>=0&&dialog.x+dialog.width<=320);
   await page.locator('#inspectorQuery').fill('fixture');await page.getByRole('button',{name:'Search',exact:true}).click();
