@@ -18,7 +18,9 @@ const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost'),rel=u.pathname.replace(/^\/connecthub(?=\/)/,'');
   const file=path.resolve(root,'.'+rel);
   if(rel==='/admin.html'&&fs.existsSync(file)){
-    let html=fs.readFileSync(file,'utf8').replace('<div id="adminContent" hidden>','<div id="adminContent">');
+    let html=fs.readFileSync(file,'utf8')
+      .replace('<div id="adminContent" hidden>','<div id="adminContent">')
+      .replace('<section id="packBoot"','<section id="packBoot" hidden');
     html=html.replace(/<script\b([^>]*)src="([^"]+)"([^>]*)><\/script>/gi,(tag,a,src,b)=>{
       return /(?:config\.js|pack-nova-engine\.js|pack-spooky\.js|pack-dev\.js|pack-harbor-mode\.js)/.test(src)?tag:'';
     }).replace(/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi,'');
