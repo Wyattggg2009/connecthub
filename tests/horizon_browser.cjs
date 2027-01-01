@@ -45,7 +45,11 @@ const server=http.createServer((req,res)=>{
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/');
-  await page.locator('#genesisWelcome').waitFor();
+  await page.locator('#welcome .novaHomeEmpty').waitFor();
+  assert.equal(await page.locator('#genesisWelcome').isVisible(),false,'Legacy welcome banner is removed from the Nova home state');
+  assert.equal(await page.locator('#app .sameRoomRail').count(),0,'Nova has no duplicate right navigation rail');
+  assert.equal(await page.locator('#app .harborInboxBrand').count(),0,'Nova has no Harbor inbox brand strip');
+  assert.equal(await page.locator('.packNostalgiaToggle').count(),0,'Mail mode is not mounted in Nova');
   await page.evaluate(()=>{ngOwner=user.id;ngPrefs=ngDefaults();ngDrawTabs()});
   assert.equal(await page.locator('#ngTabs button').count(),4);
   await page.locator('#genesisFolderFilter').selectOption('archived');
@@ -67,7 +71,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('html').getAttribute('data-preview-contact'),'pending');
   await page.evaluate(()=>{contacts=[];ngPrefs=ngDefaults();unread.clear();ngRecent.clear();ngRenderSummary();ngSetFilter('all')});
   assert.equal(await page.locator('#app').evaluate(e=>e.classList.contains('auroraHome')),false);
-  await page.locator('#sameRoomDockSettings').click();
+  await page.locator('#auroraAppsBtn').click();
+  await page.locator('#sameRoomSettingsTab').click();
   await page.locator('#genesisIntroOpen').click();
   await page.locator('#genesisGuide[open]').waitFor();
   await page.locator('#genesisGuideDone').click();
@@ -114,11 +119,12 @@ const server=http.createServer((req,res)=>{
   await page.locator('#genesisEntertainment[open]').waitFor();
   assert.deepEqual(await page.locator('#genesisEntertainmentGrid button').allTextContents(),['Games','3D World','Arcade']);
   await page.locator('#genesisEntertainmentClose').click();
-  await page.locator('#sameRoomDockApps').click();
+  await page.locator('#auroraAppsBtn').click();
   await page.locator('#auroraLauncher[open]').waitFor();
   assert.equal(await page.locator('#auroraLauncher').evaluate(e=>e.matches(':modal')),false);
-  const dock=await page.locator('#auroraLauncher').boundingBox(),main=await page.locator('#app>main').boundingBox();
-  assert(dock&&main&&dock.x>=main.x+main.width-1&&dock.x+dock.width<1280,'Desktop Tools occupy the right grid column without covering chat');
+  assert.equal(await page.locator('#app > .sameRoomRail').count(),0,'The old right-side tools rail is not injected');
+  assert.equal(await page.locator('#app .harborInboxBrand').count(),0,'The old Harbor inbox brand is not injected');
+  assert.equal(await page.locator('.packNostalgiaToggle').count(),0,'The old Mail mode switch is absent');
   await page.locator('#sameRoomChatTab').click();
   await page.getByText('Open a conversation to see its tools.',{exact:true}).waitFor();
   await page.locator('#sameRoomAppsTab').click();
@@ -126,7 +132,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#auroraApps .sameRoomToolRow').count(),5);
   assert.equal(await page.locator('#auroraApps .sameRoomCategories button').count(),5);
   await page.locator('#auroraShowHidden').check();
-  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),31);
+  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),32);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Administration'}).count(),0);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Private Space'}).count(),0);
   await page.locator('#auroraAppSearch').fill('moonlight feed');
@@ -135,9 +141,9 @@ const server=http.createServer((req,res)=>{
   await page.locator('#auroraAppSearch').fill('no such tool');
   assert.match(await page.locator('#auroraApps').innerText(),/No matching apps/);
   await page.locator('#auroraLauncherClose').click();
-  await page.locator('#sameRoomDockApps[aria-expanded=false]').waitFor();
-  assert.equal(await page.locator('#sameRoomDockApps').getAttribute('aria-expanded'),'false');
-  await page.locator('#sameRoomDockSettings').click();
+  await page.locator('#auroraLauncher').waitFor({state:'hidden'});
+  await page.locator('#auroraAppsBtn').click();
+  await page.locator('#sameRoomSettingsTab').click();
   await page.locator('#sameRoomMobileAccount').waitFor();
   await page.locator('#sameRoomSettingsLinks').getByRole('button',{name:/^Appearance System$/}).click();
   await page.locator('#horizonPerformance').selectOption('lite');
@@ -191,7 +197,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#auroraLauncher').evaluate(e=>e.matches(':modal')),true);
   await page.locator('#auroraLauncherClose').click();
   await page.evaluate(()=>{document.getElementById('app').classList.add('chatOpen');document.getElementById('welcome').hidden=true;document.getElementById('chat').hidden=false});
-  await page.locator('#sameRoomMobileApps').click();
+  await page.locator('#auroraMobileApps').click();
   await page.locator('#sameRoomChatTab').click();
   assert.equal(await page.locator('#genesisChatTools').isVisible(),true);
   await page.locator('#sameRoomSettingsTab').click();
@@ -265,7 +271,7 @@ const server=http.createServer((req,res)=>{
     document.getElementById('genesisChatTools').open=true;
     if(window.auroraStart)window.auroraStart();
    });
-   await gate.locator('#sameRoomMobileApps').click();
+   await gate.locator('#auroraMobileApps').click();
    await gate.locator('#sameRoomChatTab').click();
    const reverse=gate.locator('#packYayuReverseToggle'),forward=gate.locator('#packYayuToggle');
    await reverse.waitFor();
