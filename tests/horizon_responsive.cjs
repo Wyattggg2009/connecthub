@@ -59,6 +59,25 @@ const server=http.createServer((req,res)=>{
 
       }
      }
+     if(name==='index.html'&&(state==='app'||state==='chat')){
+      const list=$('contacts');
+      if(list&&!list.children.length){
+       for(let i=0;i<24;i++){
+        const row=document.createElement('button');row.type='button';row.className='contact genesisContact';row.dataset.contactId='layout-fixture-'+i;
+        const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent='P';
+        const copy=document.createElement('span');copy.className='contactText';
+        const title=document.createElement('strong');title.className='genesisContactName';title.textContent='Example contact '+(i+1);
+        const preview=document.createElement('small');preview.textContent='A recent message preview for layout testing';
+        copy.append(title,preview);row.append(avatar,copy);list.append(row);
+       }
+      }
+      if(state==='chat'){
+       const stream=$('messages');
+       if(stream&&!stream.children.length){
+        for(let i=0;i<32;i++){const row=document.createElement('div');row.className='bubbleRow'+(i%2?' mine':'');const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='Example message '+(i+1)+' to test the single conversation scroll area.';row.append(bubble);stream.append(row);}
+       }
+      }
+     }
      const visible=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return c.display!=='none'&&c.visibility!=='hidden'&&r.width>0&&r.height>0};
      if(!visible(target))return {name,state,width,height,skipped:true};
      const root=document.documentElement;
@@ -75,6 +94,21 @@ const server=http.createServer((req,res)=>{
      function control(id,minWidth){const e=$(id);if(!e||!visible(e))return;const r=e.getBoundingClientRect();if(r.width<minWidth||r.right>width+2||r.left< -2)checks.push({id,w:Math.round(r.width),right:Math.round(r.right),minWidth})}
      if(state==='chat'){control('message',width<=720?120:80);control('back',width<=720?32:0);for(const id of ['voice','video','ngContactOpen','attachBtn','emojiBtn'])control(id,30)}
      if(state==='groupChat'){control('groupText',width<=720?120:80);control('groupSendBtn',35)}
+     if(name==='index.html'&&(state==='app'||state==='chat')){
+      const expected=state==='chat'?(width<=720?['messages']:['contacts','messages']):['contacts'];
+      const scrollable=[...document.querySelectorAll('body *')].filter(e=>{
+       if(!visible(e))return false;
+       const css=getComputedStyle(e);
+       return ['auto','scroll'].includes(css.overflowY)&&e.scrollHeight>e.clientHeight+3;
+      }).map(e=>e.id||e.className?.toString().split(' ')[0]||e.tagName);
+      const unexpected=scrollable.filter(id=>!expected.includes(id));
+      const missing=expected.filter(id=>!scrollable.includes(id));
+      if(unexpected.length||missing.length)checks.push({id:'vertical-scroll-regions',expected,actual:scrollable,unexpected,missing});
+      const frame=document.documentElement,body=document.body,app=$('app');
+      for(const [id,el] of [['document',frame],['body',body],['app',app]]){
+       if(visible(el)&&el.scrollHeight>el.clientHeight+3)checks.push({id:'outer-vertical-overflow',element:id,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight});
+      }
+     }
      if(state==='signup50Dialog'){for(const id of ['signup50Username','signup50Name','signup50Password','signup50Confirm'])control(id,160);control('signup50Submit',160)}
      if(state==='callPanel'){for(const id of ['mute','hangup','callMore'])control(id,50)}
      return {name,state,width,height,overflow,targetOverflow,outside,children,checks};
