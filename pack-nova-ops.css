@@ -98,7 +98,7 @@
  #developerCenter .novaDevHeading p:not(.novaDevEyebrow){display:none}
  #developerCenter .novaDevPill{flex:0 0 auto;padding:6px 9px;font-size:11px}
  #developerCenter .ops-sections{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
- #developerCenter .ops-sections a{flex:0 0 auto;min-height:40px;padding:6px 9px;font-size:12px}
+ #developerCenter .ops-sections a{flex:0 0 auto;min-height:44px;padding:6px 9px;font-size:12px}
  #developerCenter .ops-health-heading{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:10px}
  #developerCenter .ops-health-heading h2{font-size:21px}
  #developerCenter .ops-health-heading .eyebrow{font-size:10px;margin:0 0 2px}
