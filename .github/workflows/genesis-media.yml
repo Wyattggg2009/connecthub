@@ -27,3 +27,4 @@ jobs:
       - run: node tests/nova-pattern-detection.test.cjs
       - run: node tests/nova-self-healing.test.cjs
       - run: node tests/nova-preflight.test.cjs
+      - run: node tests/nova-network-profiles.test.cjs
