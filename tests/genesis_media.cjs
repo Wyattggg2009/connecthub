@@ -168,7 +168,8 @@ const server=http.createServer((req,res)=>{
  await page.setViewportSize({width:320,height:640});
  await page.locator('#callMinimize').click();
  const bar=await page.locator('.callWindow').boundingBox();
- assert.ok(bar.width>=300&&bar.height<=60,'The minimized phone call should be a single bar');
+ const barStyle=await page.locator('.callWindow').evaluate(el=>({height:getComputedStyle(el).height,minHeight:getComputedStyle(el).minHeight,boxSizing:getComputedStyle(el).boxSizing,width:getComputedStyle(el).width,css:[...document.styleSheets].map(s=>s.href).filter(Boolean)}));
+ assert.ok(bar.width>=300&&bar.height<=60,'The minimized phone call should be a single bar; got '+JSON.stringify({bar,barStyle}));
  assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Restore call'}).isVisible());
  assert.ok(!await page.locator('#callMore').isVisible());
  await page.getByRole('button',{name:'Restore call'}).click();
