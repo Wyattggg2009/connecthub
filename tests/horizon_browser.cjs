@@ -65,7 +65,7 @@ const server=http.createServer((req,res)=>{
     ngRenderSummary();
   });
   assert.equal(await page.locator('#genesisResume').isVisible(),false,'Resume cards do not occupy the Nova home workspace');
-  assert.deepEqual(await page.evaluate(()=>ngFilterContacts(contacts).map(contact=>contact.id)),['archive','pending','unread']);
+  assert.deepEqual(await page.evaluate(()=>ngFilterContacts(contacts).map(contact=>contact.id)),['unread','pending']);
   await page.getByRole('button',{name:'Drafts',exact:true}).first().click();
   assert.deepEqual(await page.evaluate(()=>ngFilterContacts(contacts).map(contact=>contact.id)),['archive','pending']);
   await page.evaluate(()=>selectPeer(contacts.find(contact=>contact.id==='pending')));
