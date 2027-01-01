@@ -64,7 +64,7 @@ function harness({sink=true,select=true}={}){
  await fallback.funcs.packToggleSpeaker();
  assert.deepEqual(fallback.toolCalls,[true],'Unsupported browsers open device settings rather than claiming speaker routing worked');
  assert.equal(fallback.ui.callDevices.hidden,false);
- assert.match(fallback.notices.join(' '),/speaker or Bluetooth output in Devices/i);
+ assert.match(fallback.notices.join(' '),/speaker and Bluetooth routing to your phone/i);
  assert.match(html,/id="hold"/);
  assert.match(app,/\$\('callAudioQuick'\)\.onclick=\(\)=>\{void packToggleSpeaker\(\)\}/);
  assert.match(app,/button\('hold',packToggleHold\)/);
