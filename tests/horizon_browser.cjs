@@ -159,7 +159,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#genesisWelcome').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-tone'),'light');
-  assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),'cloud');
+  assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),'porcelain');
   assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'compact');
   assert.equal(await page.locator('.packMobileNav button').nth(2).getAttribute('data-genesis-destination'),'notifications');
   await page.setViewportSize({width:390,height:844});
