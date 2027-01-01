@@ -75,7 +75,7 @@ async function configure(page, approved){
       owner.on('console',message=>{if(message.type()==='error')ownerErrors.push(message.text())});
       await configure(owner,true);
       await owner.waitForTimeout(700);
-      const ownerDiagnostic=await owner.evaluate(()=>({gateText:document.querySelector('#gateText')?.textContent||null,workspaceHidden:document.querySelector('#workspace')?.hidden??null,status:document.querySelector('#connectionStatus')?.textContent||null,inspectorButton:!!document.querySelector('#openAccountInspector')&&getComputedStyle(document.querySelector('#openAccountInspector')).display}));
+      const ownerDiagnostic=await owner.evaluate(()=>{const button=document.querySelector('#openAccountInspector');const chain=[];for(let el=button;el&&chain.length<8;el=el.parentElement){const s=getComputedStyle(el),r=el.getBoundingClientRect();chain.push({tag:el.tagName,id:el.id,className:el.className,hidden:el.hidden,ariaHidden:el.getAttribute('aria-hidden'),display:s.display,visibility:s.visibility,opacity:s.opacity,width:Math.round(r.width),height:Math.round(r.height),text:(el.textContent||'').trim().slice(0,100)});}return {gateText:document.querySelector('#gateText')?.textContent||null,workspaceHidden:document.querySelector('#workspace')?.hidden??null,status:document.querySelector('#connectionStatus')?.textContent||null,button:button?.outerHTML||null,chain};});
       console.log('Account inspector owner diagnostic '+JSON.stringify({...ownerDiagnostic,errors:ownerErrors}));
       const opener=owner.getByRole('button',{name:'Inspect an account'});
       await opener.waitFor({timeout:6000});
