@@ -72,7 +72,7 @@
 
 /* Compact owner workspace controls on short landscape screens without shrinking
    the 44px navigation targets or hiding the actual health indicators. */
-@media (max-height: 520px) and (max-width: 1100px) {
+@media (max-height: 600px) and (max-width: 1100px) {
   #developerCenter .novaDevHeading { gap: 8px; margin-bottom: 9px; }
   #developerCenter .novaDevHeading h2 { font-size: 24px; }
   #developerCenter .novaDevHeading p:not(.novaDevEyebrow) { display: none; }
