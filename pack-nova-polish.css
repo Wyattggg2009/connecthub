@@ -405,3 +405,27 @@ html[data-harbor-site] #callNovaSettingsStatus{margin:9px 0;color:#176b58;font-s
  body #callPanel.callMini .controls{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:4px;margin:0}
  body #callPanel.callMini .controls button{font-size:10px;line-height:1;padding:7px 6px;min-height:32px;white-space:nowrap}
 }
+
+/* Keep the two essential call actions reachable in the compact mobile dock. */
+@media(max-width:720px){
+ body #callPanel.callMini .callWindow .callTop,
+ body #callPanel.callMini .callWindow .callViewActions,
+ body #callPanel.callMini .callWindow #callMinimize,
+ body #callPanel.callMini .callWindow #activeControls,
+ body #callPanel.callMini .callWindow #hangup{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+ }
+ body #callPanel.callMini .callWindow .callTop{
+  flex:0 0 auto!important;
+  min-width:0;
+ }
+ body #callPanel.callMini .callWindow .callViewActions{gap:4px!important}
+ body #callPanel.callMini .callWindow #callMinimize,
+ body #callPanel.callMini .callWindow #hangup{
+  position:relative!important;
+  pointer-events:auto!important;
+  white-space:nowrap!important;
+ }
+}
