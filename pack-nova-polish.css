@@ -379,6 +379,10 @@ html[data-harbor-site] #callNovaSettingsStatus{margin:9px 0;color:#176b58;font-s
   padding:0;
  }
  body #callPanel.callMini .callWindow{
+  box-sizing:border-box!important;
+  min-height:54px!important;
+  height:54px!important;
+  max-height:54px!important;
   display:flex;
   align-items:center;
   gap:8px;
