@@ -35,7 +35,13 @@ const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,...(process.env.PACK_TEST_CHROMIUM?{executablePath:process.env.PACK_TEST_CHROMIUM,args:['--single-process','--no-zygote']}: {})});
   const page=await browser.newPage({serviceWorkers:'block',acceptDownloads:true});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  // The preview iframe is intentionally sandboxed without allow-same-origin.
+  // Its blocked storage/service-worker access is expected; all other page errors fail.
+  const expectedSandboxErrors=[
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.",
+    "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ];
+  const errors=[];page.on('pageerror',e=>{if(!expectedSandboxErrors.includes(e.message))errors.push(e.message);});
   await page.addInitScript(()=>{if(!localStorage.getItem('pack-harbor-appearance-v1'))localStorage.setItem('pack-harbor-appearance-v1',JSON.stringify({mode:'light'}));});
   let deny=false;
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('/supabase-js@')||u.origin===origin&&u.pathname.endsWith('/config.js'))
@@ -49,6 +55,7 @@ const server=http.createServer((req,res)=>{
   for(const [w,h] of [[1366,768],[1024,600],[844,390],[390,844],[320,568]]){
     await page.setViewportSize({width:w,height:h});
     await page.goto(origin+(w%4?'/':'/connecthub/')+'dev.html');
+    assert.equal(await page.locator('#phonePreview').getAttribute('sandbox'),'','Phone preview must stay sandboxed without same-origin access.');
     await page.waitForSelector('#overview .metric');
     assert.equal(await page.locator('#overview .metric').count(),8);
     assert.match(await page.locator('#alerts').innerText(),/42 failed push jobs/);
