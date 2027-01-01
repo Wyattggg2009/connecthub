@@ -1051,3 +1051,106 @@ html[data-harbor-site="app"][data-pack-skin] body #app .packAccountMenu {
     line-height: 1.05;
   }
 }
+
+
+/* Compact phone chat ergonomics: keep header actions tappable and reserve
+   the first composer row for the tool toggle, text field, and send button. */
+@media (max-width: 720px) {
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > button {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    min-width: 36px !important;
+    width: 36px;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > #back {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > #ngContactOpen {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > #voice,
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > #video {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header #peerAvatar {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header .grow {
+    flex: 1 1 0 !important;
+    min-width: 34px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat #messageForm {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat #messageForm > #genesisComposerMore {
+    display: inline-flex !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    order: 1 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat #messageForm > textarea {
+    flex: 1 1 120px !important;
+    width: auto !important;
+    min-width: 120px !important;
+    order: 2 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat #messageForm > button[type="submit"] {
+    display: inline-flex !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    order: 3 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat #messageForm > button[type="button"]:not(#genesisComposerMore):not([hidden]) {
+    display: none !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat #messageForm.genesis-tools-open > button[type="button"]:not(#genesisComposerMore):not([hidden]) {
+    display: inline-flex !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    order: 4 !important;
+  }
+}
+@media (max-width: 390px) {
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header {
+    gap: 3px !important;
+    padding-inline: 6px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > button,
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > #ngContactOpen {
+    flex-basis: 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header > #back {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header #peerAvatar {
+    flex-basis: 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+}
