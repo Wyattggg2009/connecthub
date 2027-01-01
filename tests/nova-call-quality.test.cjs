@@ -28,7 +28,7 @@ function harness({mode='auto',lastMode='high'}={}){
  const r=c.recovery;let tier='survival',applied=[],audio=[];
  const stats={forEach(fn){fn({type:'candidate-pair',nominated:true,state:'succeeded',currentRoundTripTime:.7,availableOutgoingBitrate:100000});},get(){return null}};
  const pc={getStats:async()=>stats};
- const stableConnected=()=>true,stableLive=()=>true,stableNetworkTier=()=>tier,stableAudioBitrate:t=>t==='survival'?24000:t==='low'?32000:t==='normal'?48000:64000;
+ const stableConnected=()=>true,stableLive=()=>true,stableNetworkTier=()=>tier,stableAudioBitrate=t=>t==='survival'?24000:t==='low'?32000:t==='normal'?48000:64000;
  const stableAudioPriority=async(_c,b)=>{audio.push(b);r.audioBitrate=b};
  const stableApplyQuality=async(_c,m)=>{applied.push(m);r.lastMode=m};
  const stableStatus=()=>{};
