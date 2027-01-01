@@ -402,3 +402,13 @@ html[data-harbor-site] body #app :is(.genesisContact:hover, .genesisContact[aria
 html[data-harbor-site] body #app .genesisContact[aria-current="true"]::before {
   background: var(--pack-color-primary) !important;
 }
+
+
+/* Contact initials use a calm brand tint with high-contrast foreground.
+   The legacy Surface badge rule paired bright blue with a green-tint surface,
+   which fell just below WCAG AA for normal-sized initials. */
+html[data-harbor-site][data-pack-skin] body #app #contacts .genesisContact .avatar {
+  background: var(--pack-color-primary-soft) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-border) !important;
+}
