@@ -51,7 +51,9 @@ keypad:'<circle cx="7" cy="6" r="1"/><circle cx="12" cy="6" r="1"/><circle cx="1
 more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
 star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
 maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
-minimize:'<path d="M4 12h16"/>'
+minimize:'<path d="M4 12h16"/>',
+eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'
 };
 function svg(name){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.apps)+'</g></svg>'}
 function put(el,name){if(!el||!name)return;el.innerHTML=svg(name);el.setAttribute('aria-hidden','true')}
@@ -66,6 +68,7 @@ var tools=document.querySelectorAll('#ngToolsDialog [data-tool-name]');for(var t
 buttonIcon(document.querySelector('#messageForm button[type=submit]'),'send',false);
 var ids={'hubNotifications':'alerts','hubHistory':'calls','hubSettingsBtn':'settings','friend50Open':'friends','savedLibrary':'saved','vaCommand':'voice','locOpen':'location','auroraMobileAlerts':'alerts','ngSearchOpen':'search','ngMobileTools':'apps','attachBtn':'attach','voiceNote':'voice','eclipseStickerOpen':'entertainment','eclipseDrawOpen':'wand','gifOpen':'apps','emojiBtn':'emoji','genesisComposerMore':'plus','back':'arrowLeft','ngContactOpen':'more','voice':'calls','video':'video','mute':'microphone','callKeypadToggle':'keypad','callAudioQuick':'speaker','hold':'pause','camera':'camera','screenShare':'screenShare','packCallToolsToggle':'more','hangup':'phoneOff','accept':'calls','decline':'phoneOff','callFullscreen':'maximize','callMinimize':'minimize','callMore':'settings','callWatch':'video','packCallPopup':'host','callEffectsOpen':'wand','favoritePeer':'star','genesisJumpLatest':'arrowDown'};
 for(var bid in ids)buttonIcon(document.getElementById(bid),ids[bid],true);
+var customIcons=document.querySelectorAll('[data-pack-icon]');for(var ci=0;ci<customIcons.length;ci++)buttonIcon(customIcons[ci],customIcons[ci].getAttribute('data-pack-icon'),false);
 var flip=document.documentElement.hasAttribute('data-flip');if(flip)root.setAttribute('data-pack-device','flip');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
