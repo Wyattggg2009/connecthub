@@ -34,11 +34,12 @@ function lightness(a){return a.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v
     const {fg,bg,bounds}=await node.evaluate(e=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor,bounds:e.getBoundingClientRect().toJSON()}));
     const b=lightness(bg),f=lightness(fg);
     assert.ok((Math.max(b,f)+.05)/(Math.min(b,f)+.05)>=4.5,JSON.stringify({file,width,tone,bg,fg}));
-    assert.equal(bg,tone==='light'?'rgb(255, 253, 246)':'rgb(32, 59, 69)');
+    assert.equal(bg,'rgb(255, 255, 255)','Notice surface follows the unified Pack surface token in every legacy tone mode.');
+    assert.equal(fg,'rgb(23, 36, 56)','Notice text follows the unified Pack text token in every legacy tone mode.');
     assert.ok(bounds.left>=0&&bounds.right<=width&&bounds.bottom<650);
    }
    await page.evaluate(()=>{notice('');});assert.equal(await node.isVisible(),false);
   }
  }
- console.log('Pack message notices: cream and Harbor blue, accessible contrast, no page overflow or empty popup.');
+ console.log('Pack message notices: unified Nova surface on the main app, Harbor child surface in groups, accessible contrast, no page overflow or empty popup.');
 }finally{await browser?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

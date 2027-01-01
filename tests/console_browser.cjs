@@ -95,10 +95,8 @@ async function checkConsole(browser, base, brokenEmoji) {
     await page.locator('#auroraMaintenance').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#device').textContent(), 'PlayStation 4');
 
-    await page.getByRole('button', { name: 'Bookmark guide' }).click();
-    await page.locator('#packInstallGuide[open]').waitFor();
-    await page.locator('#packInstallGuide').getByRole('button', { name: 'Close', exact: true }).click();
-    await page.locator('#packInstallGuide').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('#packInstallGuide').count(), 0, 'The retired install popup must not exist on Console Edition');
+    assert.equal(await page.locator('[data-pack-install-guide]').count(), 0, 'Console Edition must not expose a retired install-popup trigger');
     await page.locator('#loginForm').getByLabel('Username', { exact: true }).fill('alex');
     await page.getByLabel('Password', { exact: true }).fill('test-password');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();

@@ -1,7 +1,7 @@
 name: Genesis isolated PWA and notification checks
 on:
   push:
-    branches: [project-genesis-2.0]
+    branches: [project-genesis-2.0, pack-nova-overhaul]
   workflow_dispatch:
 permissions:
   contents: read

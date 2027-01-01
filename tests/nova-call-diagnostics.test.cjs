@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const source=fs.readFileSync(require('node:path').join(__dirname,'..','pack-call-stability.js'),'utf8');
+const start=source.indexOf('function stableCallHealth(');assert.notEqual(start,-1);
+let depth=0,end=-1;
+for(let i=source.indexOf('{',start);i<source.length;i++){if(source[i]==='{')depth++;else if(source[i]==='}'&&--depth===0){end=i+1;break}}
+assert.ok(end>start);
+const fn=new Function('stableLive','call','stableCallHealth',source.slice(start,end)+';return stableCallHealth;');
+const c={video:true,stream:{getVideoTracks:()=>[{readyState:'live'}]}};
+const live=()=>true,health=fn(live,c);
+const audio={enabled:true,muted:false,readyState:'live'};
+assert.match(health(null,null,null,null,audio,c),/No active network path/);
+assert.match(health({currentRoundTripTime:.8},{},{},{},audio,c),/High network delay/);
+assert.match(health({currentRoundTripTime:.1},{fractionLost:.2},{},{},audio,c),/packets are being lost/);
+assert.match(health({currentRoundTripTime:.1},{},{},{jitter:.06},audio,c),/connection is unstable/);
+assert.match(health({currentRoundTripTime:.1,availableOutgoingBitrate:100000},{},{},{},audio,c),/limited upload bandwidth/);
+assert.match(health({currentRoundTripTime:.1},{},{},{}, {...audio,muted:true},c),/Microphone is temporarily interrupted/);
+assert.match(health({currentRoundTripTime:.1},{},{},{}, {...audio,enabled:false},c),/microphone is muted/);
+assert.match(health({currentRoundTripTime:.1},{},{},{},audio,c),/looks healthy/);
+console.log('Nova call diagnostics tests passed: network path, latency, packet loss, jitter, bandwidth, microphone and healthy state');

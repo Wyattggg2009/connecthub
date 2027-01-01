@@ -1,4 +1,4 @@
-// Responsive Harbor Owner Center with test-only accounts, RPCs, and traffic.
+// Responsive Nova Owner Center in the merged Control Center, with test-only accounts, RPCs, and traffic.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),time='2026-12-10T15:24:00Z';
@@ -17,6 +17,15 @@ async rpc(name,args){window.devCalls.push([name,args]);
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost'),rel=u.pathname.replace(/^\/connecthub(?=\/)/,'');
   const file=path.resolve(root,'.'+rel);
+  if(rel==='/admin.html'&&fs.existsSync(file)){
+    let html=fs.readFileSync(file,'utf8')
+      .replace('<div id="adminContent" hidden>','<div id="adminContent">')
+      .replace('<section id="packBoot"','<section id="packBoot" hidden');
+    html=html.replace(/<script\b([^>]*)src="([^"]+)"([^>]*)><\/script>/gi,(tag,a,src,b)=>{
+      return /(?:config\.js|pack-nova-engine\.js|pack-spooky\.js|pack-dev\.js|pack-harbor-mode\.js)/.test(src)?tag:'';
+    }).replace(/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi,'');
+    res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);
+  }
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
   res.setHeader('Content-Type',({'.js':'application/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');
   fs.createReadStream(file).pipe(res);
@@ -26,7 +35,17 @@ const server=http.createServer((req,res)=>{
   const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,...(process.env.PACK_TEST_CHROMIUM?{executablePath:process.env.PACK_TEST_CHROMIUM,args:['--single-process','--no-zygote']}: {})});
   const page=await browser.newPage({serviceWorkers:'block',acceptDownloads:true});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  // The preview iframe is intentionally sandboxed without allow-same-origin.
+  // Its blocked storage/service-worker access is expected; all other page errors fail.
+  const expectedSandboxErrors=[
+    "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.",
+    "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+  ];
+  const errors=[];page.on('pageerror',e=>{
+    const expectedSandboxBlock=/(?:serviceWorker|localStorage)/i.test(e.message)&&/sandboxed and lacks the ['"]allow-same-origin['"] flag/i.test(e.message);
+    if(expectedSandboxBlock)return;
+    errors.push(e.message);
+  });
   await page.addInitScript(()=>{if(!localStorage.getItem('pack-harbor-appearance-v1'))localStorage.setItem('pack-harbor-appearance-v1',JSON.stringify({mode:'light'}));});
   let deny=false;
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('/supabase-js@')||u.origin===origin&&u.pathname.endsWith('/config.js'))
@@ -40,6 +59,7 @@ const server=http.createServer((req,res)=>{
   for(const [w,h] of [[1366,768],[1024,600],[844,390],[390,844],[320,568]]){
     await page.setViewportSize({width:w,height:h});
     await page.goto(origin+(w%4?'/':'/connecthub/')+'dev.html');
+    assert.equal(await page.locator('#phonePreview').getAttribute('sandbox'),'','Phone preview must stay sandboxed without same-origin access.');
     await page.waitForSelector('#overview .metric');
     assert.equal(await page.locator('#overview .metric').count(),8);
     assert.match(await page.locator('#alerts').innerText(),/42 failed push jobs/);
@@ -48,17 +68,25 @@ const server=http.createServer((req,res)=>{
     const layout=await page.evaluate(()=>{
       const $=id=>document.getElementById(id), box=s=>document.querySelector(s).getBoundingClientRect();
       const within=x=>x.width>0&&x.left>=0&&x.right<=innerWidth+.1;
-      return {doc:document.documentElement.scrollWidth, blocks:[".ops-header",".hero",".ops-sections",".ops-health-heading","#alerts"].map(s=>[s,box(s).top,box(s).height]), summary:box('#overview').top, inspector:$('accountInspector').open,
-        nav:Array.from(document.querySelectorAll('.ops-sections a'),a=>a.getBoundingClientRect()).every(x=>within(x)&&x.height>=44),
+      return {doc:document.documentElement.scrollWidth, blocks:[".novaDevHeading","#novaEvolution",".ops-sections",".ops-health-heading","#alerts"].map(s=>[s,box(s).top,box(s).height]), summary:box('#overview').top, inspector:$('accountInspector').open,
+        nav:(()=>{
+          const nav=document.querySelector('.ops-sections'),links=Array.from(nav.querySelectorAll('a')),rect=nav.getBoundingClientRect(),style=getComputedStyle(nav);
+          const targets=links.length>=6&&links.every(a=>a.getBoundingClientRect().height>=44);
+          const inside=el=>{const r=el.getBoundingClientRect();return r.left>=rect.left-.1&&r.right<=rect.right+.1;};
+          const fits=links.every(inside),old=nav.scrollLeft;nav.scrollLeft=0;const first=inside(links[0]);nav.scrollLeft=nav.scrollWidth;const last=inside(links[links.length-1]);nav.scrollLeft=old;
+          const scrollable=nav.scrollWidth>nav.clientWidth+1&&['auto','scroll'].includes(style.overflowX)&&first&&last;
+          return rect.width>0&&rect.left>=0&&rect.right<=innerWidth+.1&&targets&&(fits||scrollable);
+        })(),
+        navDetails:(()=>{const n=document.querySelector('.ops-sections'),r=n.getBoundingClientRect(),s=getComputedStyle(n);return {rect:{left:r.left,right:r.right,width:r.width,height:r.height},scrollWidth:n.scrollWidth,clientWidth:n.clientWidth,overflowX:s.overflowX,items:Array.from(n.querySelectorAll('a'),a=>{const b=a.getBoundingClientRect(),q=getComputedStyle(a);return {text:a.textContent.trim(),left:b.left,right:b.right,width:b.width,height:b.height,minHeight:q.minHeight}})}})(),
         order:box('#overview').bottom<box('#networkDiagnostics').top};
     });
     assert.equal(layout.doc,w,JSON.stringify(layout));assert.ok(layout.summary<h&&layout.order&&layout.nav,JSON.stringify(layout));assert.equal(layout.inspector,false);
   }
-  const light=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
+  const unifiedPalette=await page.locator('body').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]);
   await page.evaluate(()=>{localStorage.setItem('pack-harbor-appearance-v1','{"mode":"dark"}');dispatchEvent(new StorageEvent('storage',{key:'pack-harbor-appearance-v1'}));});
   assert.equal(await page.locator('html').getAttribute('data-harbor-tone'),'dark');
-  assert.notEqual(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),light);
-  await page.getByRole('link',{name:'Accounts',exact:true}).click();
+  assert.deepEqual(await page.locator('body').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]),unifiedPalette,'Legacy dark preference cannot override the single Pack theme.');
+  await page.locator('#developerCenter .ops-sections a[href="#accountTools"]').click();
   await page.locator('#openAccountInspector').click();await page.waitForSelector('#accountInspector[open]');
   const dialog=await page.locator('#accountInspector').boundingBox();assert.ok(dialog.x>=0&&dialog.x+dialog.width<=320);
   await page.locator('#inspectorQuery').fill('fixture');await page.getByRole('button',{name:'Search',exact:true}).click();

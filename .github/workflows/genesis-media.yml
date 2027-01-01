@@ -1,7 +1,7 @@
 name: Genesis isolated media checks
 on:
   push:
-    branches: [project-genesis-2.0]
+    branches: [project-genesis-2.0, pack-nova-overhaul]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,3 +17,14 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/genesis_media.cjs
+      - run: node tests/nova-device-recovery.test.cjs
+      - run: node tests/nova-call-quality.test.cjs
+      - run: node tests/nova-call-diagnostics.test.cjs
+      - run: node tests/nova-recovery-stages.test.cjs
+      - run: node tests/nova-connection-diagnosis.test.cjs
+      - run: node tests/nova-adaptive-retry.test.cjs
+      - run: node tests/nova-connection-history.test.cjs
+      - run: node tests/nova-pattern-detection.test.cjs
+      - run: node tests/nova-self-healing.test.cjs
+      - run: node tests/nova-preflight.test.cjs
+      - run: node tests/nova-network-profiles.test.cjs

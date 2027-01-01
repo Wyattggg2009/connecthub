@@ -31,19 +31,23 @@ function contrast(a,b){const hi=Math.max(luma(a),luma(b)),lo=Math.min(luma(a),lu
    for(const explicit of [false,true]){
     await page.evaluate(x=>{if(x)document.documentElement.dataset.genesisTheme='genesis';else delete document.documentElement.dataset.genesisTheme;},explicit);
     const results=await page.evaluate(()=>{
-     const s=x=>getComputedStyle(document.querySelector(x)),a=s('#loginForm').backgroundColor;
+     const s=x=>getComputedStyle(document.querySelector(x)),a=s('#loginForm').backgroundColor,canvas=s('#auth').backgroundColor;
      const ink=['#pdaLoginHint','#loginForm h1','#loginForm label','.ngLoginFooter span','#loginForm a','#authError'].map(x=>[x,s(x).color,a]);
      ink.push(...['#email','#password','#loginForm .primary','#signup50Open'].map(x=>[x,s(x).color,s(x).backgroundColor]));
-     return {ink,a,width:document.documentElement.scrollWidth};
+     return {ink,a,canvas,width:document.documentElement.scrollWidth};
     });
-    assert.equal(results.a,tone==='light'?'rgb(255, 253, 246)':'rgb(32, 59, 69)');
+    assert.equal(results.a,'rgb(255, 255, 255)','Sign-in panel uses the shared Pack surface in every legacy tone mode.');
+    assert.equal(results.canvas,'rgb(245, 247, 251)','Sign-in canvas uses the shared Pack canvas in every legacy tone mode.');
     assert.equal(results.width,width);
     for(const [selector,a,b] of results.ink)assert.ok(contrast(a,b)>=4.5,JSON.stringify({width,tone,explicit,selector,a,b}));
     const submit=page.locator('#loginForm .primary');await submit.hover();
+    await page.waitForTimeout(220);
     const [fg,bg]=await submit.evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundColor];});
-    assert.ok(contrast(fg,bg)>=4.5);
+    assert.equal(fg,'rgb(255, 255, 255)','Sign-in hover text remains white on Nova blue.');
+    assert.equal(bg,'rgb(7, 88, 219)','Sign-in hover uses the accessible Nova blue shade.');
+    assert.ok(contrast(fg,bg)>=4.5,JSON.stringify({width,tone,explicit,hoverForeground:fg,hoverBackground:bg}));
    }
   }
  }
- console.log('Harbor login: Switch Account hint, labels, footer, controls, links and errors passed contrast in both tones and four sizes.');
+ console.log('Pack sign-in: unified palette, Switch Account hint, labels, footer, controls, links and errors passed contrast in both legacy tone states and four sizes.');
 }finally{await browser?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

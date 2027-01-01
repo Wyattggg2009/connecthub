@@ -25,16 +25,19 @@ const extract = (file, name) => {
   return lines.slice(start, end + 1).join('\n');
 };
 const code=[
-"const $=id=>document.getElementById(id),ng$=$,stable$=$;let call=null,ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
-...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
+"var $=id=>document.getElementById(id),ng$=$,stable$=$;var call=null,peer=null,contacts=[],ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};var selectPeer=async()=>{},callStatus=()=>{};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
+...['stableLive','stableConnected','stableStatus','stableStage','stableRetryPlan','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
+...['stableHistoryRecord'].map(n=>extract('pack-call-stability.js',n)),
+...['stableAudioBitrate','stableNetworkTier'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
-...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
-...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
+...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packSetCallTools','packReturnToCall','packCallWireView'].map(n=>extract('app.js',n)),
+...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenPresentation','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
+fs.readFileSync(path.join(root,'pack-nova-engine.js'),'utf8'),
 "packCallWireView();"
 ].join('\n');
 const source=fs.readFileSync(path.join(root,'index.html'),'utf8')
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
-  .replace('</body>','<video id="remote" autoplay muted playsinline hidden></video><script>'+code+'</script></body>');
+  .replace('</body>','<video id="remote" autoplay muted playsinline hidden></video></body>');
 const server=http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(source)}
@@ -44,115 +47,11 @@ const server=http.createServer((req,res)=>{
   res.writeHead(200,{'Content-Type':'text/css'});
   fs.createReadStream(file).pipe(res);
 });
-(async()=>{let browser;const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pack-camera-'));try{const videoFixture=writeCameraFixture(directory);await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({args:['--use-fake-device-for-media-stream',`--use-file-for-fake-video-capture=${videoFixture}`,'--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']});const ctx=await browser.newContext({permissions:['camera','microphone'],serviceWorkers:'block'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.setDefaultTimeout(12000);await page.goto(origin+'/');const result=await page.evaluate(async()=>{
- const require=(x,m)=>{if(!x)throw Error(m)};const wait=async(label,fn,ms=15000)=>{const end=performance.now()+ms;while(!await fn()){if(performance.now()>end)throw Error(label+' timed out');await new Promise(r=>setTimeout(r,100))}};
- $('ngPreflightDialog').showModal();await ngTestMedia();require(ngPreflight?.getTracks().length===2,'Preflight tracks missing');const pre=ngPreflight.getTracks();ngStopTest();$('ngPreflightDialog').close();require(pre.every(t=>t.readyState==='ended')&&!$('ngTestVideo').srcObject,'Preflight failed to release');
- // Delayed capture after closing the dialog must be discarded, not reattached.
- const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);let release;media.getUserMedia=async c=>{const s=await real(c);await new Promise(r=>release=r);window.delayedTracks=s.getTracks();return s};
- $('ngPreflightDialog').showModal();const pending=ngTestMedia();await wait('Delayed camera capture',()=>!!release);ngStopTest();$('ngPreflightDialog').close();release();await pending;media.getUserMedia=real;require(window.delayedTracks.every(t=>t.readyState==='ended')&&!ngPreflight,'Late capture leaked');
- $('packBoot').hidden=true;
- $('auroraMaintenance').hidden=true;
- $('auth').hidden=true;
- $('callPanel').hidden=false;
- $('activeControls').hidden=false;
- $('incomingControls').hidden=true;
- $('callFullscreen').hidden=false;
- $('callName').textContent='Test contact with a long name';
- const a=new RTCPeerConnection({iceServers:[]}),b=new RTCPeerConnection({iceServers:[]});let stream,otherCamera;try{
- call={video:true};stream=await stableMedia(call);call.stream=stream;for(const t of stream.getTracks())a.addTrack(t,stream);
- const qa=[],qb=[];a.onicecandidate=e=>{if(e.candidate){if(b.remoteDescription)b.addIceCandidate(e.candidate).catch(()=>{});else qb.push(e.candidate)}};b.onicecandidate=e=>{if(e.candidate){if(a.remoteDescription)a.addIceCandidate(e.candidate).catch(()=>{});else qa.push(e.candidate)}};
- const received=new MediaStream();b.ontrack=e=>{received.addTrack(e.track);$('remote').srcObject=received};
- const remote=$('remoteVideo');
- a.ontrack=e=>{remote.srcObject=new MediaStream([e.track]);remote.hidden=false};
- await a.setLocalDescription(await a.createOffer());await b.setRemoteDescription(a.localDescription);for(const c of qb)await b.addIceCandidate(c);
- otherCamera=stream.getVideoTracks()[0].clone();b.addTrack(otherCamera);
- await b.setLocalDescription(await b.createAnswer());await a.setRemoteDescription(b.localDescription);for(const c of qa)await a.addIceCandidate(c);
- await wait('Peer connection',()=>a.connectionState==='connected'&&b.connectionState==='connected'&&received.getTracks().length===2);
- await wait('Inbound audio and video',async()=>{const s=await b.getStats();let audio=false,video=false;s.forEach(r=>{if(r.type==='inbound-rtp'&&r.packetsReceived>0){if((r.kind||r.mediaType)==='audio')audio=true;if((r.kind||r.mediaType)==='video')video=true}});return audio&&video});
- call.pc = a;
- call.recovery = {mediaBusy: false};
- const cameraTrack = stream.getVideoTracks()[0];
- const cameraSender = a.getSenders().find(sender => sender.track === cameraTrack);
- $('localVideo').srcObject = stream;
- $('localVideo').hidden = false;
- await $('localVideo').play();
- const displayCanvas = document.createElement('canvas');
- displayCanvas.width = 640;
- displayCanvas.height = 360;
- const displayContext = displayCanvas.getContext('2d');
- const display = displayCanvas.captureStream(20);
- const displayTrack = display.getVideoTracks()[0];
- const displayTimer = setInterval(() => {
-   displayContext.fillStyle = '#14b42d';
-   displayContext.fillRect(0, 0, 640, 360);
- }, 50);
- const originalDisplay = media.getDisplayMedia;
- try {
-   media.getDisplayMedia = async () => display;
-   await extraScreen();
-   const combined = cameraSender.track;
-   require(combined !== cameraTrack && combined !== displayTrack, 'Expected one combined outgoing track');
-   require($('localVideo').srcObject === stream && cameraTrack.enabled, 'Camera preview or camera was replaced');
-   require($('screenShare').getAttribute('aria-pressed') === 'true', 'Share control state missing');
-   await wait('Shared screen preview and remote face', () => {
-     const preview=$('screenPreview');
-     const shareBounds=preview.getBoundingClientRect(),faceBounds=remote.getBoundingClientRect();
-     return preview.srcObject===display&&preview.videoWidth&&remote.videoWidth&&shareBounds.width>faceBounds.width&&shareBounds.right<=faceBounds.left+1;
-   });
-   const sample = document.createElement('canvas');
-   sample.width = 160;
-   sample.height = 90;
-   const sampleContext = sample.getContext('2d', {willReadFrequently: true});
-   const green = ([red, g, blue]) => g > red + 60 && g > blue + 50;
-   const frame = () => {
-     sampleContext.drawImage($('remote'), 0, 0, 160, 90);
-     return [[24,20],[141,78]].map(([x,y]) => sampleContext.getImageData(x,y,1,1).data);
-   };
-   await wait('Screen and camera inset over WebRTC', () => {
-     const [screen, inset] = frame();
-     return green(screen) && inset[0] > 65 && Math.abs(inset[0] - inset[1]) < 15 && Math.abs(inset[0] - inset[2]) < 15;
-   });
-   toggleTrack('video');
-   await wait('Camera inset hidden while screen remains live', () => frame().every(green));
-   toggleTrack('video');
-   await wait('Camera inset returns', () => { const [screen,inset] = frame(); return green(screen) && !green(inset); });
-   displayTrack.stop();
-   displayTrack.dispatchEvent(new Event('ended'));
-   await wait('Camera sender restored when screen capture ends', () => cameraSender.track === cameraTrack && combined.readyState === 'ended');
-   require($('screenShare').getAttribute('aria-pressed') === 'false' && !window.screenError, 'Screen share did not reset');
-   require(!$('screenPreview').srcObject && $('screenPreview').hidden && !$('callPanel').classList.contains('callSharing'), 'Screen preview survived stopping a share');
-   require(remote.srcObject?.getVideoTracks().length===1,'Stopping share removed the other camera');
-   const userAgent=navigator.userAgent;
-   Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Android SamsungBrowser/29.0'});
-   media.getDisplayMedia=undefined;
-   await extraScreen();
-   require($('screenShareStatus').textContent.includes('Samsung Internet can view shared screens') && cameraSender.track===cameraTrack, 'Samsung fallback affected the active call');
-   Object.defineProperty(navigator,'userAgent',{configurable:true,value:userAgent});
-   const lateDisplay = displayCanvas.captureStream(1);
-   let approveShare;
-   media.getDisplayMedia = () => new Promise(resolve => { approveShare = resolve; });
-   const activeCall = call;
-   const choosing = extraScreen();
-   call = null;
-   try {
-     approveShare(lateDisplay);
-     await choosing;
-     require(lateDisplay.getVideoTracks()[0].readyState === 'ended', 'Screen capture survived the end of the call');
-     require(cameraSender.track === cameraTrack, 'A delayed screen chooser changed the call');
-   } finally {
-     call = activeCall;
-     lateDisplay.getTracks().forEach(track => track.stop());
-   }
- } finally {
-   if (call.share) await extraScreenStop(call);
-   displayTrack.stop();
-   clearInterval(displayTimer);
-   media.getDisplayMedia = originalDisplay;
- }
- toggleTrack('audio');require(!stream.getAudioTracks()[0].enabled&&$('mute').getAttribute('aria-pressed')==='true','Mute failed');toggleTrack('audio');require(stream.getAudioTracks()[0].enabled,'Unmute failed');toggleTrack('video');require(!stream.getVideoTracks()[0].enabled,'Camera off failed');toggleTrack('video');require(stream.getVideoTracks()[0].enabled,'Camera on failed');packCallMinimize(true);require($('callPanel').classList.contains('callMini'),'Minimize failed');packCallMinimize(false);require(!$('callPanel').classList.contains('callMini'),'Expand failed');return {preflight:'passed',lateCapture:'released',localAudio:'packets received',localVideo:'packets received',screenAndCamera:'passed',mute:'passed',camera:'passed',dock:'passed'}
- }finally{a.close();b.close();otherCamera?.stop();stream?.getTracks().forEach(t=>t.stop());receivedCleanup();call={video:true}}
- function receivedCleanup(){$('remote').srcObject=null}
- });
+(async()=>{let browser;const directory=fs.mkdtempSync(path.join(os.tmpdir(),'pack-camera-'));try{const videoFixture=writeCameraFixture(directory);await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({args:['--use-fake-device-for-media-stream',`--use-file-for-fake-video-capture=${videoFixture}`,'--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']});const ctx=await browser.newContext({permissions:['camera','microphone'],serviceWorkers:'block'});await ctx.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const page=await ctx.newPage();page.setDefaultTimeout(12000);await page.goto(origin+'/');await page.addScriptTag({content:code+'\n'+"(async()=>{\n const $=id=>document.getElementById(id);window.$=$;\n const require=(x,m)=>{if(!x)throw Error(m)};const wait=async(label,fn,ms=15000)=>{const end=performance.now()+ms;while(!await fn()){if(performance.now()>end)throw Error(label+' timed out');await new Promise(r=>setTimeout(r,100))}};\n $('ngPreflightDialog').showModal();await ngTestMedia();require(ngPreflight?.getTracks().length===2,'Preflight tracks missing');const pre=ngPreflight.getTracks();ngStopTest();$('ngPreflightDialog').close();require(pre.every(t=>t.readyState==='ended')&&!$('ngTestVideo').srcObject,'Preflight failed to release');\n // Delayed capture after closing the dialog must be discarded, not reattached.\n const media=navigator.mediaDevices,real=media.getUserMedia.bind(media);let release;media.getUserMedia=async c=>{const s=await real(c);await new Promise(r=>release=r);window.delayedTracks=s.getTracks();return s};\n $('ngPreflightDialog').showModal();const pending=ngTestMedia();await wait('Delayed camera capture',()=>!!release);ngStopTest();$('ngPreflightDialog').close();release();await pending;media.getUserMedia=real;require(window.delayedTracks.every(t=>t.readyState==='ended')&&!ngPreflight,'Late capture leaked');\n $('packBoot').hidden=true;\n $('auroraMaintenance').hidden=true;\n $('auth').hidden=true;\n $('callPanel').hidden=false;\n $('activeControls').hidden=false;\n $('incomingControls').hidden=true;\n $('callFullscreen').hidden=false;\n $('callName').textContent='Test contact with a long name';\n const a=new RTCPeerConnection({iceServers:[]}),b=new RTCPeerConnection({iceServers:[]});let stream,otherCamera;try{\n call={video:true};stream=await stableMedia(call);call.stream=stream;for(const t of stream.getTracks())a.addTrack(t,stream);\n const qa=[],qb=[];a.onicecandidate=e=>{if(e.candidate){if(b.remoteDescription)b.addIceCandidate(e.candidate).catch(()=>{});else qb.push(e.candidate)}};b.onicecandidate=e=>{if(e.candidate){if(a.remoteDescription)a.addIceCandidate(e.candidate).catch(()=>{});else qa.push(e.candidate)}};\n const received=new MediaStream();b.ontrack=e=>{received.addTrack(e.track);$('remote').srcObject=received};\n const remote=$('remoteVideo');\n a.ontrack=e=>{remote.srcObject=new MediaStream([e.track]);remote.hidden=false};\n await a.setLocalDescription(await a.createOffer());await b.setRemoteDescription(a.localDescription);for(const c of qb)await b.addIceCandidate(c);\n otherCamera=stream.getVideoTracks()[0].clone();b.addTrack(otherCamera);\n await b.setLocalDescription(await b.createAnswer());await a.setRemoteDescription(b.localDescription);for(const c of qa)await a.addIceCandidate(c);\n await wait('Peer connection',()=>a.connectionState==='connected'&&b.connectionState==='connected'&&received.getTracks().length===2);\n await wait('Inbound audio and video',async()=>{const s=await b.getStats();let audio=false,video=false;s.forEach(r=>{if(r.type==='inbound-rtp'&&r.packetsReceived>0){if((r.kind||r.mediaType)==='audio')audio=true;if((r.kind||r.mediaType)==='video')video=true}});return audio&&video});\n call.pc = a;\n call.recovery = {mediaBusy: false};\n const cameraTrack = stream.getVideoTracks()[0];\n const cameraSender = a.getSenders().find(sender => sender.track === cameraTrack);\n $('localVideo').srcObject = stream;\n $('localVideo').hidden = false;\n await $('localVideo').play();\n const displayCanvas = document.createElement('canvas');\n displayCanvas.width = 640;\n displayCanvas.height = 360;\n const displayContext = displayCanvas.getContext('2d');\n const display = displayCanvas.captureStream(20);\n const displayTrack = display.getVideoTracks()[0];\n const displayTimer = setInterval(() => {\n   displayContext.fillStyle = '#14b42d';\n   displayContext.fillRect(0, 0, 640, 360);\n }, 50);\n const originalDisplay = media.getDisplayMedia;\n try {\n   media.getDisplayMedia = async () => display;\n   await extraScreen();\n   const combined = cameraSender.track;\n   require(combined !== cameraTrack && combined !== displayTrack, 'Expected one combined outgoing track');\n   require($('localVideo').srcObject === stream && cameraTrack.enabled, 'Camera preview or camera was replaced');\n   require($('screenShare').getAttribute('aria-pressed') === 'true', 'Share control state missing');\n   await wait('Shared screen preview and remote face', () => {\n     const preview=$('screenPreview');\n     const shareBounds=preview.getBoundingClientRect(),faceBounds=remote.getBoundingClientRect();\n     return preview.srcObject===display&&preview.videoWidth&&remote.videoWidth&&shareBounds.width>faceBounds.width&&shareBounds.height>faceBounds.height&&faceBounds.left>=shareBounds.left-1&&faceBounds.top>=shareBounds.top-1&&faceBounds.right<=shareBounds.right+1&&faceBounds.bottom<=shareBounds.bottom+1;\n   });\n   const sample = document.createElement('canvas');\n   sample.width = 160;\n   sample.height = 90;\n   const sampleContext = sample.getContext('2d', {willReadFrequently: true});\n   const green = ([red, g, blue]) => g > red + 60 && g > blue + 50;\n   const frame = () => {\n     sampleContext.drawImage($('remote'), 0, 0, 160, 90);\n     return [[24,20],[141,78]].map(([x,y]) => sampleContext.getImageData(x,y,1,1).data);\n   };\n   await wait('Screen and camera inset over WebRTC', () => {\n     const [screen, inset] = frame();\n     return green(screen) && inset[0] > 65 && Math.abs(inset[0] - inset[1]) < 15 && Math.abs(inset[0] - inset[2]) < 15;\n   });\n   toggleTrack('video');\n   await wait('Camera inset hidden while screen remains live', () => frame().every(green));\n   toggleTrack('video');\n   await wait('Camera inset returns', () => { const [screen,inset] = frame(); return green(screen) && !green(inset); });\n   displayTrack.stop();\n   displayTrack.dispatchEvent(new Event('ended'));\n   await wait('Camera sender restored when screen capture ends', () => cameraSender.track === cameraTrack && combined.readyState === 'ended');\n   require($('screenShare').getAttribute('aria-pressed') === 'false' && !window.screenError, 'Screen share did not reset');\n   require(!$('screenPreview').srcObject && $('screenPreview').hidden && !$('callPanel').classList.contains('callSharing'), 'Screen preview survived stopping a share');\n   require(remote.srcObject?.getVideoTracks().length===1,'Stopping share removed the other camera');\n   const userAgent=navigator.userAgent;\n   Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Android SamsungBrowser/29.0'});\n   media.getDisplayMedia=undefined;\n   await extraScreen();\n   require($('screenShareStatus').textContent.includes('Samsung Internet can view shared screens') && cameraSender.track===cameraTrack, 'Samsung fallback affected the active call');\n   Object.defineProperty(navigator,'userAgent',{configurable:true,value:userAgent});\n   const lateDisplay = displayCanvas.captureStream(1);\n   let approveShare;\n   media.getDisplayMedia = () => new Promise(resolve => { approveShare = resolve; });\n   const activeCall = call;\n   const choosing = extraScreen();\n   call = null;\n   try {\n     approveShare(lateDisplay);\n     await choosing;\n     require(lateDisplay.getVideoTracks()[0].readyState === 'ended', 'Screen capture survived the end of the call');\n     require(cameraSender.track === cameraTrack, 'A delayed screen chooser changed the call');\n   } finally {\n     call = activeCall;\n     lateDisplay.getTracks().forEach(track => track.stop());\n   }\n } finally {\n   if (call.share) await extraScreenStop(call);\n   displayTrack.stop();\n   clearInterval(displayTimer);\n   media.getDisplayMedia = originalDisplay;\n }\n toggleTrack('audio');require(!stream.getAudioTracks()[0].enabled&&$('mute').getAttribute('aria-pressed')==='true','Mute failed');toggleTrack('audio');require(stream.getAudioTracks()[0].enabled,'Unmute failed');toggleTrack('video');require(!stream.getVideoTracks()[0].enabled,'Camera off failed');toggleTrack('video');require(stream.getVideoTracks()[0].enabled,'Camera on failed');packCallMinimize(true);require($('callPanel').classList.contains('callMini'),'Minimize failed');packCallMinimize(false);require(!$('callPanel').classList.contains('callMini'),'Expand failed');return {preflight:'passed',lateCapture:'released',localAudio:'packets received',localVideo:'packets received',screenAndCamera:'passed',mute:'passed',camera:'passed',dock:'passed'}\n }finally{a.close();b.close();otherCamera?.stop();stream?.getTracks().forEach(t=>t.stop());receivedCleanup();call={video:true}}\n function receivedCleanup(){$('remote').srcObject=null}\n})().then(result=>{document.documentElement.setAttribute('data-genesis-media-result',JSON.stringify(result));}).catch(error=>{document.documentElement.setAttribute('data-genesis-media-error',error?.stack||error?.message||String(error));});"});
+ await page.waitForFunction(()=>document.documentElement.hasAttribute('data-genesis-media-result')||document.documentElement.hasAttribute('data-genesis-media-error'),null,{timeout:60000});
+ const browserError=await page.locator('html').getAttribute('data-genesis-media-error');
+ if(browserError)throw new Error('Genesis media page setup failed: '+browserError);
+ const result=JSON.parse(await page.locator('html').getAttribute('data-genesis-media-result'));;
  await page.setViewportSize({width:1366,height:768});
  await page.locator('#callFullscreen').click();
  await page.waitForFunction(()=>document.fullscreenElement===$('callPanel')&&document.querySelector('.stage').clientHeight>500);
@@ -166,10 +65,11 @@ const server=http.createServer((req,res)=>{
  await page.setViewportSize({width:320,height:640});
  await page.locator('#callMinimize').click();
  const bar=await page.locator('.callWindow').boundingBox();
- assert.ok(bar.width>=300&&bar.height<=60,'The minimized phone call should be a single bar');
- assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Restore call'}).isVisible());
+ const barStyle=await page.locator('.callWindow').evaluate(el=>({className:$('callPanel').className,parentHeight:getComputedStyle($('callPanel')).height,parentPosition:getComputedStyle($('callPanel')).position,height:getComputedStyle(el).height,minHeight:getComputedStyle(el).minHeight,boxSizing:getComputedStyle(el).boxSizing,width:getComputedStyle(el).width,css:[...document.styleSheets].map(s=>s.href).filter(Boolean)}));
+ assert.ok(bar.width>=300&&bar.height<=60,'The minimized phone call should be a single bar; got '+JSON.stringify({bar,barStyle}));
+ assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Return to call'}).isVisible());
  assert.ok(!await page.locator('#callMore').isVisible());
- await page.getByRole('button',{name:'Restore call'}).click();
+ await page.getByRole('button',{name:'Return to call'}).click();
  await page.waitForFunction(()=>!$('callPanel').classList.contains('callMini'));
  const recovery=await page.evaluate(async()=>{
    const media=navigator.mediaDevices,originalCapture=media.getUserMedia;
@@ -183,7 +83,7 @@ const server=http.createServer((req,res)=>{
    media.getUserMedia=originalCapture;
 
    const now=Date.now(),rtc={signalingState:'stable',connectionState:'connected',iceConnectionState:'failed'};
-   call={saved:true,pc:rtc,phase:'recovering',recovery:{downAt:now-2000,requestAt:0}};
+   call={saved:true,pc:rtc,phase:'recovering',recovery:{attempts:0,downAt:now-2000,requestAt:0}};
    const iceFailureDetected=!stableConnected(call);
    let restarts=0,ended=false;
    window.stableRestart=async()=>{restarts++};
@@ -195,9 +95,13 @@ const server=http.createServer((req,res)=>{
    call.recovery.downAt-=180000;
    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
    await stableTick(call);
-   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended};
+   const healthyTier=stableNetworkTier({currentRoundTripTime:.06,availableOutgoingBitrate:12000000},null,null,{jitter:.003,packetsLost:0,packetsReceived:1200});
+   const weakTier=stableNetworkTier({currentRoundTripTime:.7,availableOutgoingBitrate:120000},null,null,{jitter:.08,packetsLost:20,packetsReceived:100});
+   let networkAttempts=0;const delivered=await window.PackNova.retry(async()=>{networkAttempts++;if(networkAttempts<3)throw new TypeError('Failed to fetch');return 'delivered'},{retries:3,baseDelay:100,maxDelay:100});
+   let permissionAttempts=0;try{await window.PackNova.retry(async()=>{permissionAttempts++;const error=new Error('Permission denied');error.code='42501';throw error},{retries:3,baseDelay:100,maxDelay:100})}catch{}
+   return {defaultCapture:constraints.length===2&&constraints[1].audio===true&&constraints[1].video===true,iceFailureDetected,waitedOffline,retriedOnline:restarts===1&&!ended,healthyTier,weakTier,weakAudioBitrate:stableAudioBitrate(weakTier),networkRetry:delivered==='delivered'&&networkAttempts===3,permissionNotRetried:permissionAttempts===1};
  });
- assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true});
+ assert.deepEqual(recovery,{defaultCapture:true,iceFailureDetected:true,waitedOffline:true,retriedOnline:true,healthyTier:'ultra',weakTier:'survival',weakAudioBitrate:24000,networkRetry:true,permissionNotRetried:true});
  console.log('GENESIS LOCAL MEDIA '+JSON.stringify({...result,remoteFace:'passed',samsungFallback:'passed',fullscreen:'passed',phoneBar:'passed',recovery:'passed'}));
  await ctx.close();
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.rmSync(directory,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});

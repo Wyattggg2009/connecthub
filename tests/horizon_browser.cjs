@@ -112,7 +112,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#genesisConnectClose').click();
   await page.locator('#genesisEntertainmentBtn').evaluate(e=>e.click());
   await page.locator('#genesisEntertainment[open]').waitFor();
-  assert.equal(await page.locator('#genesisEntertainmentGrid button').count(),6);
+  assert.deepEqual(await page.locator('#genesisEntertainmentGrid button').allTextContents(),['Games','3D World','Arcade']);
   await page.locator('#genesisEntertainmentClose').click();
   await page.locator('#sameRoomDockApps').click();
   await page.locator('#auroraLauncher[open]').waitFor();
@@ -126,7 +126,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#auroraApps .sameRoomToolRow').count(),5);
   assert.equal(await page.locator('#auroraApps .sameRoomCategories button').count(),5);
   await page.locator('#auroraShowHidden').check();
-  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),35);
+  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),31);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Administration'}).count(),0);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Private Space'}).count(),0);
   await page.locator('#auroraAppSearch').fill('moonlight feed');
@@ -142,30 +142,26 @@ const server=http.createServer((req,res)=>{
   await page.locator('#sameRoomSettingsLinks').getByRole('button',{name:/^Appearance System$/}).click();
   await page.locator('#horizonPerformance').selectOption('lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
-  await page.locator('#auroraTone').selectOption('light');
-  assert.equal(await page.locator('html').getAttribute('data-pack-tone'),'light');
-  assert.equal(await page.locator('#genesisTheme option').count(),10);
+  assert.equal(await page.locator('#auroraTheme').isVisible(),true,'Appearance panel should open');
+  assert.equal(await page.locator('#auroraTone').isVisible(),false,'Deprecated appearance controls stay hidden in the single-theme experience');
+  assert.equal(await page.locator('#genesisTheme').isVisible(),false,'Deprecated theme selector stays hidden in the single-theme experience');
+  assert.equal(await page.locator('#genesisThemeSwatches button').count(),10,'Theme definitions remain available for legacy preference migration only');
   await page.locator('#genesisExperience').selectOption('community');
   await page.locator('#genesisApplyPreset').click();
-  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','groups','notifications','apps','profile']);
+  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','groups','notifications','apps','profile','friends']);
   await page.locator('#genesisExperience').selectOption('personal');
   await page.locator('#genesisApplyPreset').click();
-  for(const id of ['genesis','porcelain','cobalt','amethyst','titanium','ocean','forest','sunset','obsidian','cloud']){
-    await page.locator('#genesisTheme').selectOption(id);
-    assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),id);
-  }
-  await page.locator('#genesisMessageStyle').selectOption('compact');
-  assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'compact');
   await page.locator('#genesisNavEditor').evaluate(e=>e.closest('details').open=true);
   await page.getByLabel('Navigation position 3').selectOption('notifications');
-  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','calls','notifications','apps','profile']);
+  assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','calls','notifications','apps','profile','friends']);
   await page.locator('#auroraThemeClose').click();
   await page.reload();
   await page.locator('#genesisWelcome').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-tone'),'light');
-  assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),'cloud');
-  assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'compact');
+  assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),'porcelain');
+  assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'classic');
+  assert.equal(await page.locator('#genesisMessageStyle').isVisible(),false,'Legacy message-style control stays hidden in the single-theme experience');
   assert.equal(await page.locator('.packMobileNav button').nth(2).getAttribute('data-genesis-destination'),'notifications');
   await page.setViewportSize({width:390,height:844});
   await page.locator('.packMobileNav button[data-genesis-destination=profile]').click();
