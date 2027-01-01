@@ -59,7 +59,7 @@ const server=http.createServer((req,res)=>{
     await p.locator(mode==='voice'?'#gc49Voice':'#gc49Video').evaluate(e=>e.click());
     await p.locator('#gc49Panel[data-same-room-mode='+mode+']').waitFor();
     await p.waitForFunction(()=>document.querySelectorAll('#gc49Peers .gc49Card').length===3);
-    assert.equal(await p.locator('#sameRoomGroupView').isVisible(),mode==='video');
+    const groupViewState=await p.evaluate(()=>{const e=document.getElementById('sameRoomGroupView'),panel=document.getElementById('gc49Panel'),s=getComputedStyle(e);return {hidden:e.hidden,display:s.display,visibility:s.visibility,opacity:s.opacity,box:e.getBoundingClientRect().toJSON(),panelHidden:panel.hidden,panelMode:panel.dataset.sameRoomMode,panelClass:panel.className}});assert.equal(await p.locator('#sameRoomGroupView').isVisible(),mode==='video',JSON.stringify({mode,groupViewState}));
     assert.equal(await p.locator('#gc49Peers .gc49Card.sameRoomSpeaking').count(),1);
     const panels=await p.locator('#gc49Panel').boundingBox(),leave=await p.locator('#gc49Leave').boundingBox();
     assert(panels&&leave&&leave.y+leave.height<=height+1&&leave.x+leave.width<=width+1);
