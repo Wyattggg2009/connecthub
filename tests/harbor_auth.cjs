@@ -41,7 +41,10 @@ function contrast(a,b){const hi=Math.max(luma(a),luma(b)),lo=Math.min(luma(a),lu
     assert.equal(results.width,width);
     for(const [selector,a,b] of results.ink)assert.ok(contrast(a,b)>=4.5,JSON.stringify({width,tone,explicit,selector,a,b}));
     const submit=page.locator('#loginForm .primary');await submit.hover();
+    await page.waitForTimeout(220);
     const [fg,bg]=await submit.evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundColor];});
+    assert.equal(fg,'rgb(255, 255, 255)','Sign-in hover text remains white on Nova blue.');
+    assert.equal(bg,'rgb(7, 88, 219)','Sign-in hover uses the accessible Nova blue shade.');
     assert.ok(contrast(fg,bg)>=4.5,JSON.stringify({width,tone,explicit,hoverForeground:fg,hoverBackground:bg}));
    }
   }
