@@ -443,7 +443,7 @@ html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-th
 html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) a {
   color: var(--pack-color-primary-hover) !important;
 }
-html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-harbor-tone])) body :is(#loginForm,#profileForm) .primary,
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) .primary,
 html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) button.primary {
   background: var(--pack-color-primary) !important;
   color: var(--pack-color-on-primary) !important;
