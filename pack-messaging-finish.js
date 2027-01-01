@@ -5,9 +5,9 @@
   const toggle = document.getElementById('genesisComposerMore');
   if (!form || !toggle) return;
 
-  const phone = window.matchMedia('(max-width: 720px)');
+  const compact = window.matchMedia('(max-width: 900px)');
   function sync() {
-    if (phone.matches) {
+    if (compact.matches) {
       toggle.hidden = false;
       toggle.setAttribute('aria-label', form.classList.contains('genesis-tools-open') ? 'Hide message tools' : 'More message tools');
       toggle.setAttribute('aria-expanded', String(form.classList.contains('genesis-tools-open')));
@@ -19,13 +19,13 @@
   }
 
   toggle.addEventListener('click', function () {
-    if (!phone.matches) return;
+    if (!compact.matches) return;
     const open = form.classList.toggle('genesis-tools-open');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Hide message tools' : 'More message tools');
   });
 
-  if (typeof phone.addEventListener === 'function') phone.addEventListener('change', sync);
-  else if (typeof phone.addListener === 'function') phone.addListener(sync);
+  if (typeof compact.addEventListener === 'function') compact.addEventListener('change', sync);
+  else if (typeof compact.addListener === 'function') compact.addListener(sync);
   sync();
 })();
