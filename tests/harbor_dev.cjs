@@ -64,6 +64,7 @@ const server=http.createServer((req,res)=>{
           const scrollable=nav.scrollWidth>nav.clientWidth+1&&['auto','scroll'].includes(style.overflowX)&&first&&last;
           return rect.width>0&&rect.left>=0&&rect.right<=innerWidth+.1&&targets&&(fits||scrollable);
         })(),
+        navDetails:(()=>{const n=document.querySelector('.ops-sections'),r=n.getBoundingClientRect(),s=getComputedStyle(n);return {rect:{left:r.left,right:r.right,width:r.width,height:r.height},scrollWidth:n.scrollWidth,clientWidth:n.clientWidth,overflowX:s.overflowX,items:Array.from(n.querySelectorAll('a'),a=>{const b=a.getBoundingClientRect(),q=getComputedStyle(a);return {text:a.textContent.trim(),left:b.left,right:b.right,width:b.width,height:b.height,minHeight:q.minHeight}})}})(),
         order:box('#overview').bottom<box('#networkDiagnostics').top};
     });
     assert.equal(layout.doc,w,JSON.stringify(layout));assert.ok(layout.summary<h&&layout.order&&layout.nav,JSON.stringify(layout));assert.equal(layout.inspector,false);
