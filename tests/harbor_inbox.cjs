@@ -47,7 +47,7 @@ const server=http.createServer((req,res)=>{
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/');
-  await page.locator('#genesisWelcome').waitFor();
+  await page.locator('#welcome .novaHomeEmpty').waitFor();
   await page.evaluate(()=>{
    const $=id=>document.getElementById(id);
    const details=document.createElement('details'),summary=document.createElement('summary'),p=document.createElement('p');
