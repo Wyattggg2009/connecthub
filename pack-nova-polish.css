@@ -368,3 +368,37 @@ html[data-harbor-site] #callNovaSettingsStatus{margin:9px 0;color:#176b58;font-s
 .nova-preflight li[data-state="good"]{border-inline-start:3px solid #299b70}
 .nova-preflight li[data-state="warning"]{border-inline-start:3px solid #d49a37}
 .nova-preflight li[data-state="info"]{border-inline-start:3px solid #8293a5}
+
+
+/* Compact single-row call dock: keep essential controls visible on phones. */
+@media(max-width:720px){
+ html[data-pack-skin] body #callPanel.callMini{
+  width:min(310px,calc(100vw - 20px));
+  right:6px;
+  bottom:max(58px,env(safe-area-inset-bottom));
+  padding:0;
+ }
+ html[data-pack-skin] body #callPanel.callMini .callWindow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:54px;
+  padding:6px 8px;
+  border-radius:14px;
+  text-align:left;
+ }
+ html[data-pack-skin] body #callPanel.callMini .callTop{flex:0 0 auto;gap:0}
+ html[data-pack-skin] body #callPanel.callMini .callTop>small,
+ html[data-pack-skin] body #callPanel.callMini #callMinimize,
+ html[data-pack-skin] body #callPanel.callMini .callMetrics,
+ html[data-pack-skin] body #callPanel.callMini #callStats,
+ html[data-pack-skin] body #callPanel.callMini #callRecovery,
+ html[data-pack-skin] body #callPanel.callMini .stage,
+ html[data-pack-skin] body #callPanel.callMini #packCallTools,
+ html[data-pack-skin] body #callPanel.callMini #screenShareStatus{display:none!important}
+ html[data-pack-skin] body #callPanel.callMini .callIdentity{flex:1 1 auto;min-width:0;text-align:left}
+ html[data-pack-skin] body #callPanel.callMini .callIdentity h2{font-size:13px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-pack-skin] body #callPanel.callMini #callStatus{display:none}
+ html[data-pack-skin] body #callPanel.callMini .controls{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:4px;margin:0}
+ html[data-pack-skin] body #callPanel.callMini .controls button{font-size:10px;line-height:1;padding:7px 6px;min-height:32px;white-space:nowrap}
+}
