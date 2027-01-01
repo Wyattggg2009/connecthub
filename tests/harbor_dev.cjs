@@ -19,9 +19,9 @@ const server=http.createServer((req,res)=>{
   const file=path.resolve(root,'.'+rel);
   if(rel==='/admin.html'&&fs.existsSync(file)){
     let html=fs.readFileSync(file,'utf8').replace('<div id="adminContent" hidden>','<div id="adminContent">');
-    html=html.replace(/<script\\b([^>]*)src="([^"]+)"([^>]*)><\\/script>/gi,(tag,a,src,b)=>{
-      return /(?:config\\.js|pack-nova-engine\\.js|pack-spooky\\.js|pack-dev\\.js|pack-harbor-mode\\.js)/.test(src)?tag:'';
-    }).replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,'');
+    html=html.replace(/<script\b([^>]*)src="([^"]+)"([^>]*)><\/script>/gi,(tag,a,src,b)=>{
+      return /(?:config\.js|pack-nova-engine\.js|pack-spooky\.js|pack-dev\.js|pack-harbor-mode\.js)/.test(src)?tag:'';
+    }).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);
   }
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
