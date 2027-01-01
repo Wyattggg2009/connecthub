@@ -52,8 +52,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.packNostalgiaToggle').count(),0,'Mail mode is not mounted in Nova');
   await page.evaluate(()=>{ngOwner=user.id;ngPrefs=ngDefaults();ngDrawTabs()});
   assert.equal(await page.locator('#ngTabs button').count(),4);
-  await page.locator('#genesisFolderFilter').selectOption('archived');
-  assert.equal(await page.evaluate(()=>ngFilter),'archived');
+  assert.equal(await page.locator('#genesisFolderFilter').isVisible(),false,'Legacy folder dropdown is not shown in the Nova inbox');
   await page.locator('#ngTabs button').filter({hasText:/^All$/}).click();
   assert.equal(await page.evaluate(()=>ngFilter),'all');
   await page.evaluate(()=>{
