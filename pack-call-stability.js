@@ -47,10 +47,31 @@ function stableDiagnosticCenter(c=call){
  const status=stable$('callNovaDiagnosisText');
  if(status&&!c?.recovery)status.textContent='Start a call to see live diagnostics.';
 }
+function stableNovaTimelineRender(items=stableHistoryRead()){
+ const list=stable$('callNovaTimelineList');
+ if(!list)return;
+ const rows=(Array.isArray(items)?items:[]).slice(0,12);
+ list.replaceChildren();
+ if(!rows.length){const li=document.createElement('li');li.textContent='Nova has not recorded any actions on this device yet.';list.append(li);return}
+ for(const item of rows){
+  const li=document.createElement('li'),head=document.createElement('div'),kind=document.createElement('span'),time=document.createElement('time'),detail=document.createElement('p'),outcome=document.createElement('small');
+  const event=String(item.event||'');
+  const detection=/diagnosis|offline|interrupted|disconnected/i.test(event)?'Detected':/quality|voice|recovery started|Recovery attempt/i.test(event)?'Action':/success|failed|connected|returned/i.test(event)?'Follow-up':'Event';
+  kind.textContent=detection;time.dateTime=new Date(item.time).toISOString();time.textContent=new Date(item.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  head.append(kind,time);detail.textContent=event+(item.detail?' — '+item.detail:'');
+  const later=rows.filter(x=>x.time>item.time);
+  const follow=later.find(x=>['Nova recovery success','Nova recovery failed','Connection interrupted','Call connected'].includes(x.event));
+  if(follow&&detection==='Action'){
+   outcome.textContent=follow.event==='Nova recovery success'?'Follow-up: connection restored afterward.':follow.event==='Nova recovery failed'?'Follow-up: recovery did not restore the connection.':follow.event==='Connection interrupted'?'Follow-up: another interruption was recorded.':'Follow-up: call connection was recorded.';
+  }else if(detection==='Action')outcome.textContent='Outcome: waiting for a later connection event; improvement is not confirmed.';
+  li.append(head,detail);if(outcome.textContent)li.append(outcome);list.append(li);
+ }
+}
 function stableDashboardRender(c=call){
  const root=stable$('callNovaDashboard');
  if(!root)return;
  const items=stableHistoryRead(),insight=stablePatternInsight(items),r=c?.recovery;
+ stableNovaTimelineRender(items);
  const mode=r?.mode||'auto',tier=r?.lastTier||'waiting',stage=r?.stage||'idle';
  const recent=items.filter(x=>Date.now()-x.time<=86400000).length;
  const set=(id,value)=>{const e=stable$(id);if(e)e.textContent=value};
