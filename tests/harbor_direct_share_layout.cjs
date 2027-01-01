@@ -22,7 +22,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   const compactPhone=width<=359;assert.ok(s.height>=(compactPhone?100:180)&&a.height===a.width&&a.height>=(compactPhone?96:120)&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i,width,height,compactPhone}));
   assert.equal(await avatar.evaluate(e=>getComputedStyle(e).borderRadius),'50%');
   assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width,JSON.stringify({end,details,s,a,height}));
-  assert.ok(details.y+details.height<=height&&details.height>=44);
+  assert.ok(details.y+details.height<=height&&details.height>=44,JSON.stringify({details,height,width,s,a,end}));
   await page.locator('summary').click();assert.equal(await page.locator('#callQuality').isVisible(),true);
   assert.equal(await page.locator('#callRecovery').getAttribute('aria-live'),'off');
   await page.evaluate(()=>{$('callStatus').textContent='Connected';$('callAvatar').querySelector('img').remove();$('callAvatar').textContent='SF';});
