@@ -20,7 +20,7 @@
 #developerCenter button:hover{background:#eaf2ff;border-color:#bcd3fa}#developerCenter button:active{transform:translateY(1px) scale(.985)}#developerCenter button:disabled{opacity:.55;cursor:not-allowed}
 #developerCenter :is(button,a,input,select):focus-visible{outline:3px solid rgba(8,102,255,.22);outline-offset:2px}
 #developerCenter .ops-sections{position:sticky;top:8px;z-index:4;display:flex;gap:7px;flex-wrap:wrap;padding:9px;margin:0 0 20px;border:1px solid #e3e8f1;border-radius:15px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px)}
-#developerCenter .ops-sections a{padding:8px 12px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:750}#developerCenter .ops-sections a:hover{background:#eaf2ff}
+#developerCenter .ops-sections a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:750}#developerCenter .ops-sections a:hover{background:#eaf2ff}
 #developerCenter .ops-area{margin:16px 0}#developerCenter .detail{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e8edf4}#developerCenter .detail strong{text-align:right;overflow-wrap:anywhere}
 #developerCenter .good{color:#13835b!important}#developerCenter .warn{color:#a86a12!important}#developerCenter .bad{color:#c33b4c!important}
 #developerCenter .alert{margin:8px 0;padding:12px 14px;border:1px solid #f0d49a;border-radius:12px;background:#fff8e9;color:#805313}
