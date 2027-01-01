@@ -472,3 +472,16 @@ html[data-pack-console] .dashTiles button {
     flex: 0 0 110px !important;
   }
 }
+
+
+/* Keep call controls reachable when the viewport is short. */
+@media (max-height: 450px) {
+  html[data-pack-skin] body #callPanel:not(.callMini) .controls button {
+    min-height: 40px !important;
+    padding: 4px 7px !important;
+    font-size: 11px;
+  }
+  html[data-pack-skin] body #callPanel:not(.callMini) #hangup {
+    min-height: 40px !important;
+  }
+}
