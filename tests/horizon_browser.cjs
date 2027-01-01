@@ -122,7 +122,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#genesisEntertainmentClose').click();
   await page.locator('#auroraAppsBtn').click();
   await page.locator('#auroraLauncher[open]').waitFor();
-  assert.equal(await page.locator('#auroraLauncher').evaluate(e=>e.matches(':modal')),false);
+  assert.equal(await page.locator('#auroraLauncher').evaluate(e=>e.matches(':modal')),true,'Apps opens as a centered overlay, not a third-column dock');
   assert.equal(await page.locator('#app > .sameRoomRail').count(),0,'The old right-side tools rail is not injected');
   assert.equal(await page.locator('#app .harborInboxBrand').count(),0,'The old Harbor inbox brand is not injected');
   assert.equal(await page.locator('.packNostalgiaToggle').count(),0,'The old Mail mode switch is absent');
