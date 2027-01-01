@@ -51,7 +51,7 @@ async function configure(page, approved){
       }
     })};
   },{snapshot,accounts,payload,approved});
-  await page.goto('http://fixture.local/dev.html');
+  await page.goto('http://fixture.local/admin.html#developerCenter');
 }
 (async()=>{
   const browser=await chromium.launch({args:['--no-sandbox']});
