@@ -57,8 +57,14 @@ async function configure(page, approved){
   const browser=await chromium.launch({args:['--no-sandbox']});
   try{
     const member=await browser.newPage();
+    const memberErrors=[];
+    member.on('pageerror',error=>memberErrors.push(error.message));
+    member.on('console',message=>{if(message.type()==='error')memberErrors.push(message.text())});
     await configure(member,false);
-    await member.getByText('Developer owner access required. Ordinary members cannot view this page.').waitFor();
+    await member.waitForTimeout(1500);
+    const gateDiagnostic=await member.evaluate(()=>({text:document.querySelector('#gateText')?.textContent||null,hidden:document.querySelector('#gate')?.hidden??null,status:document.querySelector('#connectionStatus')?.textContent||null,scriptErrors:window.__packDevTestError||null}));
+    console.log('Account inspector member gate diagnostic '+JSON.stringify({...gateDiagnostic,errors:memberErrors}));
+    await member.getByText('Developer owner access required. Ordinary members cannot view this page.').waitFor({timeout:6000});
     assert(await member.getByRole('button',{name:'Inspect an account'}).isHidden());
     assert.deepEqual(await member.evaluate(()=>window.inspectorCalls),[]);
     await member.close();
