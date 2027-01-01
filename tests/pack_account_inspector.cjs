@@ -70,9 +70,15 @@ async function configure(page, approved){
     await member.close();
     for(const width of [320,1366]){
       const owner=await browser.newPage({viewport:{width,height:850}});
+      const ownerErrors=[];
+      owner.on('pageerror',error=>ownerErrors.push(error.message));
+      owner.on('console',message=>{if(message.type()==='error')ownerErrors.push(message.text())});
       await configure(owner,true);
+      await owner.waitForTimeout(700);
+      const ownerDiagnostic=await owner.evaluate(()=>({gateText:document.querySelector('#gateText')?.textContent||null,workspaceHidden:document.querySelector('#workspace')?.hidden??null,status:document.querySelector('#connectionStatus')?.textContent||null,inspectorButton:!!document.querySelector('#openAccountInspector')&&getComputedStyle(document.querySelector('#openAccountInspector')).display}));
+      console.log('Account inspector owner diagnostic '+JSON.stringify({...ownerDiagnostic,errors:ownerErrors}));
       const opener=owner.getByRole('button',{name:'Inspect an account'});
-      await opener.waitFor();
+      await opener.waitFor({timeout:6000});
       assert.deepEqual(await owner.evaluate(()=>window.inspectorCalls),[]);
       await opener.click();
       const panel=owner.getByRole('dialog',{name:'Account inspector'});
