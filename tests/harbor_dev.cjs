@@ -17,6 +17,13 @@ async rpc(name,args){window.devCalls.push([name,args]);
 const server=http.createServer((req,res)=>{
   const u=new URL(req.url,'http://localhost'),rel=u.pathname.replace(/^\/connecthub(?=\/)/,'');
   const file=path.resolve(root,'.'+rel);
+  if(rel==='/admin.html'&&fs.existsSync(file)){
+    let html=fs.readFileSync(file,'utf8').replace('<div id="adminContent" hidden>','<div id="adminContent">');
+    html=html.replace(/<script\\b([^>]*)src="([^"]+)"([^>]*)><\\/script>/gi,(tag,a,src,b)=>{
+      return /(?:config\\.js|pack-nova-engine\\.js|pack-spooky\\.js|pack-dev\\.js|pack-harbor-mode\\.js)/.test(src)?tag:'';
+    }).replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi,'');
+    res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);
+  }
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
   res.setHeader('Content-Type',({'.js':'application/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');
   fs.createReadStream(file).pipe(res);
@@ -48,16 +55,16 @@ const server=http.createServer((req,res)=>{
     const layout=await page.evaluate(()=>{
       const $=id=>document.getElementById(id), box=s=>document.querySelector(s).getBoundingClientRect();
       const within=x=>x.width>0&&x.left>=0&&x.right<=innerWidth+.1;
-      return {doc:document.documentElement.scrollWidth, blocks:[".ops-header",".hero",".ops-sections",".ops-health-heading","#alerts"].map(s=>[s,box(s).top,box(s).height]), summary:box('#overview').top, inspector:$('accountInspector').open,
+      return {doc:document.documentElement.scrollWidth, blocks:[".novaDevHeading","#novaEvolution",".ops-sections",".ops-health-heading","#alerts"].map(s=>[s,box(s).top,box(s).height]), summary:box('#overview').top, inspector:$('accountInspector').open,
         nav:Array.from(document.querySelectorAll('.ops-sections a'),a=>a.getBoundingClientRect()).every(x=>within(x)&&x.height>=44),
         order:box('#overview').bottom<box('#networkDiagnostics').top};
     });
     assert.equal(layout.doc,w,JSON.stringify(layout));assert.ok(layout.summary<h&&layout.order&&layout.nav,JSON.stringify(layout));assert.equal(layout.inspector,false);
   }
-  const light=await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
+  const unifiedPalette=await page.locator('body').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]);
   await page.evaluate(()=>{localStorage.setItem('pack-harbor-appearance-v1','{"mode":"dark"}');dispatchEvent(new StorageEvent('storage',{key:'pack-harbor-appearance-v1'}));});
   assert.equal(await page.locator('html').getAttribute('data-harbor-tone'),'dark');
-  assert.notEqual(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),light);
+  assert.deepEqual(await page.locator('body').evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]),unifiedPalette,'Legacy dark preference cannot override the single Pack theme.');
   await page.getByRole('link',{name:'Accounts',exact:true}).click();
   await page.locator('#openAccountInspector').click();await page.waitForSelector('#accountInspector[open]');
   const dialog=await page.locator('#accountInspector').boundingBox();assert.ok(dialog.x>=0&&dialog.x+dialog.width<=320);
