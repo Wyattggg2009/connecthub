@@ -27,6 +27,7 @@ const extract = (file, name) => {
 const code=[
 "var $=id=>document.getElementById(id),ng$=$,stable$=$;var call=null,peer=null,contacts=[],ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};var selectPeer=async()=>{};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
 ...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
+...['stableHistoryRecord'].map(n=>extract('pack-call-stability.js',n)),
 ...['stableAudioBitrate','stableNetworkTier'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
 ...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packSetCallTools','packReturnToCall','packCallWireView'].map(n=>extract('app.js',n)),
