@@ -767,3 +767,287 @@ html[data-harbor-site="app"][data-pack-skin] body #app #chat .chatTools button {
     transition: none !important;
   }
 }
+
+
+/* NOVA FIT-TO-VIEWPORT — prevent nested page scrolling on phones and tablets.
+   The app frame is fixed to the viewport. Inbox rows or message history are
+   the primary vertical scrollers; headers, composer, and navigation stay put. */
+html[data-harbor-site="app"][data-pack-skin],
+html[data-harbor-site="app"][data-pack-skin] body {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html[data-harbor-site="app"][data-pack-skin] body {
+  height: 100vh;
+  height: 100dvh;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app[hidden] {
+  display: none !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  box-sizing: border-box;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > aside,
+html[data-harbor-site="app"][data-pack-skin] body #app > main {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > aside {
+  height: 100% !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopContacts {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > aside #contacts {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > aside #ngActiveStrip {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main > #welcome:not([hidden]) {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main > #chat[hidden],
+html[data-harbor-site="app"][data-pack-skin] body #app > main > #welcome[hidden] {
+  display: none !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main > #chat:not([hidden]) {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > header,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #locBanner,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #genesisChatTools,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #packOppositeMiss,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageHistory,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #genesisJumpRow,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #typingLine,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #ngDraftNotice,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > .packComposeOptions,
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm {
+  flex: 0 0 auto !important;
+  min-width: 0;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messages {
+  flex: 1 1 0 !important;
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app .packMobileNav {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app .packAccountMenu {
+  flex: 0 0 auto !important;
+  min-height: 0;
+}
+
+/* Tablets: keep the inbox and chat side by side without making the whole
+   document or either parent panel scroll. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  html[data-harbor-site="app"][data-pack-skin] body #app:not([hidden]) {
+    --pack-rail: 58px;
+    --pack-contacts: clamp(228px, 29vw, 292px);
+    --nova-rail: 58px;
+    --nova-inbox: clamp(228px, 29vw, 292px);
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside {
+    display: grid !important;
+    grid-template-columns: 58px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopRail {
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopContacts {
+    padding: 12px 10px max(8px, env(safe-area-inset-bottom)) !important;
+    gap: 8px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > main {
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+}
+
+/* Phones: one screen at a time. Inbox is the home screen; opening a chat
+   replaces it, while the bottom navigation remains anchored outside both. */
+@media (max-width: 720px) {
+  html[data-harbor-site="app"][data-pack-skin] body #app:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto !important;
+    grid-auto-flow: row;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside,
+  html[data-harbor-site="app"][data-pack-skin] body #app > main {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside > .desktopRail {
+    display: none !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app:not(.chatOpen) > main {
+    display: none !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app.chatOpen > aside {
+    display: none !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app.chatOpen > main {
+    display: flex !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app.chatOpen > main > #chat:not([hidden]) {
+    display: flex !important;
+    min-height: 0 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopContacts {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    padding: max(10px, env(safe-area-inset-top)) 12px 8px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside #contacts {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > header {
+    min-height: 56px !important;
+    max-height: 64px;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messages {
+    min-height: 0 !important;
+    padding: 12px 10px max(12px, env(safe-area-inset-bottom)) !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    gap: 5px !important;
+    padding: 7px 8px max(8px, env(safe-area-inset-bottom)) !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm textarea {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    max-height: 112px !important;
+    font-size: 16px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm > button {
+    flex: 0 0 38px;
+    width: 38px;
+    min-width: 38px !important;
+    min-height: 40px !important;
+    padding: 4px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm > button[type="submit"] {
+    flex-basis: 42px;
+    width: 42px;
+    min-width: 42px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav {
+    display: grid !important;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 5px 5px max(5px, env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+    z-index: 20;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav button {
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 4px 1px !important;
+    white-space: normal;
+  }
+}
+@media (max-width: 390px) {
+  html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopContacts {
+    padding-inline: 9px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav {
+    gap: 1px !important;
+    padding-inline: 3px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav button {
+    font-size: 9px !important;
+    line-height: 1.05;
+  }
+}
