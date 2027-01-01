@@ -53,7 +53,8 @@ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2
 maximize:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
 minimize:'<path d="M4 12h16"/>',
 eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
-activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'
+activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+survey:'<path d="M6 3h12v18H6z"/><path d="M9 8h6m-6 4h6m-6 4h4"/>'
 };
 function svg(name){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.apps)+'</g></svg>'}
 function put(el,name){if(!el||!name)return;el.innerHTML=svg(name);el.setAttribute('aria-hidden','true')}
