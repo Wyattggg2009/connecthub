@@ -23,6 +23,11 @@ async function configure(page, approved){
   const legacyHtml=await fs.readFile(path.join(root,'dev.html'),'utf8');
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
+    if(url.hostname==='fixture.invalid'&&url.pathname==='/functions/v1/connecthub-admin'){
+      const request=route.request().postDataJSON()||{};
+      if(request.action==='list')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({accounts})});
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true})});
+    }
     if(url.hostname!=='fixture.local')return route.fulfill({status:404,body:''});
     if(url.pathname==='/admin.html')return route.fulfill({contentType:'text/html',body:html});
     if(url.pathname==='/dev.html')return route.fulfill({contentType:'text/html',body:legacyHtml});
@@ -40,7 +45,8 @@ async function configure(page, approved){
     window.CONNECTHUB={url:'http://fixture.invalid',key:'fixture'};
     window.supabase={createClient:()=>({
       auth:{
-        getSession:async()=>({data:{session:{user:{id:'fixture-owner'}}},error:null}),
+        getSession:async()=>({data:{session:{user:{id:'fixture-owner'},access_token:'fixture-token'}},error:null}),
+        getUser:async()=>({data:{user:{id:'fixture-owner'}},error:null}),
         onAuthStateChange:fn=>{window.signTerminalOut=()=>fn('SIGNED_OUT');}
       },
       rpc:async(name,args)=>{
