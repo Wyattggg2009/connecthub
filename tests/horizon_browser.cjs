@@ -134,7 +134,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#auroraApps .sameRoomToolRow').count(),5);
   assert.equal(await page.locator('#auroraApps .sameRoomCategories button').count(),5);
   await page.locator('#auroraShowHidden').check();
-  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),30);
+  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),31);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Administration'}).count(),0);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Developer Center'}).count(),0);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Private Space'}).count(),0);
