@@ -68,3 +68,23 @@
 #novaEvolution #novaSelfCheck:hover,#novaEvolution #novaCopyHealth:hover{background:#e8f1ff;border-color:#a9c8f3}
 #novaEvolution #novaSelfCheckStatus{margin:10px 0 0;font-size:12px}
 @media(max-width:620px){#novaEvolution #novaEvolutionAdvice .nova-issue-row{grid-template-columns:1fr;gap:3px}}
+
+
+/* Compact owner workspace controls on short landscape screens without shrinking
+   the 44px navigation targets or hiding the actual health indicators. */
+@media (max-height: 520px) and (max-width: 1100px) {
+  #developerCenter .novaDevHeading { gap: 8px; margin-bottom: 9px; }
+  #developerCenter .novaDevHeading h2 { font-size: 24px; }
+  #developerCenter .novaDevHeading p:not(.novaDevEyebrow) { display: none; }
+  #developerCenter .novaDevHeading .novaDevPill { margin-top: 0; padding: 5px 8px; font-size: 11px; }
+  #developerCenter .ops-sections { gap: 4px; padding: 5px; margin-bottom: 7px; }
+  #developerCenter .ops-sections a { min-height: 44px; padding: 5px 8px; font-size: 11px; }
+  #developerCenter #health { margin-top: 7px; }
+  #developerCenter .ops-health-heading { gap: 7px; margin-bottom: 8px; }
+  #developerCenter .ops-health-heading .eyebrow { display: none; }
+  #developerCenter .ops-health-heading h2 { margin: 0; font-size: 20px; }
+  #developerCenter .ops-health-heading #updated { margin: 2px 0; font-size: 11px; line-height: 1.2; }
+  #developerCenter .ops-actions { gap: 6px; }
+  #developerCenter .ops-actions button { min-height: 40px; padding: 6px 9px; }
+  #developerCenter .ops-actions label { font-size: 11px; }
+}
