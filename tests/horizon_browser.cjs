@@ -64,10 +64,11 @@ const server=http.createServer((req,res)=>{
     unread.set('unread',2);
     ngRenderSummary();
   });
-  assert.deepEqual(await page.locator('#genesisResumeList button strong').allTextContents(),['Unread Contact','Draft Contact']);
+  assert.equal(await page.locator('#genesisResume').isVisible(),false,'Resume cards do not occupy the Nova home workspace');
+  assert.deepEqual(await page.evaluate(()=>ngFilterContacts(contacts).map(contact=>contact.id)),['archive','pending','unread']);
   await page.getByRole('button',{name:'Drafts',exact:true}).first().click();
   assert.deepEqual(await page.evaluate(()=>ngFilterContacts(contacts).map(contact=>contact.id)),['archive','pending']);
-  await page.locator('#genesisResumeList button').filter({hasText:'Draft Contact'}).click();
+  await page.evaluate(()=>selectPeer(contacts.find(contact=>contact.id==='pending')));
   assert.equal(await page.locator('html').getAttribute('data-preview-contact'),'pending');
   await page.evaluate(()=>{contacts=[];ngPrefs=ngDefaults();unread.clear();ngRecent.clear();ngRenderSummary();ngSetFilter('all')});
   assert.equal(await page.locator('#app').evaluate(e=>e.classList.contains('auroraHome')),false);
