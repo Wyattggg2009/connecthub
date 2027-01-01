@@ -19,11 +19,13 @@ const payload = {
   jobs:[{kind:'message',state:'done',attempts:1,created_at:snapshot.at}]
 };
 async function configure(page, approved){
-  const html=await fs.readFile(path.join(root,'dev.html'),'utf8');
+  const html=await fs.readFile(path.join(root,'admin.html'),'utf8');
+  const legacyHtml=await fs.readFile(path.join(root,'dev.html'),'utf8');
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url());
     if(url.hostname!=='fixture.local')return route.fulfill({status:404,body:''});
-    if(url.pathname==='/dev.html')return route.fulfill({contentType:'text/html',body:html});
+    if(url.pathname==='/admin.html')return route.fulfill({contentType:'text/html',body:html});
+    if(url.pathname==='/dev.html')return route.fulfill({contentType:'text/html',body:legacyHtml});
     if(url.pathname==='/config.js')return route.fulfill({contentType:'text/javascript',body:''});
     const filename=path.basename(url.pathname);
     const types={'.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml'};
