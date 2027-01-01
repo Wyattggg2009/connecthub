@@ -160,7 +160,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-tone'),'light');
   assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),'porcelain');
-  assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'compact');
+  assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'classic');
+  assert.equal(await page.locator('#genesisMessageStyle').isVisible(),false,'Legacy message-style control stays hidden in the single-theme experience');
   assert.equal(await page.locator('.packMobileNav button').nth(2).getAttribute('data-genesis-destination'),'notifications');
   await page.setViewportSize({width:390,height:844});
   await page.locator('.packMobileNav button[data-genesis-destination=profile]').click();
