@@ -714,14 +714,19 @@ function packDirectCallPresentation(video){
   local.dataset.packLocalPresentationBound='true';
  }
  panel.dataset.packCallMode=video?'video':'voice';delete panel.dataset.packRemoteVideo;
- const stage=panel.querySelector('.stage');
- if(stage){
-  if(!video&&window.innerHeight<=560){
-   stage.style.flex='0 0 110px';
-   stage.style.height='110px';
-   stage.style.minHeight='100px';
-   stage.style.maxHeight='112px';
+ const stage=panel.querySelector('.stage'),windowEl=panel.querySelector('.callWindow');
+ if(stage&&windowEl){
+  if(window.innerHeight<=450){
+   const stageSize=video?130:110;
+   windowEl.style.padding='2px 8px';
+   windowEl.style.gap='2px';
+   stage.style.flex='0 0 '+stageSize+'px';
+   stage.style.height=stageSize+'px';
+   stage.style.minHeight=(video?120:100)+'px';
+   stage.style.maxHeight=stageSize+'px';
   }else{
+   windowEl.style.removeProperty('padding');
+   windowEl.style.removeProperty('gap');
    stage.style.removeProperty('flex');
    stage.style.removeProperty('height');
    stage.style.removeProperty('min-height');
