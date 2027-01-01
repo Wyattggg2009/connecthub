@@ -412,3 +412,49 @@ html[data-harbor-site][data-pack-skin] body #app #contacts .genesisContact .avat
   color: var(--pack-color-text) !important;
   border-color: var(--pack-color-border) !important;
 }
+
+
+/* Sign-in and first-run profile screens use the same single Pack palette.
+   These selectors outrank the retired Harbor tone rules above them. */
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#auth,#profileSetup) {
+  background: var(--pack-color-canvas) !important;
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm).panel {
+  background: var(--pack-color-surface) !important;
+  color: var(--pack-color-text) !important;
+  border: 1px solid var(--pack-color-border) !important;
+  box-shadow: var(--pack-color-shadow) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) :is(h1,h2,h3,label,strong,b) {
+  color: var(--pack-color-text) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) :is(p,small,.ngLoginFooter) {
+  color: var(--pack-color-muted) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) :is([role=alert],[aria-invalid=true]) {
+  color: var(--pack-color-danger) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) :is(input:not([type=checkbox]):not([type=radio]),select,button:not(.primary)) {
+  background: var(--pack-color-surface-raised) !important;
+  color: var(--pack-color-text) !important;
+  border-color: var(--pack-color-border) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) a {
+  color: var(--pack-color-primary-hover) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-harbor-tone])) body :is(#loginForm,#profileForm) .primary,
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) button.primary {
+  background: var(--pack-color-primary) !important;
+  color: var(--pack-color-on-primary) !important;
+  border-color: var(--pack-color-primary) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) button.primary:hover {
+  background: var(--pack-color-primary-hover) !important;
+  color: var(--pack-color-on-primary) !important;
+  border-color: var(--pack-color-primary-hover) !important;
+}
+html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) :is(input,select,a,button):focus-visible {
+  outline: 3px solid var(--pack-color-focus) !important;
+  outline-offset: 3px;
+}
