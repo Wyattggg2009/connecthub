@@ -88,3 +88,22 @@
   #developerCenter .ops-actions button { min-height: 40px; padding: 6px 9px; }
   #developerCenter .ops-actions label { font-size: 11px; }
 }
+
+
+/* Short landscape screens: keep owner health status and section navigation in view. */
+@media (min-width:761px) and (max-height:480px){
+ #developerCenter .novaDevHeading{align-items:center;gap:10px;margin-bottom:12px}
+ #developerCenter .novaDevHeading h2{font-size:24px}
+ #developerCenter .novaDevHeading p{font-size:12px;line-height:1.25;margin:3px 0}
+ #developerCenter .novaDevHeading p:not(.novaDevEyebrow){display:none}
+ #developerCenter .novaDevPill{flex:0 0 auto;padding:6px 9px;font-size:11px}
+ #developerCenter .ops-sections{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+ #developerCenter .ops-sections a{flex:0 0 auto;min-height:40px;padding:6px 9px;font-size:12px}
+ #developerCenter .ops-health-heading{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:10px}
+ #developerCenter .ops-health-heading h2{font-size:21px}
+ #developerCenter .ops-health-heading .eyebrow{font-size:10px;margin:0 0 2px}
+ #developerCenter .ops-health-heading #updated{font-size:10px;margin:2px 0}
+ #developerCenter .ops-actions{flex-wrap:nowrap;gap:6px}
+ #developerCenter .ops-actions label{white-space:nowrap;font-size:11px}
+ #developerCenter .ops-actions button{min-height:36px;padding:7px 9px;font-size:12px}
+}
