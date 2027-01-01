@@ -459,3 +459,21 @@ html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-th
   outline: 3px solid var(--pack-color-focus) !important;
   outline-offset: 3px;
 }
+
+
+/* Last-mile auth CTA guard: the legacy page-level Aurora button rules do not
+   get to reintroduce a low-contrast hover color on the single-theme screen. */
+html[data-pack-skin] body #auth #loginForm button.primary,
+html[data-pack-skin] body #profileSetup #profileForm button.primary {
+  background: #0866ff !important;
+  color: #ffffff !important;
+  border-color: #0866ff !important;
+}
+html[data-pack-skin] body #auth #loginForm button.primary:hover,
+html[data-pack-skin] body #profileSetup #profileForm button.primary:hover {
+  background: #0758db !important;
+  color: #ffffff !important;
+  border-color: #0758db !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
