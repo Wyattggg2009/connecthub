@@ -16,8 +16,30 @@ function harness({devices=[],muted=false,permissionError=null,replaceError=null}
  const stableStatus=(x,m)=>messages.push(m);
  const stable$=()=>({disabled:false});
  const pcReplace=async(kind,id,options)=>{replacements++;assert.equal(kind,'video');assert.equal(options.recovery,true);if(permissionError)throw Object.assign(new Error('blocked'),{name:permissionError});if(replaceError)throw new Error('switch failed');};
- const run=new Function('navigator','call','stableLive','stableStatus','stable$','pcReplace',fn+';return stableRecoverDevice;');
- return {c,track,messages,get enumerations(){return enumerations},get replacements(){return replacements},recover:run(navigator,c,stableLive,stableStatus,stable$,pcReplace)};
+ const stableStage=(target,stage,message)=>messages.push(message);
+ const stableConnected=()=>false;
+ const run=new Function('navigator','call','stableLive','stableStatus','stable
+}
+(async()=>{
+ const ok=harness({devices:[{kind:'videoinput',deviceId:'new-camera'}]});
+ assert.equal(await ok.recover(ok.c,'video',ok.track),true);
+ assert.equal(ok.replacements,1);
+ assert.match(ok.messages.at(-1),/restored by Nova/);
+ const muted=harness({devices:[{kind:'videoinput',deviceId:'new-camera'}],muted:true});
+ assert.equal(await muted.recover(muted.c,'video',muted.track),false);
+ assert.equal(muted.replacements,0);
+ const missing=harness();
+ assert.equal(await missing.recover(missing.c,'video',missing.track),false);
+ assert.equal(await missing.recover(missing.c,'video',missing.track),false);
+ assert.equal(await missing.recover(missing.c,'video',missing.track),false);
+ assert.equal(missing.enumerations,2,'automatic recovery is bounded to two attempts');
+ const denied=harness({devices:[{kind:'videoinput',deviceId:'new-camera'}],permissionError:'NotAllowedError'});
+ assert.equal(await denied.recover(denied.c,'video',denied.track),false);
+ assert.match(denied.messages.at(-1),/browser permission is blocked/);
+ console.log('Nova device recovery tests passed: success, muted guard, bounded retries, permission denial');
+})().catch(error=>{console.error(error);process.exitCode=1;});
+,'pcReplace','stableStage','stableConnected',fn+';return stableRecoverDevice;');
+ return {c,track,messages,get enumerations(){return enumerations},get replacements(){return replacements},recover:run(navigator,c,stableLive,stableStatus,stable$,pcReplace,stableStage,stableConnected)};
 }
 (async()=>{
  const ok=harness({devices:[{kind:'videoinput',deviceId:'new-camera'}]});
