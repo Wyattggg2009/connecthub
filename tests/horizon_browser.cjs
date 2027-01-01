@@ -73,6 +73,8 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{contacts=[];ngPrefs=ngDefaults();unread.clear();ngRecent.clear();ngRenderSummary();ngSetFilter('all')});
   assert.equal(await page.locator('#app').evaluate(e=>e.classList.contains('auroraHome')),false);
   await page.locator('#auroraAppsBtn').click();
+  await page.locator('#auroraLauncher[open]').waitFor();
+  assert.equal(await page.locator('#auroraLauncher').evaluate(e=>e.matches(':modal')),true,'Apps launcher opens as a modal overlay');
   await page.locator('#sameRoomSettingsTab').click();
   await page.locator('#genesisIntroOpen').click();
   await page.locator('#genesisGuide[open]').waitFor();
