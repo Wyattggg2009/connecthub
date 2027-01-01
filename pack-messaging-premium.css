@@ -1133,3 +1133,76 @@ html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm .gen
     transition: none !important;
   }
 }
+
+
+/* Extra polish for narrow tablet panes: make the left rail legible and the
+   contact names wider, while keeping the composer on one clean row. */
+html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopRail #auroraRail > button:not([aria-current="page"]):not(.active):not([aria-pressed="true"]) {
+  color: #b9c9df !important;
+  text-shadow: 0 1px 1px rgba(0,0,0,.18);
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopRail #auroraRail > button:not([aria-current="page"]):not(.active):not([aria-pressed="true"]) .packVectorIcon,
+html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopRail #auroraRail > button:not([aria-current="page"]):not(.active):not([aria-pressed="true"]) .horizonNavIcon {
+  color: #c2d1e5 !important;
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contact {
+    grid-template-columns: 42px minmax(0,1fr) auto !important;
+    min-height: 66px !important;
+    gap: 8px !important;
+    padding: 7px 7px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contact .avatar {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px;
+    flex-basis: 42px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #contacts .genesisContactLabel {
+    font-size: 12px;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contactText > small {
+    font-size: 10px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #contacts .genesisContactMeta .ngContactTime {
+    display: none !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm > #genesisComposerMore {
+    display: inline-flex !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    min-height: 42px !important;
+    order: 1 !important;
+    background: #edf4ff !important;
+    color: #1f6ce7 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm > textarea {
+    flex: 1 1 150px !important;
+    min-width: 145px !important;
+    order: 2 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm > button[type="submit"] {
+    flex: 0 0 56px !important;
+    width: 56px !important;
+    min-width: 56px !important;
+    order: 3 !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm > button[type="button"]:not(#genesisComposerMore):not([hidden]) {
+    display: none !important;
+  }
+  html[data-harbor-site="app"][data-pack-skin] body #app #chat > #messageForm.genesis-tools-open > button[type="button"]:not(#genesisComposerMore):not([hidden]) {
+    display: inline-flex !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    order: 4 !important;
+  }
+}
