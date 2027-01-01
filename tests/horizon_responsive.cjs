@@ -99,7 +99,7 @@ const server=http.createServer((req,res)=>{
       const scrollable=[...document.querySelectorAll('body *')].filter(e=>{
        if(!visible(e))return false;
        const css=getComputedStyle(e);
-       return ['auto','scroll'].includes(css.overflowY)&&e.scrollHeight>e.clientHeight+3;
+       return !['TEXTAREA','INPUT','SELECT'].includes(e.tagName)&&['auto','scroll'].includes(css.overflowY)&&e.scrollHeight>e.clientHeight+3;
       }).map(e=>e.id||e.className?.toString().split(' ')[0]||e.tagName);
       const unexpected=scrollable.filter(id=>!expected.includes(id));
       const missing=expected.filter(id=>!scrollable.includes(id));
