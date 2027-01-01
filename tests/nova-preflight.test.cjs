@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const js = fs.readFileSync('pack-call-stability.js', 'utf8');
+const html = fs.readFileSync('index.html', 'utf8');
+const css = fs.readFileSync('pack-nova-polish.css', 'utf8');
+
+assert.match(js, /async function stableNovaPreflight\(\)/);
+assert.match(js, /window\.isSecureContext===true/);
+assert.match(js, /navigator\.onLine!==false/);
+assert.match(js, /media\.enumerateDevices\(\)/);
+assert.match(js, /navigator\.permissions\.query\(\{name\}\)/);
+assert.match(js, /preflightButton\.onclick=\(\)=>stableNovaPreflight\(\)/);
+const preflight = js.slice(js.indexOf('async function stableNovaPreflight()'), js.indexOf('function stableWire()'));
+assert.doesNotMatch(preflight, /getUserMedia\(/, 'Preflight must not turn on camera or microphone');
+assert.match(preflight, /This is an estimate, not a call test/);
+assert.match(html, /id="callNovaPreflightRun"/);
+assert.match(html, /id="callNovaPreflightResults"/);
+assert.match(html, /aria-live="polite"/);
+assert.match(css, /\.nova-preflight\{/);
+console.log('Nova preflight checks passed');
