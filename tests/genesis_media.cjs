@@ -25,7 +25,7 @@ const extract = (file, name) => {
   return lines.slice(start, end + 1).join('\n');
 };
 const code=[
-"const $=id=>document.getElementById(id),ng$=$,stable$=$;let call=null,ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
+"const $=id=>document.getElementById(id),ng$=$,stable$=$;let call=null,peer=null,contacts=[],ngPreflight=null,ngAudioContext=null,ngMeterFrame=0,ngPreflightGeneration=0,ngPrefs={lowData:false};const selectPeer=async()=>{},report=()=>{};const stableDevicePrefs=()=>({});const notice=()=>{};const report=error=>{window.screenError=error.message};const stableQuality=async()=>{};",
 ...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
 ...['stableAudioBitrate','stableNetworkTier'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
