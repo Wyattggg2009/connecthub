@@ -41,7 +41,7 @@ function contrast(a,b){const hi=Math.max(luma(a),luma(b)),lo=Math.min(luma(a),lu
     for(const [selector,a,b] of results.ink)assert.ok(contrast(a,b)>=4.5,JSON.stringify({width,tone,explicit,selector,a,b}));
     const submit=page.locator('#loginForm .primary');await submit.hover();
     const [fg,bg]=await submit.evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundColor];});
-    assert.ok(contrast(fg,bg)>=4.5);
+    assert.ok(contrast(fg,bg)>=4.5,JSON.stringify({width,tone,explicit,hoverForeground:fg,hoverBackground:bg}));
    }
   }
  }
