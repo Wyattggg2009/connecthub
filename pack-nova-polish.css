@@ -382,9 +382,10 @@ html[data-harbor-site] #callNovaSettingsStatus{margin:9px 0;color:#176b58;font-s
   display:flex;
   align-items:center;
   gap:8px;
-  min-height:54px;
-  height:54px;
-  max-height:60px;
+  box-sizing:border-box!important;
+  min-height:54px!important;
+  height:54px!important;
+  max-height:54px!important;
   overflow:hidden;
   padding:6px 8px;
   border-radius:14px;
