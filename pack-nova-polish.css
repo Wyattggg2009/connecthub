@@ -1954,3 +1954,52 @@ html[data-harbor-site="app"] body #callPanel.callMini .callWindow{
   #callPanel[data-pack-call-mode="video"] .controls button{min-width:44px;padding-inline:4px!important}
   #callPanel[data-pack-call-mode="voice"] #activeControls{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+
+/* Meet-style screen presentation: shared display fills the stage; participant video floats above it. */
+#callPanel[data-pack-call-mode="video"] #packVoiceConnectionDetails{
+  grid-column:1/-1;
+  grid-row:5;
+}
+#callPanel[data-pack-call-mode="video"] #packCallTools{
+  grid-column:1/-1;
+  grid-row:6;
+}
+#callPanel[data-pack-call-mode="video"].callSharing #screenShareStatus{
+  position:absolute!important;
+  left:26px!important;
+  bottom:82px!important;
+  z-index:8;
+  max-width:min(520px,calc(100% - 52px));
+  padding:9px 12px;
+  border:1px solid #465775;
+  border-radius:12px;
+  background:#142238eF;
+  color:#e7eef8!important;
+  font-size:11px;
+  box-shadow:0 8px 25px #0005;
+  pointer-events:none;
+}
+#callPanel[data-pack-call-mode="video"].callSharing #screenPreview{
+  z-index:1;
+}
+#callPanel[data-pack-call-mode="video"].callSharing #remoteVideo{
+  z-index:4!important;
+  border:2px solid #f7f9fc;
+  border-radius:14px;
+  box-shadow:0 12px 30px #0008;
+}
+#callPanel[data-pack-call-mode="voice"] #callAudioQuick{
+  border-color:#d8e5f7!important;
+  background:#eaf2ff!important;
+  color:#1758b5!important;
+}
+@media(max-width:720px){
+  #callPanel[data-pack-call-mode="video"] #packVoiceConnectionDetails{grid-row:5}
+  #callPanel[data-pack-call-mode="video"] #packCallTools{grid-row:6}
+  #callPanel[data-pack-call-mode="video"].callSharing #screenShareStatus{
+    left:12px!important;
+    bottom:76px!important;
+    max-width:calc(100% - 24px);
+  }
+}
