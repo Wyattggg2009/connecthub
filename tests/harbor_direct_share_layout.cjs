@@ -14,12 +14,12 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
  const page=await browser.newPage({serviceWorkers:'block'});await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
   await page.setViewportSize({width,height});await page.goto(origin);
-  await page.evaluate(()=>{packDirectCallPresentation(false);$('callPanel').hidden=false;$('callName').textContent='Sample fixture';$('callType').textContent='VOICE CALL';$('callStatus').textContent='Ringing…';$('callQuality').textContent='Connecting';$('callRecovery').textContent='Recovering diagnostic fixture';$('activeControls').hidden=false;$('incomingControls').hidden=true;$('camera').hidden=true;const img=document.createElement('img');img.alt='Fixture face';img.src='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="500" height="300"%3E%3Crect width="500" height="300" fill="salmon"/%3E%3C/svg%3E';$('callAvatar').append(img);});
+  await page.evaluate(()=>{$('callPanel').dataset.packCallMode='voice';$('callPanel').dataset.callDirection='incoming';packDirectCallPresentation(false);$('callPanel').hidden=false;$('callName').textContent='Sample fixture';$('callType').textContent='VOICE CALL';$('callStatus').textContent='Ringing…';$('callQuality').textContent='Connecting';$('callRecovery').textContent='Recovering diagnostic fixture';$('activeControls').hidden=false;$('incomingControls').hidden=true;$('camera').hidden=true;const img=document.createElement('img');img.alt='Fixture face';img.src='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="500" height="300"%3E%3Crect width="500" height="300" fill="salmon"/%3E%3C/svg%3E';$('callAvatar').append(img);});
   assert.equal(await page.locator('#callStatus').innerText(),'Ringing…');
-  assert.equal(await page.locator('#callQuality').isVisible(),false);assert.equal(await page.locator('#callRecovery').isVisible(),false);
+  assert.equal(await page.locator('#callQuality').isVisible(),true,'Phone call keeps the elapsed timer and call-quality status visible');assert.equal(await page.locator('#callRecovery').isVisible(),false,'Detailed recovery notes stay tucked into connection details');
   const stage=page.locator('.stage'),avatar=page.locator('#callAvatar');
   const [s,a,i,end,details]=await Promise.all([stage.boundingBox(),avatar.boundingBox(),avatar.locator('img').boundingBox(),page.locator('#hangup').boundingBox(),page.locator('summary').boundingBox()]);
-  assert.ok(s.height<=128&&a.height===a.width&&a.height<=88&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i}));
+  assert.ok(s.height>=180&&a.height===a.width&&a.height>=120&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i}));
   assert.equal(await avatar.evaluate(e=>getComputedStyle(e).borderRadius),'50%');
   assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width);
   assert.ok(details.y+details.height<=height&&details.height>=44);
@@ -28,9 +28,9 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   await page.evaluate(()=>{$('callStatus').textContent='Connected';$('callAvatar').querySelector('img').remove();$('callAvatar').textContent='SF';});
   assert.equal(await avatar.innerText(),'SF');
   // ontrack can reveal the video element and hide the avatar before the decoder plays a frame.
-  await page.evaluate(()=>{packDirectCallPresentation(true);$('callType').textContent='VIDEO CALL';$('callStatus').textContent='Connecting…';$('camera').hidden=false;$('screenShare').hidden=false;$('callFullscreen').hidden=false;$('remoteVideo').hidden=false;$('callAvatar').hidden=true;});
+  await page.evaluate(()=>{$('callPanel').dataset.packCallMode='video';$('callPanel').dataset.callDirection='active';packDirectCallPresentation(true);$('callType').textContent='VIDEO CALL';$('callStatus').textContent='Connecting…';$('camera').hidden=false;$('screenShare').hidden=false;$('callFullscreen').hidden=false;$('remoteVideo').hidden=false;$('callAvatar').hidden=true;});
   assert.equal(await page.locator('#packVoiceConnectionDetails').isVisible(),true);
-  assert.equal(await page.locator('#callQuality').isVisible(),false);
+  assert.equal(await page.locator('#callQuality').isVisible(),true,'Meet-style video call keeps the timer and quality visible beside the title');
   assert.equal(await page.locator('#camera').isVisible(),true);
   assert.equal(await page.locator('#remoteVideo').evaluate(e=>getComputedStyle(e).opacity),'0');
   assert.equal(await avatar.isVisible(),true);
