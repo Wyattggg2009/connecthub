@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   const [s,a,i,end,details]=await Promise.all([stage.boundingBox(),avatar.boundingBox(),avatar.locator('img').boundingBox(),page.locator('#hangup').boundingBox(),page.locator('summary').boundingBox()]);
   assert.ok(s.height>=180&&a.height===a.width&&a.height>=120&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i}));
   assert.equal(await avatar.evaluate(e=>getComputedStyle(e).borderRadius),'50%');
-  assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width);
+  assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width,JSON.stringify({end,details,s,a,height}));
   assert.ok(details.y+details.height<=height&&details.height>=44);
   await page.locator('summary').click();assert.equal(await page.locator('#callQuality').isVisible(),true);
   assert.equal(await page.locator('#callRecovery').getAttribute('aria-live'),'off');
