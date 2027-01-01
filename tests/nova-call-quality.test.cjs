@@ -27,13 +27,16 @@ function harness({mode='auto',lastMode='high'}={}){
  const c={video:true,share:null,recovery:{qualityBusy:false,mode,lastMode,weak:0,good:0,audioBitrate:64000,audioWeak:0,audioGood:0}};
  const r=c.recovery;let tier='survival',applied=[],audio=[];
  const stats={forEach(fn){fn({type:'candidate-pair',nominated:true,state:'succeeded',currentRoundTripTime:.7,availableOutgoingBitrate:100000});},get(){return null}};
- const pc={getStats:async()=>stats};
+ const pc={getStats:async()=>stats};c.pc=pc;
+ const stableNovaPrefs=()=>({networkProfile:'auto',dataSaver:false,optimization:'balanced'});
+ const stableNovaProfilePolicy=(_profile,current)=>({audioBitrate:current==='survival'?24000:64000,cap:null,label:'Automatic'});
+ const stableDashboardRender=()=>{},stableHistoryRecord=()=>{};
  const stableConnected=()=>true,stableLive=()=>true,stableNetworkTier=()=>tier,stableAudioBitrate=t=>t==='survival'?24000:t==='low'?32000:t==='normal'?48000:64000;
  const stableAudioPriority=async(_c,b)=>{audio.push(b);r.audioBitrate=b};
  const stableApplyQuality=async(_c,m)=>{applied.push(m);r.lastMode=m};
  const stableStatus=()=>{};
- const run=new Function('stableConnected','call','stableLive','stableNetworkTier','stableAudioBitrate','stableAudioPriority','stableApplyQuality','stableStatus','PACK_VIDEO_ORDER','stableQuality',qualityFn+';return stableQuality;');
- const fn=run(stableConnected,c,stableLive,stableNetworkTier,stableAudioBitrate,stableAudioPriority,stableApplyQuality,stableStatus,['survival','low','normal','high','full','ultra']);
+ const run=new Function('stableConnected','call','stableLive','stableNetworkTier','stableAudioBitrate','stableAudioPriority','stableApplyQuality','stableStatus','PACK_VIDEO_ORDER','stableNovaPrefs','stableNovaProfilePolicy','stableDashboardRender','stableHistoryRecord','stableQuality',qualityFn+';return stableQuality;');
+ const fn=run(stableConnected,c,stableLive,stableNetworkTier,stableAudioBitrate,stableAudioPriority,stableApplyQuality,stableStatus,['survival','low','normal','high','full','ultra'],stableNovaPrefs,stableNovaProfilePolicy,stableDashboardRender,stableHistoryRecord);
  return {c,r,applied,audio,setTier:t=>tier=t,run:()=>fn(c)};
 }
 (async()=>{
