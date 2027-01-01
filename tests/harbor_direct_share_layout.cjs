@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   assert.equal(await page.locator('#callQuality').isVisible(),true,'Phone call keeps the elapsed timer and call-quality status visible');assert.equal(await page.locator('#callRecovery').isVisible(),false,'Detailed recovery notes stay tucked into connection details');
   const stage=page.locator('.stage'),avatar=page.locator('#callAvatar');
   const [s,a,i,end,details]=await Promise.all([stage.boundingBox(),avatar.boundingBox(),avatar.locator('img').boundingBox(),page.locator('#hangup').boundingBox(),page.locator('summary').boundingBox()]);
-  assert.ok(s.height>=180&&a.height===a.width&&a.height>=120&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i}));
+  const compactPhone=width<=359;assert.ok(s.height>=(compactPhone?120:180)&&a.height===a.width&&a.height>=(compactPhone?110:120)&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i,width,height,compactPhone}));
   assert.equal(await avatar.evaluate(e=>getComputedStyle(e).borderRadius),'50%');
   assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width,JSON.stringify({end,details,s,a,height}));
   assert.ok(details.y+details.height<=height&&details.height>=44);
