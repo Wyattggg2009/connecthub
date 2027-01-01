@@ -9,7 +9,7 @@ assert.equal(run([event('Device offline'),event('Device offline')],now).kind,'ne
 assert.equal(run([event('Connection interrupted'),event('Connection interrupted'),event('Connection interrupted')],now).kind,'network');
 assert.equal(run([event('Recovery attempt'),event('Recovery attempt'),event('Recovery attempt'),event('Recovery attempt'),event('Recovery attempt')],now).kind,'network');
 assert.equal(run([event('Recovery attempt'),event('Recovery attempt')],now).kind,'watch');
-assert.equal(run([event('Camera disconnected'),event('Microphone disconnected')],now).kind,'device','device issues take priority over network noise');
+assert.equal(run([event('Device event','Camera disconnected'),event('Device event','Microphone disconnected')],now).kind,'device','device issues take priority over network noise');
 assert.equal(run([event('Device offline','',8*86400000),event('Connection interrupted','',8*86400000)],now).kind,'healthy','events older than seven days are ignored');
 assert.equal(run([event('Device offline','',-1000),event('Device offline','',-2000)],now).kind,'healthy','future-dated records are ignored');
 assert.equal(run([{time:NaN,event:'Device offline'},{time:now,event:'not a known event'}],now).kind,'healthy');
