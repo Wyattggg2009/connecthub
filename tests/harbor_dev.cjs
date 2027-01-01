@@ -56,7 +56,14 @@ const server=http.createServer((req,res)=>{
       const $=id=>document.getElementById(id), box=s=>document.querySelector(s).getBoundingClientRect();
       const within=x=>x.width>0&&x.left>=0&&x.right<=innerWidth+.1;
       return {doc:document.documentElement.scrollWidth, blocks:[".novaDevHeading","#novaEvolution",".ops-sections",".ops-health-heading","#alerts"].map(s=>[s,box(s).top,box(s).height]), summary:box('#overview').top, inspector:$('accountInspector').open,
-        nav:Array.from(document.querySelectorAll('.ops-sections a'),a=>a.getBoundingClientRect()).every(x=>within(x)&&x.height>=44),
+        nav:(()=>{
+          const nav=document.querySelector('.ops-sections'),links=Array.from(nav.querySelectorAll('a')),rect=nav.getBoundingClientRect(),style=getComputedStyle(nav);
+          const targets=links.length>=6&&links.every(a=>a.getBoundingClientRect().height>=44);
+          const inside=el=>{const r=el.getBoundingClientRect();return r.left>=rect.left-.1&&r.right<=rect.right+.1;};
+          const fits=links.every(inside),old=nav.scrollLeft;nav.scrollLeft=0;const first=inside(links[0]);nav.scrollLeft=nav.scrollWidth;const last=inside(links[links.length-1]);nav.scrollLeft=old;
+          const scrollable=nav.scrollWidth>nav.clientWidth+1&&['auto','scroll'].includes(style.overflowX)&&first&&last;
+          return rect.width>0&&rect.left>=0&&rect.right<=innerWidth+.1&&targets&&(fits||scrollable);
+        })(),
         order:box('#overview').bottom<box('#networkDiagnostics').top};
     });
     assert.equal(layout.doc,w,JSON.stringify(layout));assert.ok(layout.summary<h&&layout.order&&layout.nav,JSON.stringify(layout));assert.equal(layout.inspector,false);
