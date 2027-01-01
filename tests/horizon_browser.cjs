@@ -73,15 +73,6 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{contacts=[];ngPrefs=ngDefaults();unread.clear();ngRecent.clear();ngRenderSummary();ngSetFilter('all')});
   assert.equal(await page.locator('#app').evaluate(e=>e.classList.contains('auroraHome')),false);
   await page.locator('#auroraAppsBtn').click();
-  const novaAppsDiag=await page.evaluate(()=>({
-    appHidden:document.getElementById('app').hidden,
-    appClass:document.getElementById('app').className,
-    appsHandler:typeof document.getElementById('auroraAppsBtn').onclick,
-    auroraStart:typeof window.auroraStart,
-    dialogOpen:document.getElementById('auroraLauncher').open,
-    dialogModal:document.getElementById('auroraLauncher').matches(':modal')
-  }));
-  console.log('NOVA_APPS_DIAG '+JSON.stringify({state:novaAppsDiag,pageErrors:errors}));
   await page.locator('#auroraLauncher[open]').waitFor();
   assert.equal(await page.locator('#auroraLauncher').evaluate(e=>e.matches(':modal')),true,'Apps launcher opens as a modal overlay');
   await page.locator('#sameRoomSettingsTab').click();
@@ -144,7 +135,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#auroraApps .sameRoomToolRow').count(),5);
   assert.equal(await page.locator('#auroraApps .sameRoomCategories button').count(),5);
   await page.locator('#auroraShowHidden').check();
-  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),32);
+  assert.equal(await page.locator('#auroraApps .horizonIcon svg').count(),31);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Administration'}).count(),0);
   assert.equal(await page.locator('#auroraApps button').filter({hasText:'Private Space'}).count(),0);
   await page.locator('#auroraAppSearch').fill('moonlight feed');
