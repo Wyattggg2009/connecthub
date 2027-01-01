@@ -453,6 +453,7 @@ html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-th
   background: var(--pack-color-primary-hover) !important;
   color: var(--pack-color-on-primary) !important;
   border-color: var(--pack-color-primary-hover) !important;
+  filter: none !important;
 }
 html[data-harbor-site=app][data-pack-skin][data-harbor-tone]:is([data-genesis-theme=genesis],:not([data-genesis-theme])) body :is(#loginForm,#profileForm) :is(input,select,a,button):focus-visible {
   outline: 3px solid var(--pack-color-focus) !important;
