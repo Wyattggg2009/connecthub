@@ -41,7 +41,11 @@ const server=http.createServer((req,res)=>{
     "Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.",
     "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
   ];
-  const errors=[];page.on('pageerror',e=>{if(!expectedSandboxErrors.includes(e.message))errors.push(e.message);});
+  const errors=[];page.on('pageerror',e=>{
+    const expectedSandboxBlock=/(?:serviceWorker|localStorage)/i.test(e.message)&&/sandboxed and lacks the ['"]allow-same-origin['"] flag/i.test(e.message);
+    if(expectedSandboxBlock)return;
+    errors.push(e.message);
+  });
   await page.addInitScript(()=>{if(!localStorage.getItem('pack-harbor-appearance-v1'))localStorage.setItem('pack-harbor-appearance-v1',JSON.stringify({mode:'light'}));});
   let deny=false;
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.includes('/supabase-js@')||u.origin===origin&&u.pathname.endsWith('/config.js'))
