@@ -142,8 +142,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#sameRoomSettingsLinks').getByRole('button',{name:/^Appearance System$/}).click();
   await page.locator('#horizonPerformance').selectOption('lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
-  await page.locator('#auroraTone').selectOption('light');
-  assert.equal(await page.locator('html').getAttribute('data-pack-tone'),'light');
+  assert.equal(await page.locator('#auroraTone').isVisible(),false,'Legacy appearance controls should stay hidden in the single-theme experience');
   assert.equal(await page.locator('#genesisTheme option').count(),10);
   await page.locator('#genesisExperience').selectOption('community');
   await page.locator('#genesisApplyPreset').click();
