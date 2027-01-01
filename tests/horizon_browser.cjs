@@ -165,7 +165,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','calls','notifications','apps','profile','friends']);
   await page.locator('#auroraThemeClose').click();
   await page.reload();
-  await page.locator('#genesisWelcome').waitFor();
+  await page.locator('#welcome .novaHomeEmpty').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-tone'),'light');
   assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),'porcelain');
