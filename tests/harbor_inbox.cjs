@@ -61,6 +61,7 @@ const server=http.createServer((req,res)=>{
   });
   for(const [width,height] of [[1366,768],[1024,600],[960,500],[844,390],[390,844],[320,568]]){
    await page.setViewportSize({width,height});
+   await page.evaluate(()=>{const list=document.getElementById('contacts');if(list)list.scrollTop=0;});
    const b=await page.evaluate(()=>{
     const size=s=>{const e=document.querySelector(s),r=e?.getBoundingClientRect(),c=e&&getComputedStyle(e);return r?{y:Math.round(r.y),height:Math.round(r.height),bottom:Math.round(r.bottom),display:c.display,flex:c.flex,scrollH:e.scrollHeight,clientH:e.clientHeight,scrollTop:e.scrollTop}:null};
     return {app:size('#app'),aside:size('#app>aside'),outer:size('.desktopContacts'),region:size('#contacts'),row:size('#contacts .genesisContact'),announcement:size('#ngAnnouncement'),resume:!document.getElementById('genesisResume').hidden};
