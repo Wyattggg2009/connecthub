@@ -716,7 +716,8 @@ function packDirectCallPresentation(video){
  panel.dataset.packCallMode=video?'video':'voice';delete panel.dataset.packRemoteVideo;
  const stage=panel.querySelector('.stage'),windowEl=panel.querySelector('.callWindow');
  if(stage&&windowEl){
-  if(window.innerHeight<=450){
+  const compactViewport=(window.innerWidth<=900&&window.innerHeight<=600)||window.innerHeight<=450;
+  if(compactViewport){
    const stageSize=video?130:110;
    windowEl.style.padding='2px 8px';
    windowEl.style.gap='2px';
