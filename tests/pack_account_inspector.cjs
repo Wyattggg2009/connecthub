@@ -42,12 +42,14 @@ async function configure(page, approved){
   });
   await page.addInitScript(({snapshot,accounts,payload,approved})=>{
     window.inspectorCalls=[];
+    window.authListeners=[];
+    window.signTerminalOut=()=>window.authListeners.forEach(listener=>listener('SIGNED_OUT'));
     window.CONNECTHUB={url:'http://fixture.invalid',key:'fixture'};
     window.supabase={createClient:()=>({
       auth:{
         getSession:async()=>({data:{session:{user:{id:'fixture-owner'},access_token:'fixture-token'}},error:null}),
         getUser:async()=>({data:{user:{id:'fixture-owner'}},error:null}),
-        onAuthStateChange:fn=>{window.signTerminalOut=()=>fn('SIGNED_OUT');}
+        onAuthStateChange:fn=>{window.authListeners.push(fn);return {data:{subscription:{unsubscribe:()=>{}}}};}
       },
       rpc:async(name,args)=>{
         if(name==='pack_dev_snapshot151')return approved?{data:snapshot}:{error:{code:'42501'}};
