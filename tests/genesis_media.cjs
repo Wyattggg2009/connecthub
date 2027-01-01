@@ -29,7 +29,7 @@ const code=[
 ...['stableLive','stableConnected','stableStatus','stableAudioConstraints','stableVideoConstraints','stableMedia','stableTick'].map(n=>extract('pack-call-stability.js',n)),
 ...['stableAudioBitrate','stableNetworkTier'].map(n=>extract('pack-call-stability.js',n)),
 ...['ngStopTest','ngTestMedia'].map(n=>extract('pack-nextgen.js',n)),
-...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packCallWireView'].map(n=>extract('app.js',n)),
+...['toggleTrack','packCallSetFullscreen','packCallExitFullscreen','packCallToggleFullscreen','packCallMinimize','packSetCallTools','packReturnToCall','packCallWireView'].map(n=>extract('app.js',n)),
 ...['extraScreenDraw','extraScreenComposite','extraScreenUnavailable','extraScreenStatus','extraScreenPresentation','extraScreenClearPreview','extraScreenRelease','extraScreenButton','extraScreen','extraScreenStop'].map(n=>extract('extras.js',n)),
 fs.readFileSync(path.join(root,'pack-nova-engine.js'),'utf8'),
 "packCallWireView();"
@@ -168,11 +168,11 @@ const server=http.createServer((req,res)=>{
  await page.setViewportSize({width:320,height:640});
  await page.locator('#callMinimize').click();
  const bar=await page.locator('.callWindow').boundingBox();
- const barStyle=await page.locator('.callWindow').evaluate(el=>({height:getComputedStyle(el).height,minHeight:getComputedStyle(el).minHeight,boxSizing:getComputedStyle(el).boxSizing,width:getComputedStyle(el).width,css:[...document.styleSheets].map(s=>s.href).filter(Boolean)}));
+ const barStyle=await page.locator('.callWindow').evaluate(el=>({className:$('callPanel').className,parentHeight:getComputedStyle($('callPanel')).height,parentPosition:getComputedStyle($('callPanel')).position,height:getComputedStyle(el).height,minHeight:getComputedStyle(el).minHeight,boxSizing:getComputedStyle(el).boxSizing,width:getComputedStyle(el).width,css:[...document.styleSheets].map(s=>s.href).filter(Boolean)}));
  assert.ok(bar.width>=300&&bar.height<=60,'The minimized phone call should be a single bar; got '+JSON.stringify({bar,barStyle}));
- assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Restore call'}).isVisible());
+ assert.ok(await page.locator('#hangup').isVisible()&&await page.getByRole('button',{name:'Return to call'}).isVisible());
  assert.ok(!await page.locator('#callMore').isVisible());
- await page.getByRole('button',{name:'Restore call'}).click();
+ await page.getByRole('button',{name:'Return to call'}).click();
  await page.waitForFunction(()=>!$('callPanel').classList.contains('callMini'));
  const recovery=await page.evaluate(async()=>{
    const media=navigator.mediaDevices,originalCapture=media.getUserMedia;
