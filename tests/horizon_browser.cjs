@@ -142,19 +142,15 @@ const server=http.createServer((req,res)=>{
   await page.locator('#sameRoomSettingsLinks').getByRole('button',{name:/^Appearance System$/}).click();
   await page.locator('#horizonPerformance').selectOption('lite');
   assert.equal(await page.locator('html').getAttribute('data-pack-performance'),'lite');
-  assert.equal(await page.locator('#auroraTone').isVisible(),false,'Legacy appearance controls should stay hidden in the single-theme experience');
-  assert.equal(await page.locator('#genesisTheme option').count(),10);
+  assert.equal(await page.locator('#auroraTheme').isVisible(),true,'Appearance panel should open');
+  assert.equal(await page.locator('#auroraTone').isVisible(),false,'Deprecated appearance controls stay hidden in the single-theme experience');
+  assert.equal(await page.locator('#genesisTheme').isVisible(),false,'Deprecated theme selector stays hidden in the single-theme experience');
+  assert.equal(await page.locator('#genesisThemeSwatches button').count(),10,'Theme definitions remain available for legacy preference migration only');
   await page.locator('#genesisExperience').selectOption('community');
   await page.locator('#genesisApplyPreset').click();
   assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','groups','notifications','apps','profile','friends']);
   await page.locator('#genesisExperience').selectOption('personal');
   await page.locator('#genesisApplyPreset').click();
-  for(const id of ['genesis','porcelain','cobalt','amethyst','titanium','ocean','forest','sunset','obsidian','cloud']){
-    await page.locator('#genesisTheme').selectOption(id);
-    assert.equal(await page.locator('html').getAttribute('data-genesis-theme'),id);
-  }
-  await page.locator('#genesisMessageStyle').selectOption('compact');
-  assert.equal(await page.locator('html').getAttribute('data-genesis-message-style'),'compact');
   await page.locator('#genesisNavEditor').evaluate(e=>e.closest('details').open=true);
   await page.getByLabel('Navigation position 3').selectOption('notifications');
   assert.deepEqual(await page.locator('.packMobileNav button').evaluateAll(es=>es.map(e=>e.dataset.genesisDestination)),['chats','calls','notifications','apps','profile','friends']);
