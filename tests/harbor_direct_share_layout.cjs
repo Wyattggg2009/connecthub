@@ -76,7 +76,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
   assert.equal((await stage.boundingBox()).height,sharing.stage.height,'Keep full share while the other camera is missing');
   assert.ok((await stage.boundingBox()).height>s.height);
   await page.evaluate(()=>{window.stopFixtureScreen();$('screenPreview').srcObject=null;$('screenPreview').hidden=true;$('callPanel').classList.remove('callSharing');});
-  assert.equal((await stage.boundingBox()).height,s.height);
+  assert.equal((await stage.boundingBox()).height,videoStage.height,'Meet-style video stage remains full-size after screen sharing ends');
  }
- console.log('Harbor sharing: 320, 390, landscape and desktop; display fills stage, other video is a top overlay, and share stays full-size without remote video');
+ console.log('Harbor sharing: 320, 390, landscape and desktop; display fills stage, other video is a corner overlay, and share stays full-size without remote video');
 }finally{await browser?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
