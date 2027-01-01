@@ -457,3 +457,18 @@ html[data-pack-console] .dashTiles button {
     padding-block: 4px !important;
   }
 }
+
+
+/* Compact incoming voice layout on short screens, including landscape phones. */
+@media (max-height: 560px) {
+  html[data-pack-skin] body #callPanel[data-call-direction="incoming"][data-pack-call-mode="voice"] .callWindow {
+    gap: 2px !important;
+    padding: 4px 10px !important;
+  }
+  html[data-pack-skin] body #callPanel[data-call-direction="incoming"][data-pack-call-mode="voice"] .stage {
+    height: 110px !important;
+    min-height: 100px !important;
+    max-height: 112px !important;
+    flex: 0 0 110px !important;
+  }
+}
