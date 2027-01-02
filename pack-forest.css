@@ -687,7 +687,7 @@ html[data-harbor-site="app"][data-pack-skin] body .packBootTrack i {
 
 @media (max-width: 900px) {
   html[data-harbor-site="app"][data-pack-skin] body .packForestFirefly:nth-of-type(n+7),
-  html[data-harbor-site="app"][data-pack-skin] body .packForestLeaf:nth-of-type(n+3) {
+  html[data-harbor-site="app"][data-pack-skin] body .packForestLeaf:nth-of-type(n+12) {
     display: none;
   }
   html[data-harbor-site="app"][data-pack-skin] body #app > aside .desktopRail {
@@ -761,4 +761,9 @@ html[data-harbor-site="app"][data-pack-skin] body .horizonPerfSettings small {
 html[data-harbor-site="app"][data-pack-skin] body :is(dialog, [role="dialog"], .hubDialog, .callWindow, #auroraLauncher, #auroraTheme, #ngToolsDialog, #packDeviceAccounts, #locDialog, #friend50Panel, #survey20Panel, #gc49Panel, .modal, .popup) {
   background-color: var(--pack-color-surface) !important;
   color: var(--pack-color-text) !important;
+}
+
+
+html[data-harbor-site="app"][data-pack-skin][data-forest-motion="reduced"] body .packForestMist {
+  animation: none !important;
 }
