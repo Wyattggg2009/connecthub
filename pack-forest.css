@@ -718,3 +718,37 @@ html[data-harbor-site="app"][data-pack-skin][data-forest-motion="reduced"] body 
     display: none !important;
   }
 }
+
+/* Make the chosen edition visible in the app's own brand labels. */
+html[data-harbor-site="app"][data-pack-skin] body #auroraRail .brand small {
+  font-size: 0 !important;
+  line-height: 1.1 !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #auroraRail .brand small::after {
+  content: "FOREST";
+  display: inline-block;
+  color: #b4d38f;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .19em;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main #welcome .novaHomeEyebrow,
+html[data-harbor-site="app"][data-pack-skin] body #app > main #welcome .ngWelcomeSubtitle {
+  font-size: 0 !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main #welcome .novaHomeEyebrow::after {
+  content: "THE PACK · FOREST";
+  display: inline-block;
+  color: #a9c98c;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .19em;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app > main #welcome .ngWelcomeSubtitle::after {
+  content: "PACK FOREST";
+  display: inline-block;
+  color: #a9c98c;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .19em;
+}
