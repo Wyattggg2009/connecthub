@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
 
   const compactPhone=width<=359,compactLandscape=height<=450,minStage=compactPhone?100:compactLandscape?100:180,minAvatar=compactPhone?96:compactLandscape?100:120;assert.ok(s.height>=minStage&&a.height===a.width&&a.height>=minAvatar&&a.height<=180&&i.width<=a.width&&i.height<=a.height,JSON.stringify({s,a,i,width,height,compactPhone,compactLandscape,minStage,minAvatar}));
   assert.equal(await avatar.evaluate(e=>getComputedStyle(e).borderRadius),'50%');
-  assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width,JSON.stringify({end,details,s,a,height}));
+  assert.ok(end.y+end.height<=height&&end.x>=0&&end.x+end.width<=width,JSON.stringify({end,details,s,a,height,width,buttonStyle:await page.locator('#hangup').evaluate(e=>{const s=getComputedStyle(e),p=e.parentElement,g=getComputedStyle(p);return {position:s.position,top:s.top,right:s.right,bottom:s.bottom,left:s.left,gridColumn:s.gridColumn,gridRow:s.gridRow,transform:s.transform,margin:s.margin,alignSelf:s.alignSelf,justifySelf:s.justifySelf,display:s.display,width:s.width,height:s.height,offsetTop:e.offsetTop,offsetLeft:e.offsetLeft,offsetParent:e.offsetParent?.id,inline:e.getAttribute('style'),parent:{display:g.display,columns:g.gridTemplateColumns,rows:g.gridTemplateRows,position:g.position,rect:p.getBoundingClientRect().toJSON(),inline:p.getAttribute('style')}}})}));
   assert.ok(details.y+details.height<=height&&details.height>=44,JSON.stringify({details,height,width,s,a,end}));
   await page.locator('summary').click();assert.equal(await page.locator('#callQuality').isVisible(),true);
   assert.equal(await page.locator('#callRecovery').getAttribute('aria-live'),'off');
