@@ -89,7 +89,7 @@ const server=http.createServer((req,res)=>{
     e('app').classList.add('chatOpen','sameRoom');e('callName').textContent='Ari';e('callStatus').textContent='Connected';
    });
    let full=await p.locator('#callPanel .callWindow').boundingBox();
-   assert(full&&full.x>=0&&full.x+full.width<=width+1&&full.y+full.height<=height+1);
+   assert(full&&full.x>=0&&full.x+full.width<=width+1&&full.y+full.height<=height+1,JSON.stringify({width,height,full,viewport:await p.evaluate(()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,visual:visualViewport?{w:visualViewport.width,h:visualViewport.height,scale:visualViewport.scale}:null})),panel:await p.locator('#callPanel').evaluate(e=>({rect:e.getBoundingClientRect().toJSON(),display:getComputedStyle(e).display,padding:getComputedStyle(e).padding,position:getComputedStyle(e).position})),window:await p.locator('#callPanel .callWindow').evaluate(e=>({rect:e.getBoundingClientRect().toJSON(),width:getComputedStyle(e).width,height:getComputedStyle(e).height,maxHeight:getComputedStyle(e).maxHeight,overflow:getComputedStyle(e).overflow}))}));
    for(const id of ['mute','camera','hangup'])assert.equal(await p.locator('#'+id).isVisible(),true);
    await p.evaluate(()=>{document.body.classList.add('packCallDocked');document.getElementById('callPanel').classList.add('callMini');});
    const mini=await p.locator('#callPanel .callWindow').boundingBox(),compose=await p.locator('#messageForm').boundingBox();
