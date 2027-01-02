@@ -128,7 +128,7 @@ html[data-harbor-site="app"][data-pack-skin] body summary:focus-visible {
 html[data-harbor-site="app"][data-pack-skin] body .packForestAtmosphere {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
   contain: strict;
@@ -701,6 +701,9 @@ html[data-harbor-site="app"][data-pack-skin] body .packBootTrack i {
   html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav {
     padding-top: 5px !important;
   }
+}
+html[data-harbor-site="app"][data-pack-skin][data-forest-motion="reduced"] body .packForestAtmosphere::after {
+  animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-harbor-site="app"][data-pack-skin] body .packForestAtmosphere *,
