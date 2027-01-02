@@ -752,3 +752,13 @@ html[data-harbor-site="app"][data-pack-skin] body #app > main #welcome .ngWelcom
   font-weight: 850;
   letter-spacing: .19em;
 }
+
+
+/* Preserve the shared color-token contract used by existing Pack panels. */
+html[data-harbor-site="app"][data-pack-skin] body .horizonPerfSettings small {
+  color: var(--pack-color-muted) !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body :is(dialog, [role="dialog"], .hubDialog, .callWindow, #auroraLauncher, #auroraTheme, #ngToolsDialog, #packDeviceAccounts, #locDialog, #friend50Panel, #survey20Panel, #gc49Panel, .modal, .popup) {
+  background-color: var(--pack-color-surface) !important;
+  color: var(--pack-color-text) !important;
+}
