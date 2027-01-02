@@ -767,3 +767,9 @@ html[data-harbor-site="app"][data-pack-skin] body :is(dialog, [role="dialog"], .
 html[data-harbor-site="app"][data-pack-skin][data-forest-motion="reduced"] body .packForestMist {
   animation: none !important;
 }
+
+
+/* The experience dialog's nested performance note follows the shared muted token. */
+html[data-harbor-site="app"][data-pack-skin] body #auroraTheme .horizonPerfSettings small {
+  color: var(--pack-color-muted) !important;
+}
