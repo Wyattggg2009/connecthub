@@ -3,7 +3,8 @@
 (function () {
   'use strict';
   var root = document.documentElement;
-  if (!root || root.getAttribute('data-harbor-site') !== 'app') return;
+  var site = root && root.getAttribute('data-harbor-site');
+  if (!root || !document.body || ['app', 'ops', 'page'].indexOf(site) < 0) return;
   root.setAttribute('data-pack-forest', 'true');
 
   var motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -72,4 +73,14 @@
       }
     });
   }
+  // Direct entry to the notification center from desktop and phone navigation.
+  function openNotificationCenter() {
+    try { window.location.href = new URL('notifications.html', window.location.href).href; }
+    catch (_) { window.location.href = 'notifications.html'; }
+  }
+  ['packForestAlertsBtn', 'packMobileAlerts'].forEach(function (id) {
+    var button = document.getElementById(id);
+    if (button) button.addEventListener('click', openNotificationCenter);
+  });
+
 })();
