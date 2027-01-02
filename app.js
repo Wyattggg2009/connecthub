@@ -751,8 +751,8 @@ function packDirectCallPresentation(video){
  }
  panel.dataset.packCallMode=video?'video':'voice';delete panel.dataset.packRemoteVideo;
  const stage=panel.querySelector('.stage'),windowEl=panel.querySelector('.callWindow'),callButtons=panel.querySelectorAll('.controls button');
- packCallApplyViewportLayout();
- packCallBindViewportLayout();
+ if(typeof packCallApplyViewportLayout==='function')packCallApplyViewportLayout();
+ if(typeof packCallBindViewportLayout==='function')packCallBindViewportLayout();
  details.open=false;details.hidden=false;
  if(stats.parentNode!==details)details.append(stats,status);
  status.setAttribute('aria-live','off');
