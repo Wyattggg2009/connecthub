@@ -773,3 +773,14 @@ html[data-harbor-site="app"][data-pack-skin][data-forest-motion="reduced"] body 
 html[data-harbor-site="app"][data-pack-skin] body #auroraTheme .horizonPerfSettings small {
   color: var(--pack-color-muted) !important;
 }
+
+
+/* Keep inbox typography and avatar initials readable regardless of saved legacy tone. */
+html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contactText .genesisContactLabel {
+  color: #e9f2e6 !important;
+  -webkit-text-fill-color: #e9f2e6 !important;
+}
+html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contact .avatar {
+  background-color: #345940 !important;
+  background-image: linear-gradient(145deg, #426849, #20432e) !important;
+}
