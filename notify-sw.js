@@ -1,6 +1,7 @@
 // Genesis dev.21: preserve existing worker path, scope and subscription identity.
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+// The backend intentionally sends test and maintenance alerts without chat routing.
 const kinds=['message','group','group_call','call','missed','feed','survey','announcement','maintenance','test'];
 const directKinds=['message','call','missed'];
 const validId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -57,7 +58,7 @@ self.addEventListener('notificationclick',e=>{
    return;
   }
   const u=new URL(kind==='survey'?'survey.html':kind==='feed'?'den.html#post':kind==='group'?'groups.html':'index.html',self.registration.scope);
-  const routable=!!(kind&&kind!=='announcement'&&source);
+  const routable=!!(kind&&kind!=='announcement'&&kind!=='maintenance'&&kind!=='test'&&source);
   const action=allowedActions(kind).some(a=>a.action===e.action)?e.action:'open';
   if(routable){u.searchParams.set('notification',kind);u.searchParams.set('source',source);u.searchParams.set('action',action)}
   const cs=(await self.clients.matchAll({type:'window',includeUncontrolled:true})).filter(c=>inScope(c.url));
