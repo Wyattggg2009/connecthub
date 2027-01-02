@@ -805,3 +805,32 @@ html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contact .avata
     font-size: 17px !important;
   }
 }
+
+/* Forest finish for the separate Communities surface. */
+html[data-harbor-site="app"][data-harbor-group] body #groupApp{background:#081a12;color:#edf5e8}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp :is(aside,#groupChat header,#groupSend,.groupTools,#groupWelcome){
+ background:#10291c!important;color:#edf5e8!important;border-color:rgba(183,214,171,.18)!important
+}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp :is(button,input,textarea,select){
+ background:#0b2117;color:#edf5e8;border-color:rgba(183,214,171,.2)
+}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .groupItem{border-color:transparent;color:#e8f1e2}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .groupItem.active{background:#244a32!important;border-color:#577a4a!important}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .groupAvatar{background:#254b32!important;border-color:#52734a!important}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .groupBadge{background:#b4d28a!important;color:#0b2014!important}
+html[data-harbor-site="app"][data-harbor-group] body #groupMessages{
+ background:radial-gradient(ellipse at 50% 0%,rgba(102,145,83,.12),transparent 60%),#081a12!important
+}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .groupLine .bubble{
+ background:#1b3827!important;color:#e8f1e2!important;border:1px solid rgba(183,214,171,.12)
+}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .groupLine.mine .bubble{
+ background:linear-gradient(145deg,#a8cb83,#83af70)!important;color:#08170f!important;border:0
+}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp .primary,
+html[data-harbor-site="app"][data-harbor-group] body #groupSend button[type=submit]{
+ background:linear-gradient(135deg,#a7cf82,#77a45c)!important;color:#07170f!important;border-color:#9fc979!important
+}
+html[data-harbor-site="app"][data-harbor-group] body #groupApp :is(#pinnedBar,#groupReply,#announcementBar){
+ background:#183b27!important;border-color:#83aa69!important;color:#edf5e8!important
+}

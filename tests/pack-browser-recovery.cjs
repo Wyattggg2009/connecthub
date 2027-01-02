@@ -31,7 +31,7 @@ async function pushTest(state){
 async function main(){
  match(read('groups.html','utf8'),/id="gc49OpenDirect" href="groups.html" target="_blank" rel="noopener" hidden/);
  match(read('groups.html','utf8'),/pack-group-call-hyperlink7\.js\?v=[a-z0-9-]+/);
- for(const page of ['index.html','groups.html','notifications.html','admin.html','den.html','world.html'])match(read(page,'utf8'),/push\.js\?v=push-recovery2-device-test1/);
+ for(const page of ['index.html','groups.html','notifications.html','admin.html','den.html','world.html'])match(read(page,'utf8'),/push\.js\?v=forest-notifications-2027/);
  await groupTest(false,false,true,true,'gc49TestVideo');
  await groupTest(false,false,true,true,'gc49Voice');
  await groupTest(true,false,true,false,'gc49TestMic');
