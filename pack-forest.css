@@ -785,26 +785,6 @@ html[data-harbor-site="app"][data-pack-skin] body #app #contacts .contact .avata
   background-image: linear-gradient(145deg, #426849, #20432e) !important;
 }
 
-/* Forest notification shortcut: balanced, compact thumb navigation. */
-@media (max-width: 720px) {
-  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav {
-    display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-    align-items: stretch;
-    gap: 1px !important;
-    padding-inline: 3px !important;
-  }
-  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav button {
-    min-width: 0 !important;
-    padding: 4px 0 !important;
-    font-size: 9px !important;
-    line-height: 1.1 !important;
-    white-space: nowrap;
-  }
-  html[data-harbor-site="app"][data-pack-skin] body #app > .packMobileNav button span {
-    font-size: 17px !important;
-  }
-}
 
 /* Forest finish for the separate Communities surface. */
 html[data-harbor-site="app"][data-harbor-group] body #groupApp{background:#081a12;color:#edf5e8}

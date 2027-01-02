@@ -78,9 +78,17 @@
     try { window.location.href = new URL('notifications.html', window.location.href).href; }
     catch (_) { window.location.href = 'notifications.html'; }
   }
-  ['packForestAlertsBtn', 'packMobileAlerts'].forEach(function (id) {
-    var button = document.getElementById(id);
-    if (button) button.addEventListener('click', openNotificationCenter);
+  var desktopAlerts = document.getElementById('packForestAlertsBtn');
+  if (desktopAlerts) desktopAlerts.addEventListener('click', openNotificationCenter);
+  // Reuse the configurable Notifications destination in the existing mobile nav;
+  // do not add a duplicate tab or change the user's navigation order.
+  var mobileNav = document.querySelector('.packMobileNav');
+  if (mobileNav) mobileNav.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('button') : null;
+    if (button && button.dataset && button.dataset.genesisDestination === 'notifications') {
+      event.preventDefault();
+      openNotificationCenter();
+    }
   });
 
 })();
